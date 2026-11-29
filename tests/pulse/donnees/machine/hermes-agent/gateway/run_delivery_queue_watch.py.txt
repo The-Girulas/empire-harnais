@@ -1,0 +1,78 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+DELIVERY_QUEUE_WATCH_SECONDS = 1.0
+DRAIN_LABEL = "Cron durable delivery queue drain"
+
+
+class DeliveryQueueWatch:
+
+
+
+
+
+
+
+    def __init__(self, homes: Callable[[], Iterable[Optional[Path]]], drain: Callable[[], None]) -> None:
+
+
+
+
+
+    def refresh_homes(self) -> None:
+
+
+
+
+    def _stamp(self) -> tuple:
+
+
+
+
+
+
+
+
+
+
+
+
+
+    def changed(self) -> bool:
+
+
+
+
+
+
+
+def wait_for_next_tick(stop_event, interval: float, watch: Optional[DeliveryQueueWatch], chore) -> None:
+
+
+
+
+
+
+
+
+
+
+
+
+
+

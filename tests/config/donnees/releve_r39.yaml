@@ -1,0 +1,1959 @@
+# Le relevé R39 (AP55) : chaque clé du schéma d'empire.yaml, lue ou sans lecteur.
+# statut : lue (essai : tests/<chemin>.py::<fonction> ; lecteur : <code>:<ligne> quand aucun littéral
+# ne porte la clé) ou sans_lecteur (raison). Tiré du code au commit ; tests/generaux_bloc/test_h3_releve_r39.py le juge.
+# H3-10c strict (paquet R39, part de J5) : un essai est (a) de J1, (b) à deux valeurs ou (c) de J5 ; aucun reste.
+monarque:
+  statut: lue
+  essai: tests/patron/test_r39_monarque.py::test_r39_monarque
+  lecteur: null
+  raison: null
+principal.nom:
+  statut: lue
+  essai: tests/marechale/test_fin_i_instance.py::test_i_1_deux_noms_deux_textes
+  lecteur: null
+  raison: null
+principal.titre:
+  statut: lue
+  essai: tests/marechale/test_fin_i_instance.py::test_i_1_deux_titres_deux_textes
+  lecteur: null
+  raison: null
+langue.defaut:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: Aucun code du harnais ne la lit à ce commit ; gardée au schéma, son retrait touche le schéma et l'exemple.
+langue.essai:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: Aucun code du harnais ne la lit à ce commit ; gardée au schéma, son retrait touche le schéma et l'exemple.
+profils.orchestrateur:
+  statut: lue
+  essai: tests/orion/test_r39_j5.py::test_r39_profils__orchestrateur
+  lecteur: null
+  raison: null
+profils.controleur:
+  statut: lue
+  essai: tests/controle/test_r39_cles.py::test_r39_profils__controleur
+  lecteur: null
+  raison: null
+profils.suffixe_essai:
+  statut: lue
+  essai: tests/banc/test_r39_j5.py::test_r39_profils__suffixe_essai
+  lecteur: null
+  raison: null
+profils.controleur_skills:
+  statut: lue
+  essai: tests/controle/test_r39_cles.py::test_r39_profils__controleur_skills
+  lecteur: null
+  raison: null
+generaux.*.actions_sans_porte:
+  statut: lue
+  essai: tests/irreversible/test_r39_j5.py::test_r39_generaux__actions_sans_porte
+  lecteur: src/empire_harnais/irreversible/table.py:225
+  raison: null
+generaux.*.plafonds_jour:
+  statut: lue
+  essai: tests/irreversible/test_r39_j5.py::test_r39_generaux__plafonds_jour
+  lecteur: src/empire_harnais/irreversible/table.py:233
+  raison: null
+generaux.*.intervalle_releve:
+  statut: lue
+  essai: tests/poste/test_r39_j5.py::test_r39_generaux__intervalle_releve
+  lecteur: src/empire_harnais/poste/reglages.py:38
+  raison: null
+generaux.*.max_turns:
+  statut: lue
+  essai: tests/creation/test_r39_j5.py::test_r39_generaux__max_turns
+  lecteur: src/empire_harnais/creation/pose.py:34
+  raison: null
+generaux.*.appel:
+  statut: lue
+  essai: tests/playbooks/test_v2_8_roles_jetons.py::test_v28_13_planifier_rend_l_appel_de_l_assignee
+  lecteur: src/empire_harnais/marechale/instance.py:78
+  raison: null
+generaux.*.outils_permanents_max:
+  statut: lue
+  essai: tests/controle/test_r39_j5.py::test_r39_generaux__outils_permanents_max
+  lecteur: src/empire_harnais/controle/generaux_outils.py:36
+  raison: null
+generaux.*.terminal:
+  statut: lue
+  essai: tests/creation/test_r39_j5.py::test_r39_generaux__terminal
+  lecteur: src/empire_harnais/creation/pose.py:82
+  raison: null
+generaux.*.chef:
+  statut: lue
+  essai: tests/organisation/test_r39_j5.py::test_r39_generaux__chef
+  lecteur: src/empire_harnais/organisation/structure.py:31
+  raison: null
+generaux.*.seuil_alerte:
+  statut: lue
+  essai: tests/marechale/test_v2_7_rendu.py::test_v27_10_essai_seuil_alerte_500_et_800
+  lecteur: src/empire_harnais/marechale/instance.py:43
+  raison: null
+generaux.*.alerte_delai_fatal:
+  statut: lue
+  essai: tests/config/test_integ_v2_cles.py::test_v2_alerte_delai_fatal_deux_valeurs_deux_rendus
+  lecteur: src/empire_harnais/marechale/instance.py:44
+  raison: null
+generaux.*.veille_horaire:
+  statut: lue
+  essai: tests/config/test_integ_v2_cles.py::test_v2_veille_horaire_deux_valeurs_deux_rendus
+  lecteur: src/empire_harnais/marechale/instance.py:45
+  raison: null
+generaux.*.boites:
+  statut: lue
+  essai: tests/poste/test_r39_j5.py::test_r39_generaux__boites
+  lecteur: src/empire_harnais/poste/reglages.py:30
+  raison: null
+generaux.*.expediteurs:
+  statut: lue
+  essai: tests/poste/test_c13_releve.py::test_c13_4_essai_un_motif_puis_aucun
+  lecteur: src/empire_harnais/poste/reglages.py:31
+  raison: null
+generaux.*.rattrapage:
+  statut: lue
+  essai: tests/poste/test_c13_releve.py::test_c13_5_le_rattrapage_borne_la_premiere_lecture
+  lecteur: src/empire_harnais/poste/reglages.py:32
+  raison: null
+generaux.*.plafond_passage:
+  statut: lue
+  essai: tests/poste/test_c13_releve.py::test_c13_5_le_plafond_par_dossier_et_par_passage
+  lecteur: src/empire_harnais/poste/reglages.py:33
+  raison: null
+generaux.*.reveils_max:
+  statut: lue
+  essai: tests/poste/test_c13_releve.py::test_c13_7_reveils_max_abandonne_sans_silence
+  lecteur: src/empire_harnais/poste/reglages.py:34
+  raison: null
+generaux.*.alerte_echeance:
+  statut: lue
+  essai: tests/poste/test_c13_releve.py::test_c13_6_le_delai_d_alerte_est_dans_le_reveil
+  lecteur: src/empire_harnais/poste/reglages.py:35
+  raison: null
+generaux.*.texte_entier_max:
+  statut: lue
+  essai: tests/poste/test_c13_releve.py::test_c13_4_texte_entier_max_dans_la_carte
+  lecteur: src/empire_harnais/poste/reglages.py:36
+  raison: null
+generaux.*.compte_rendu:
+  statut: lue
+  essai: tests/poste/test_r39_j5.py::test_r39_generaux__compte_rendu
+  lecteur: src/empire_harnais/poste/reglages.py:37
+  raison: null
+generaux.*.banque:
+  statut: lue
+  essai: tests/generaux_bloc/test_r39_j5.py::test_r39_generaux__banque
+  lecteur: profils/tresorier/scripts/banque/releve.py:70
+  raison: null
+chemins.empire:
+  statut: lue
+  essai: tests/flux/test_r39_j5.py::test_r39_chemins__empire
+  lecteur: null
+  raison: null
+chemins.personnel:
+  statut: lue
+  essai: tests/flux/test_r39_j5.py::test_r39_chemins__personnel
+  lecteur: null
+  raison: null
+chemins.banc_cache:
+  statut: lue
+  essai: tests/portes/test_r39_j5.py::test_r39_chemins__banc_cache
+  lecteur: null
+  raison: null
+chemins.flux:
+  statut: lue
+  essai: tests/flux/test_r39_j5.py::test_r39_chemins__flux
+  lecteur: null
+  raison: null
+chemins.hermes:
+  statut: lue
+  essai: tests/flux/test_r39_j5.py::test_r39_chemins__hermes
+  lecteur: null
+  raison: null
+chemins.services_demarrage:
+  statut: lue
+  essai: tests/pulse/test_r39_j5.py::test_r39_chemins__services_demarrage
+  lecteur: null
+  raison: null
+boards.production:
+  statut: lue
+  essai: tests/garde/test_r39_j5.py::test_r39_boards__production
+  lecteur: null
+  raison: null
+boards.campagne:
+  statut: lue
+  essai: tests/marechale/test_r39_marechale.py::test_r39_boards__campagne
+  lecteur: null
+  raison: null
+commandes.hermes:
+  statut: lue
+  essai: tests/playbooks/test_instancier.py::test_le_profil_et_la_commande_hermes_sont_des_reglages
+  lecteur: null
+  raison: null
+bases.attente_verrou_ms:
+  statut: lue
+  essai: tests/cartes/test_r39_j5.py::test_r39_bases__attente_verrou_ms
+  lecteur: null
+  raison: null
+bases.copie:
+  statut: lue
+  essai: tests/cartes/test_r39_j5.py::test_r39_bases__copie
+  lecteur: null
+  raison: null
+secrets.motifs:
+  statut: lue
+  essai: tests/orion/test_r39_j5.py::test_r39_secrets__motifs
+  lecteur: null
+  raison: null
+patron.etapes:
+  statut: lue
+  essai: tests/patron/test_j2_r39_patron.py::test_r39_patron__etapes
+  lecteur: null
+  raison: null
+patron.mouvements:
+  statut: lue
+  essai: tests/patron/test_j2_r39_patron.py::test_r39_patron__mouvements
+  lecteur: null
+  raison: null
+patron.activites_continues:
+  statut: lue
+  essai: tests/patron/test_j2_r39_patron.py::test_r39_patron__activites_continues
+  lecteur: null
+  raison: null
+patron.portes:
+  statut: lue
+  essai: tests/patron/test_j2_r39_patron.py::test_r39_patron__portes
+  lecteur: null
+  raison: null
+patron.barreau_minimal:
+  statut: lue
+  essai: tests/patron/test_j2_r39_patron.py::test_r39_patron__barreau_minimal
+  lecteur: null
+  raison: null
+patron.gardiens:
+  statut: lue
+  essai: tests/patron/test_j2_r39_patron.py::test_r39_patron__gardiens
+  lecteur: null
+  raison: null
+patron.p4_tours_max:
+  statut: lue
+  essai: tests/patron/test_r39_j5.py::test_r39_patron__p4_tours_max
+  lecteur: null
+  raison: null
+patron.boucle_max_tours:
+  statut: lue
+  essai: tests/patron/test_r39_j5.py::test_r39_patron__boucle_max_tours
+  lecteur: null
+  raison: null
+patron.niveaux:
+  statut: lue
+  essai: tests/patron/test_r39_j5.py::test_r39_patron__niveaux
+  lecteur: null
+  raison: null
+patron.outils_obligatoires_des:
+  statut: lue
+  essai: tests/patron/test_r39_j5.py::test_r39_patron__outils_obligatoires_des
+  lecteur: null
+  raison: null
+patron.premortem_soldats:
+  statut: lue
+  essai: tests/patron/test_j2_r39_patron.py::test_r39_patron__premortem_soldats
+  lecteur: null
+  raison: null
+patron.controle_carte_portes:
+  statut: lue
+  essai: tests/patron/test_r39_j5.py::test_r39_patron__controle_carte_portes
+  lecteur: null
+  raison: null
+patron.fin:
+  statut: lue
+  essai: tests/patron/test_r39_j5.py::test_r39_patron__fin
+  lecteur: null
+  raison: null
+patron.questions_manquantes_portes:
+  statut: lue
+  essai: tests/patron/test_r39_j5.py::test_r39_patron__questions_manquantes_portes
+  lecteur: null
+  raison: null
+patron.matrice_portes:
+  statut: lue
+  essai: tests/patron/test_fin_p1_matrice.py::test_p1_7_cle_a_deux_valeurs
+  lecteur: null
+  raison: null
+patron.classement:
+  statut: lue
+  essai: tests/patron/test_j2_r39_patron.py::test_r39_patron__classement
+  lecteur: null
+  raison: null
+patron.exploration:
+  statut: lue
+  essai: tests/patron/test_r39_j5.py::test_r39_patron__exploration
+  lecteur: null
+  raison: null
+patron.bloc_intention_lignes:
+  statut: lue
+  essai: tests/patron/test_j2_r39_patron.py::test_r39_patron__bloc_intention_lignes
+  lecteur: null
+  raison: null
+patron.debrief_questions:
+  statut: lue
+  essai: tests/patron/test_j2_r39_patron.py::test_r39_patron__debrief_questions
+  lecteur: null
+  raison: null
+patron.routine_revalidation:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: Aucun code du harnais ne la lit à ce commit ; la routine de revalidation se règle à la main sur l'instance.
+patron.mentions_interdites:
+  statut: lue
+  essai: tests/patron/test_r39_j5.py::test_r39_patron__mentions_interdites
+  lecteur: null
+  raison: null
+patron.sortie_lignes_max:
+  statut: lue
+  essai: tests/patron/test_r39_j5.py::test_r39_patron__sortie_lignes_max
+  lecteur: null
+  raison: null
+patron.journal:
+  statut: lue
+  essai: tests/patron/test_r39_j5.py::test_r39_patron__journal
+  lecteur: null
+  raison: null
+controle.intensite_defaut:
+  statut: lue
+  essai: tests/controle/test_r39_cles.py::test_r39_controle__intensite_defaut
+  lecteur: null
+  raison: null
+controle.criteres_intensite:
+  statut: lue
+  essai: tests/controle/test_r39_cles.py::test_r39_controle__criteres_intensite
+  lecteur: null
+  raison: null
+controle.zone_dangereuse:
+  statut: lue
+  essai: tests/controle/test_r39_cles.py::test_r39_controle__zone_dangereuse
+  lecteur: null
+  raison: null
+controle.echantillon:
+  statut: lue
+  essai: tests/controle/test_r39_cles.py::test_r39_controle__echantillon
+  lecteur: null
+  raison: null
+controle.routine:
+  statut: lue
+  essai: tests/controle/test_r39_cles.py::test_r39_controle__routine
+  lecteur: null
+  raison: null
+controle.passage:
+  statut: lue
+  essai: tests/controle/test_r39_cles.py::test_r39_controle__passage
+  lecteur: null
+  raison: null
+controle.intensite_initiale_general:
+  statut: lue
+  essai: tests/controle/test_r39_cles.py::test_r39_controle__intensite_initiale_general
+  lecteur: null
+  raison: null
+controle.intensite_max_bot_non_releve:
+  statut: lue
+  essai: tests/controle/test_r39_cles.py::test_r39_controle__intensite_max_bot_non_releve
+  lecteur: null
+  raison: null
+controle.couches_actives:
+  statut: lue
+  essai: tests/controle/test_r39_cles.py::test_r39_controle__couches_actives
+  lecteur: null
+  raison: null
+controle.adverse:
+  statut: lue
+  essai: tests/controle/test_r39_cles.py::test_r39_controle__adverse
+  lecteur: null
+  raison: null
+controle.selection_aveugle:
+  statut: lue
+  essai: tests/controle/test_r39_cles.py::test_r39_controle__selection_aveugle
+  lecteur: null
+  raison: null
+controle.observation:
+  statut: lue
+  essai: tests/controle/test_r39_j5.py::test_r39_controle__observation
+  lecteur: null
+  raison: null
+controle.audit:
+  statut: lue
+  essai: tests/controle/test_v2_4_audit.py::test_v24_2_commandes_test_a_deux_valeurs
+  lecteur: null
+  raison: null
+revue.relecteurs_code:
+  statut: lue
+  essai: tests/controle/test_r39_cles.py::test_r39_revue__relecteurs_code
+  lecteur: null
+  raison: null
+revue.relecteurs_livrables_clients:
+  statut: lue
+  essai: tests/controle/test_r39_cles.py::test_r39_revue__relecteurs_livrables_clients
+  lecteur: null
+  raison: null
+revue.statuts:
+  statut: lue
+  essai: tests/controle/test_r39_cles.py::test_r39_revue__statuts
+  lecteur: null
+  raison: null
+revue.severites:
+  statut: lue
+  essai: tests/controle/test_r39_cles.py::test_r39_revue__severites
+  lecteur: null
+  raison: null
+revue.verdict_global:
+  statut: lue
+  essai: tests/controle/test_r39_cles.py::test_r39_revue__verdict_global
+  lecteur: null
+  raison: null
+decision.paliers:
+  statut: lue
+  essai: tests/decision/test_r39_decision.py::test_r39_decision__paliers
+  lecteur: null
+  raison: null
+decision.grille:
+  statut: lue
+  essai: tests/decision/test_r39_decision.py::test_r39_decision__grille
+  lecteur: null
+  raison: null
+decision.temps:
+  statut: lue
+  essai: tests/decision/test_r39_decision.py::test_r39_decision__temps
+  lecteur: null
+  raison: null
+decision.options_min:
+  statut: lue
+  essai: tests/patron/test_j2_r39_patron.py::test_r39_decision__options_min
+  lecteur: null
+  raison: null
+decision.archetypes:
+  statut: lue
+  essai: tests/patron/test_j2_r39_patron.py::test_r39_decision__archetypes
+  lecteur: null
+  raison: null
+decision.saturation_passes:
+  statut: lue
+  essai: tests/decision/test_r39_decision.py::test_r39_decision__saturation_passes
+  lecteur: null
+  raison: null
+decision.diversite_finalistes_min:
+  statut: lue
+  essai: tests/decision/test_r39_decision.py::test_r39_decision__diversite_finalistes_min
+  lecteur: null
+  raison: null
+decision.objectifs:
+  statut: lue
+  essai: tests/decision/test_r39_decision.py::test_r39_decision__objectifs
+  lecteur: null
+  raison: null
+decision.finalistes:
+  statut: lue
+  essai: tests/decision/test_r39_decision.py::test_r39_decision__finalistes
+  lecteur: null
+  raison: null
+decision.options_en_parallele:
+  statut: lue
+  essai: tests/decision/test_r39_decision.py::test_r39_decision__options_en_parallele
+  lecteur: null
+  raison: null
+decision.scenarios:
+  statut: lue
+  essai: tests/decision/test_r39_decision.py::test_r39_decision__scenarios
+  lecteur: null
+  raison: null
+decision.second_ordre:
+  statut: lue
+  essai: tests/decision/test_r39_decision.py::test_r39_decision__second_ordre
+  lecteur: null
+  raison: null
+decision.raisons_contraires:
+  statut: lue
+  essai: tests/decision/test_r39_decision.py::test_r39_decision__raisons_contraires
+  lecteur: null
+  raison: null
+decision.audit_questions:
+  statut: lue
+  essai: tests/decision/test_r39_decision.py::test_r39_decision__audit_questions
+  lecteur: null
+  raison: null
+decision.p3_controles:
+  statut: lue
+  essai: tests/decision/test_r39_decision.py::test_r39_decision__p3_controles
+  lecteur: null
+  raison: null
+decision.refroidissement_d3:
+  statut: lue
+  essai: tests/decision/test_r39_decision.py::test_r39_decision__refroidissement_d3
+  lecteur: null
+  raison: null
+decision.revue_echantillon:
+  statut: lue
+  essai: tests/decision/test_r39_decision.py::test_r39_decision__revue_echantillon
+  lecteur: null
+  raison: null
+decision.signal_alerte:
+  statut: lue
+  essai: tests/decision/test_r39_decision.py::test_r39_decision__signal_alerte
+  lecteur: null
+  raison: null
+decision.delphi_tours:
+  statut: lue
+  essai: tests/decision/test_r39_decision.py::test_r39_decision__delphi_tours
+  lecteur: null
+  raison: null
+decision.scoring:
+  statut: lue
+  essai: tests/decision/test_r39_decision.py::test_r39_decision__scoring
+  lecteur: null
+  raison: null
+personnel.actif:
+  statut: lue
+  essai: tests/personnel/test_r39_personnel.py::test_r39_personnel__actif
+  lecteur: null
+  raison: null
+personnel.chaleur_seuil:
+  statut: lue
+  essai: tests/personnel/test_r39_personnel.py::test_r39_personnel__chaleur_seuil
+  lecteur: null
+  raison: null
+personnel.chaleur_comparaison:
+  statut: lue
+  essai: tests/personnel/test_r39_personnel.py::test_r39_personnel__chaleur_comparaison
+  lecteur: null
+  raison: null
+personnel.refroidissement:
+  statut: lue
+  essai: tests/personnel/test_r39_personnel.py::test_r39_personnel__refroidissement
+  lecteur: null
+  raison: null
+personnel.sure:
+  statut: lue
+  essai: tests/personnel/test_r39_personnel.py::test_r39_personnel__sure
+  lecteur: null
+  raison: null
+personnel.raisons_a_redire:
+  statut: lue
+  essai: tests/personnel/test_r39_personnel.py::test_r39_personnel__raisons_a_redire
+  lecteur: null
+  raison: null
+personnel.temoins:
+  statut: lue
+  essai: tests/personnel/test_r39_personnel.py::test_r39_personnel__temoins
+  lecteur: null
+  raison: null
+personnel.rumination_tours:
+  statut: lue
+  essai: tests/personnel/test_r39_personnel.py::test_r39_personnel__rumination_tours
+  lecteur: null
+  raison: null
+personnel.revues:
+  statut: lue
+  essai: tests/personnel/test_r39_personnel.py::test_r39_personnel__revues
+  lecteur: null
+  raison: null
+personnel.regret_horizons:
+  statut: lue
+  essai: tests/personnel/test_r39_personnel.py::test_r39_personnel__regret_horizons
+  lecteur: null
+  raison: null
+personnel.importance:
+  statut: lue
+  essai: tests/personnel/test_r39_personnel.py::test_r39_personnel__importance
+  lecteur: null
+  raison: null
+personnel.complaisance:
+  statut: lue
+  essai: tests/personnel/test_r39_personnel.py::test_r39_personnel__complaisance
+  lecteur: null
+  raison: null
+enlisement.repetitions:
+  statut: lue
+  essai: tests/routines/test_r39.py::test_r39_enlisement__repetitions
+  lecteur: null
+  raison: null
+enlisement.echecs_avant_releve:
+  statut: lue
+  essai: tests/routines/test_r39.py::test_r39_enlisement__echecs_avant_releve
+  lecteur: null
+  raison: null
+enlisement.corrections_avant_reconception:
+  statut: lue
+  essai: tests/routines/test_r39.py::test_r39_enlisement__corrections_avant_reconception
+  lecteur: null
+  raison: null
+enlisement.refus:
+  statut: lue
+  essai: tests/routines/test_r39.py::test_r39_enlisement__refus
+  lecteur: null
+  raison: null
+enlisement.pilote:
+  statut: lue
+  essai: tests/routines/test_r39.py::test_r39_enlisement__pilote
+  lecteur: null
+  raison: null
+enlisement.agir:
+  statut: lue
+  essai: tests/routines/test_fin_l3_enlisement.py::test_l3_9_a_blanc_rien_ne_part_puis_l_acte_se_fait
+  lecteur: null
+  raison: null
+enlisement.delai_commande_s:
+  statut: lue
+  essai: tests/routines/test_r39_j5.py::test_r39_enlisement__delai_commande_s
+  lecteur: null
+  raison: null
+budget.avertissement:
+  statut: lue
+  essai: tests/evaluateur/test_budget.py::test_r39_budget__avertissement
+  lecteur: null
+  raison: null
+budget.au_plafond:
+  statut: lue
+  essai: tests/evaluateur/test_budget.py::test_r39_budget__au_plafond
+  lecteur: null
+  raison: null
+budget.campagne:
+  statut: lue
+  essai: tests/evaluateur/test_budget.py::test_r39_budget__campagne
+  lecteur: null
+  raison: null
+budget.facteur_exception:
+  statut: lue
+  essai: tests/evaluateur/test_budget.py::test_r39_budget__facteur_exception
+  lecteur: null
+  raison: null
+tolerances.dimensions:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: Aucun code du harnais ne la lit à ce commit ; gardée au schéma pour les tolérances de l'instance.
+tolerances.ecart_delai_exception:
+  statut: lue
+  essai: tests/routines/test_r39.py::test_r39_tolerances__ecart_delai_exception
+  lecteur: null
+  raison: null
+tolerances.escalade_echelons:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: Aucun code du harnais ne la lit à ce commit ; gardée au schéma pour les tolérances de l'instance.
+modeles.selection:
+  statut: lue
+  essai: tests/evaluateur/test_r39_j5.py::test_r39_modeles__selection
+  lecteur: null
+  raison: null
+modeles.orchestrateur:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: Aucun code du harnais ne la lit à ce commit ; le modèle de l'orchestrateur se pose par la relève des profils.
+modeles.executants:
+  statut: lue
+  essai: tests/controle/test_r39_cles.py::test_r39_modeles__executants
+  lecteur: null
+  raison: null
+modeles.controleur:
+  statut: lue
+  essai: tests/controle/test_r39_cles.py::test_r39_modeles__controleur
+  lecteur: null
+  raison: null
+modeles.juge_goal:
+  statut: lue
+  essai: tests/controle/test_r39_cles.py::test_r39_modeles__juge_goal
+  lecteur: null
+  raison: null
+modeles.soldats:
+  statut: lue
+  essai: tests/generaux_bloc/test_h6_delegation.py::test_h6_2_deux_valeurs_de_modeles_soldats
+  lecteur: null
+  raison: null
+modeles.carte_sensible:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: 'Aucun code ne la lit : la revue adverse avant le go l''a remplacée (marechale/cles.py:27).'
+modeles.generateurs_familles:
+  statut: lue
+  essai: tests/patron/test_j2_r39_patron.py::test_r39_modeles__generateurs_familles
+  lecteur: null
+  raison: null
+canaux.quotidien:
+  statut: lue
+  essai: tests/routines/test_r39.py::test_r39_canaux__quotidien
+  lecteur: null
+  raison: null
+canaux.urgent:
+  statut: lue
+  essai: tests/routines/test_r39.py::test_r39_canaux__urgent
+  lecteur: null
+  raison: null
+canaux.bots_discord:
+  statut: lue
+  essai: tests/routines/test_r39.py::test_r39_canaux__bots_discord
+  lecteur: null
+  raison: null
+canaux.telegram:
+  statut: lue
+  essai: tests/routines/test_r39.py::test_r39_canaux__telegram
+  lecteur: null
+  raison: null
+alertes.niveaux:
+  statut: lue
+  essai: tests/routines/test_r39.py::test_r39_alertes__niveaux
+  lecteur: null
+  raison: null
+alertes.discord:
+  statut: lue
+  essai: tests/routines/test_r39.py::test_r39_alertes__discord
+  lecteur: null
+  raison: null
+alertes.briefing:
+  statut: lue
+  essai: tests/routines/test_r39.py::test_r39_alertes__briefing
+  lecteur: null
+  raison: null
+alertes.registre:
+  statut: lue
+  essai: tests/routines/test_r39.py::test_r39_alertes__registre
+  lecteur: null
+  raison: null
+alertes.seuil_incident:
+  statut: lue
+  essai: tests/routines/test_r39.py::test_r39_alertes__seuil_incident
+  lecteur: null
+  raison: null
+briefings.moments:
+  statut: lue
+  essai: tests/routines/test_r39.py::test_r39_briefings__moments
+  lecteur: null
+  raison: null
+briefings.heures:
+  statut: lue
+  essai: tests/routines/test_r39.py::test_r39_briefings__heures
+  lecteur: null
+  raison: null
+suivi.intervalle:
+  statut: lue
+  essai: tests/routines/test_r39.py::test_r39_suivi__intervalle
+  lecteur: null
+  raison: null
+suivi.cartes_datees:
+  statut: lue
+  essai: tests/routines/test_r39_j5.py::test_r39_suivi__cartes_datees
+  lecteur: null
+  raison: null
+suivi.coordination_min:
+  statut: lue
+  essai: tests/routines/test_r39_j5.py::test_r39_suivi__coordination_min
+  lecteur: null
+  raison: null
+crise.modes:
+  statut: lue
+  essai: tests/crise/test_correction_b_approbation.py::test_11_deux_valeurs_de_crise_modes_le_rang_0_suit_la_cle
+  lecteur: null
+  raison: null
+crise.allume:
+  statut: lue
+  essai: tests/crise/test_r39_j5.py::test_r39_crise__allume
+  lecteur: null
+  raison: null
+crise.seuils_outils:
+  statut: lue
+  essai: tests/routines/test_correction_b_branchements.py::test_12_deux_valeurs_du_seuil_le_briefing_suit_la_cle
+  lecteur: null
+  raison: null
+crise.mode2_analyse:
+  statut: lue
+  essai: tests/crise/test_fin_k_reglages.py::test_k_13_mode2_analyse
+  lecteur: null
+  raison: null
+crise.horloges:
+  statut: lue
+  essai: tests/crise/test_fin_k_ecrits.py::test_k_13_liste_lit_les_horloges
+  lecteur: null
+  raison: null
+crise.periode:
+  statut: lue
+  essai: tests/crise/test_fin_k_reglages.py::test_k_13_periode
+  lecteur: null
+  raison: null
+crise.cycle_temps:
+  statut: lue
+  essai: tests/crise/test_fin_k_reglages.py::test_k_13_cycle_temps
+  lecteur: null
+  raison: null
+crise.documents:
+  statut: lue
+  essai: tests/crise/test_r39_j5.py::test_r39_crise__documents
+  lecteur: null
+  raison: null
+crise.reflexion:
+  statut: lue
+  essai: tests/crise/test_r39_j5.py::test_r39_crise__reflexion
+  lecteur: null
+  raison: null
+crise.options_min:
+  statut: lue
+  essai: tests/crise/test_fin_k_reglages.py::test_k_13_options_min_et_jesip
+  lecteur: null
+  raison: null
+crise.jesip:
+  statut: lue
+  essai: tests/crise/test_fin_k_reglages.py::test_k_13_options_min_et_jesip
+  lecteur: null
+  raison: null
+crise.pause:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: Aucun code du harnais ne la lit à ce commit ; la pause des routines suit le rang du silence.
+crise.adjoint_au_dela:
+  statut: lue
+  essai: tests/crise/test_fin_k_reglages.py::test_k_13_adjoint_au_dela
+  lecteur: null
+  raison: null
+crise.releve_chef:
+  statut: lue
+  essai: tests/crise/test_r39_j5.py::test_r39_crise__releve_chef
+  lecteur: null
+  raison: null
+crise.fatigue:
+  statut: lue
+  essai: tests/crise/test_r39_j5.py::test_r39_crise__fatigue
+  lecteur: null
+  raison: null
+crise.retex:
+  statut: lue
+  essai: tests/crise/test_fin_k_reglages.py::test_k_13_retex
+  lecteur: null
+  raison: null
+crise.exercice:
+  statut: lue
+  essai: tests/crise/test_r39_j5.py::test_r39_crise__exercice
+  lecteur: null
+  raison: null
+crise.dossier:
+  statut: lue
+  essai: tests/crise/test_r39_j5.py::test_r39_crise__dossier
+  lecteur: null
+  raison: null
+crise.declencheurs:
+  statut: lue
+  essai: tests/crise/test_fin_k_reglages.py::test_k_13_declencheurs
+  lecteur: null
+  raison: null
+crise.scenarios:
+  statut: lue
+  essai: tests/crise/test_r39_j5.py::test_r39_crise__scenarios
+  lecteur: null
+  raison: null
+crise.cycle:
+  statut: lue
+  essai: tests/crise/test_fin_k_reglages.py::test_k_13_cycle
+  lecteur: null
+  raison: null
+crise.redescente:
+  statut: lue
+  essai: tests/crise/test_r39_j5.py::test_r39_crise__redescente
+  lecteur: null
+  raison: null
+crise.sortie:
+  statut: lue
+  essai: tests/crise/test_r39_j5.py::test_r39_crise__sortie
+  lecteur: null
+  raison: null
+crise.classement:
+  statut: lue
+  essai: tests/crise/test_r39_j5.py::test_r39_crise__classement
+  lecteur: null
+  raison: null
+crise.previens:
+  statut: lue
+  essai: tests/crise/test_r39_j5.py::test_r39_crise__previens
+  lecteur: null
+  raison: null
+crise.suites:
+  statut: lue
+  essai: tests/crise/test_v2_5_reglages.py::test_v25_10_suites_issues_min
+  lecteur: null
+  raison: null
+crise.logistique:
+  statut: lue
+  essai: tests/crise/test_v2_5_reglages.py::test_v25_10_logistique_repas
+  lecteur: null
+  raison: null
+crise.suppleant:
+  statut: lue
+  essai: tests/crise/test_r39_j5.py::test_r39_crise__suppleant
+  lecteur: null
+  raison: null
+crise.silence:
+  statut: lue
+  essai: tests/crise/test_r39_j5.py::test_r39_crise__silence
+  lecteur: null
+  raison: null
+crise.personnelle:
+  statut: lue
+  essai: tests/crise/test_r39_j5.py::test_r39_crise__personnelle
+  lecteur: null
+  raison: null
+long_cours.increment:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: Aucun code du harnais ne la lit à ce commit ; gardée au schéma pour le long cours.
+long_cours.socle_echantillon_session:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: Aucun code du harnais ne la lit à ce commit ; gardée au schéma pour le long cours.
+long_cours.socle_suite_complete:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: Aucun code du harnais ne la lit à ce commit ; gardée au schéma pour le long cours.
+long_cours.socle_instabilite_max:
+  statut: lue
+  essai: tests/portes/test_r39_j5.py::test_r39_long_cours__socle_instabilite_max
+  lecteur: null
+  raison: null
+long_cours.derive_comparaison:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: Aucun code du harnais ne la lit à ce commit ; gardée au schéma pour le long cours.
+long_cours.dette_revue:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: Aucun code du harnais ne la lit à ce commit ; gardée au schéma pour le long cours.
+long_cours.retours_conversion_notification:
+  statut: lue
+  essai: tests/pulse/test_r39_j5.py::test_r39_long_cours__retours_conversion_notification
+  lecteur: null
+  raison: null
+long_cours.rendez_vous_durees:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: Aucun code du harnais ne la lit à ce commit ; gardée au schéma pour le long cours.
+long_cours.socle_rapports:
+  statut: lue
+  essai: tests/portes/test_r39_j5.py::test_r39_long_cours__socle_rapports
+  lecteur: null
+  raison: null
+long_cours.socle_niveau_min:
+  statut: lue
+  essai: tests/portes/test_r39_j5.py::test_r39_long_cours__socle_niveau_min
+  lecteur: null
+  raison: null
+long_cours.contexte:
+  statut: lue
+  essai: tests/routines/test_r39_j5.py::test_r39_long_cours__contexte
+  lecteur: null
+  raison: null
+organisation.envergure_max:
+  statut: lue
+  essai: tests/organisation/test_v2_7_organisation.py::test_v27_2_essai_envergure_max_huit_sous_sept_et_sous_huit
+  lecteur: null
+  raison: null
+organisation.marechale_seuil:
+  statut: lue
+  essai: tests/marechale/test_r39_marechale.py::test_r39_organisation__marechale_seuil
+  lecteur: null
+  raison: null
+organisation.outils_permanents_max:
+  statut: lue
+  essai: tests/marechale/test_r39_marechale.py::test_r39_organisation__outils_permanents_max
+  lecteur: null
+  raison: null
+organisation.outils_noyau:
+  statut: lue
+  essai: tests/marechale/test_r39_marechale.py::test_r39_organisation__outils_noyau
+  lecteur: null
+  raison: null
+organisation.outils_noyau_correspondance:
+  statut: lue
+  essai: tests/controle/test_fin_i_outils.py::test_i_9_deux_valeurs_de_la_correspondance
+  lecteur: null
+  raison: null
+organisation.appui_conditions:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: Aucun code du harnais ne la lit à ce commit ; gardée au schéma pour l'organisation.
+organisation.examen:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: Aucun code du harnais ne la lit à ce commit ; l'examen d'une recrue se lit dans sa fiche (armurerie/ajouts.py:156).
+organisation.recrutement_configurations:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: Aucun code du harnais ne la lit à ce commit ; gardée au schéma pour le recrutement.
+organisation.salons:
+  statut: lue
+  essai: tests/marechale/test_r39_marechale.py::test_r39_organisation__salons
+  lecteur: null
+  raison: null
+organisation.eclaireur_veille:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: Aucun code du harnais ne la lit à ce commit ; gardée au schéma pour la veille de l'éclaireur.
+organisation.plafond_agents:
+  statut: lue
+  essai: tests/releve/test_j2_cles_hermes.py::test_r39_organisation__plafond_agents
+  lecteur: null
+  raison: null
+organisation.contexte_soul_pages:
+  statut: lue
+  essai: tests/marechale/test_r39_marechale.py::test_r39_organisation__contexte_soul_pages
+  lecteur: null
+  raison: null
+organisation.resume_soldat_tokens:
+  statut: lue
+  essai: tests/marechale/test_r39_marechale.py::test_r39_organisation__resume_soldat_tokens
+  lecteur: null
+  raison: null
+organisation.sorties_synthese:
+  statut: lue
+  essai: tests/marechale/test_r39_marechale.py::test_r39_organisation__sorties_synthese
+  lecteur: null
+  raison: null
+organisation.taille:
+  statut: lue
+  essai: tests/organisation/test_v2_7_skills_ledger_taille.py::test_v27_9_essai_fichier_lignes_400_et_500
+  lecteur: null
+  raison: null
+organisation.ledger_fenetre:
+  statut: lue
+  essai: tests/organisation/test_v2_7_skills_ledger_taille.py::test_v27_8_essai_ledger_fenetre_une_semaine_et_un_jour
+  lecteur: null
+  raison: null
+lecons.max_par_mission:
+  statut: lue
+  essai: tests/lecons/test_r39.py::test_r39_lecons__max_par_mission
+  lecteur: null
+  raison: null
+lecons.verdicts:
+  statut: lue
+  essai: tests/lecons/test_r39.py::test_r39_lecons__verdicts
+  lecteur: null
+  raison: null
+lecons.listes:
+  statut: lue
+  essai: tests/lecons/test_r39_j5.py::test_r39_lecons__listes
+  lecteur: null
+  raison: null
+lecons.motifs_dossier:
+  statut: lue
+  essai: tests/lecons/test_v2_4_lecons.py::test_v24_9_une_situation_ne_nomme_pas_un_dossier
+  lecteur: null
+  raison: null
+lecons.remplacement_seul:
+  statut: lue
+  essai: tests/lecons/test_r39_j5.py::test_r39_lecons__remplacement_seul
+  lecteur: null
+  raison: null
+banc.partie_cachee:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: Aucun code du harnais ne la lit à ce commit ; gardée au schéma pour le banc.
+banc.renouvellement:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: Aucun code du harnais ne la lit à ce commit ; gardée au schéma pour le banc.
+banc.armes:
+  statut: lue
+  essai: tests/banc/test_r39_j5.py::test_r39_banc__armes
+  lecteur: null
+  raison: null
+banc.fichier_pieges:
+  statut: lue
+  essai: tests/banc/test_r39_j5.py::test_r39_banc__fichier_pieges
+  lecteur: null
+  raison: null
+banc.marqueurs:
+  statut: lue
+  essai: tests/banc/test_r39_j5.py::test_r39_banc__marqueurs
+  lecteur: null
+  raison: null
+banc.motifs:
+  statut: lue
+  essai: tests/banc/test_r39_j5.py::test_r39_banc__motifs
+  lecteur: null
+  raison: null
+banc.taille_max_octets:
+  statut: lue
+  essai: tests/banc/test_r39_j5.py::test_r39_banc__taille_max_octets
+  lecteur: null
+  raison: null
+banc.orchestrateur:
+  statut: lue
+  essai: tests/banc/test_r39_j5.py::test_r39_banc__orchestrateur
+  lecteur: null
+  raison: null
+amelioration.cibles:
+  statut: lue
+  essai: tests/banc/test_j2_rejeu.py::test_r39_amelioration__cibles
+  lecteur: null
+  raison: null
+amelioration.plancher:
+  statut: lue
+  essai: tests/banc/test_j2_rejeu.py::test_r39_amelioration__plancher
+  lecteur: null
+  raison: null
+amelioration.epsilon:
+  statut: lue
+  essai: tests/banc/test_j2_rejeu.py::test_r39_amelioration__epsilon
+  lecteur: null
+  raison: null
+amelioration.patience:
+  statut: lue
+  essai: tests/banc/test_j2_rejeu.py::test_r39_amelioration__patience
+  lecteur: null
+  raison: null
+amelioration.taille_outil_lignes:
+  statut: lue
+  essai: tests/banc/test_j2_rejeu.py::test_r39_amelioration__taille_outil_lignes
+  lecteur: null
+  raison: null
+playbooks.cle_idempotence:
+  statut: lue
+  essai: tests/playbooks/test_r39_j5.py::test_r39_playbooks__cle_idempotence
+  lecteur: src/empire_harnais/playbooks/instancier.py:158
+  raison: null
+playbooks.dossier:
+  statut: lue
+  essai: tests/playbooks/test_r39_j5.py::test_r39_playbooks__dossier
+  lecteur: null
+  raison: null
+playbooks.auteur:
+  statut: lue
+  essai: tests/playbooks/test_r39_j5.py::test_r39_playbooks__auteur
+  lecteur: src/empire_harnais/playbooks/instancier.py:257
+  raison: null
+playbooks.prefixe_cle:
+  statut: lue
+  essai: tests/playbooks/test_r39_j5.py::test_r39_playbooks__prefixe_cle
+  lecteur: src/empire_harnais/playbooks/instancier.py:175
+  raison: null
+playbooks.profils:
+  statut: lue
+  essai: tests/playbooks/test_r39_j5.py::test_r39_playbooks__profils
+  lecteur: src/empire_harnais/playbooks/profils.py:60
+  raison: null
+playbooks.etapes_irreversibles:
+  statut: lue
+  essai: tests/playbooks/test_r39_j5.py::test_r39_playbooks__etapes_irreversibles
+  lecteur: src/empire_harnais/playbooks/valider.py:71
+  raison: null
+playbooks.portes_par_etape:
+  statut: lue
+  essai: tests/playbooks/test_r39_j5.py::test_r39_playbooks__portes_par_etape
+  lecteur: src/empire_harnais/playbooks/valider.py:70
+  raison: null
+playbooks.delai_commande_s:
+  statut: lue
+  essai: tests/playbooks/test_r39_j5.py::test_r39_playbooks__delai_commande_s
+  lecteur: src/empire_harnais/playbooks/executer.py:140
+  raison: null
+playbooks.dossier_verrous:
+  statut: lue
+  essai: tests/playbooks/test_r39_j5.py::test_r39_playbooks__dossier_verrous
+  lecteur: src/empire_harnais/playbooks/executer.py:78
+  raison: null
+playbooks.source:
+  statut: lue
+  essai: tests/playbooks/test_v2_8_index_installer.py::test_v28_15_source_et_destination_par_reglage
+  lecteur: null
+  raison: null
+playbooks.skill_index:
+  statut: lue
+  essai: tests/playbooks/test_r39_j5.py::test_r39_playbooks__skill_index
+  lecteur: null
+  raison: null
+registres.relectures:
+  statut: lue
+  essai: tests/registres/test_r39_j5.py::test_r39_registres__relectures
+  lecteur: null
+  raison: null
+registres.verrou_attente_s:
+  statut: lue
+  essai: tests/registres/test_r39_j5.py::test_r39_registres__verrou_attente_s
+  lecteur: null
+  raison: null
+registres.probleme:
+  statut: lue
+  essai: tests/registres/test_r39_j5.py::test_r39_registres__probleme
+  lecteur: null
+  raison: null
+registres.ecriture_ancree:
+  statut: lue
+  essai: tests/registres/test_r39_j5.py::test_r39_registres__ecriture_ancree
+  lecteur: null
+  raison: null
+flux.statuts_outil:
+  statut: lue
+  essai: tests/flux/test_r39_j5.py::test_r39_flux__statuts_outil
+  lecteur: null
+  raison: null
+flux.statuts_sous_agent:
+  statut: lue
+  essai: tests/config/test_r39_cles_lues.py::test_r39_flux__statuts_sous_agent
+  lecteur: null
+  raison: null
+flux.appels_modele:
+  statut: lue
+  essai: tests/flux/test_r39_j5.py::test_r39_flux__appels_modele
+  lecteur: null
+  raison: null
+flux.statuts_approbation:
+  statut: lue
+  essai: tests/config/test_r39_cles_lues.py::test_r39_flux__statuts_approbation
+  lecteur: null
+  raison: null
+flux.types_approbation:
+  statut: lue
+  essai: tests/config/test_r39_cles_lues.py::test_r39_flux__types_approbation
+  lecteur: null
+  raison: null
+flux.outils_approbation:
+  statut: lue
+  essai: tests/config/test_r39_cles_lues.py::test_r39_flux__outils_approbation
+  lecteur: null
+  raison: null
+flux.enrichir_sessions:
+  statut: lue
+  essai: tests/flux/test_r39_j5.py::test_r39_flux__enrichir_sessions
+  lecteur: null
+  raison: null
+flux.prefixes_refus:
+  statut: lue
+  essai: tests/flux/test_r39_j5.py::test_r39_flux__prefixes_refus
+  lecteur: null
+  raison: null
+flux.tic:
+  statut: lue
+  essai: tests/flux/test_r39_j5.py::test_r39_flux__tic
+  lecteur: null
+  raison: null
+flux.kanban:
+  statut: lue
+  essai: tests/flux/test_r39_j5.py::test_r39_flux__kanban
+  lecteur: null
+  raison: null
+garde.profils_en_service:
+  statut: lue
+  essai: tests/lanceurs/test_r39_j5.py::test_r39_garde__profils_en_service
+  lecteur: null
+  raison: null
+garde.crontab_chemins:
+  statut: lue
+  essai: tests/garde/test_r39_j5.py::test_r39_garde__crontab_chemins
+  lecteur: src/empire_harnais/garde/reglages.py:143
+  raison: null
+garde.dossier_autorisations:
+  statut: lue
+  essai: tests/irreversible/test_r39_j5.py::test_r39_garde__dossier_autorisations
+  lecteur: null
+  raison: null
+garde.proteger_autorisations:
+  statut: lue
+  essai: tests/garde/test_r39_j5.py::test_r39_garde__proteger_autorisations
+  lecteur: src/empire_harnais/garde/reglages.py:145
+  raison: null
+garde.journal:
+  statut: lue
+  essai: tests/garde/test_r39_j5.py::test_r39_garde__journal
+  lecteur: src/empire_harnais/garde/reglages.py:146
+  raison: null
+garde.dossier_alias:
+  statut: lue
+  essai: tests/garde/test_r39_j5.py::test_r39_garde__dossier_alias
+  lecteur: src/empire_harnais/garde/reglages.py:148
+  raison: null
+garde.etat:
+  statut: lue
+  essai: tests/garde/test_r39_j5.py::test_r39_garde__etat
+  lecteur: null
+  raison: null
+pulse.sources:
+  statut: lue
+  essai: tests/pulse/test_r39_j5.py::test_r39_pulse__sources
+  lecteur: src/empire_harnais/pulse/reglages.py:70
+  raison: null
+pulse.profils:
+  statut: lue
+  essai: tests/pulse/test_r39_j5.py::test_r39_pulse__profils
+  lecteur: src/empire_harnais/pulse/reglages.py:76
+  raison: null
+pulse.hermes_code:
+  statut: lue
+  essai: tests/pulse/test_r39_j5.py::test_r39_pulse__hermes_code
+  lecteur: src/empire_harnais/pulse/reglages.py:65
+  raison: null
+pulse.explications:
+  statut: lue
+  essai: tests/config/test_r39_cles_lues.py::test_r39_pulse__explications
+  lecteur: src/empire_harnais/pulse/reglages.py:101
+  raison: null
+pulse.launchd:
+  statut: lue
+  essai: tests/pulse/test_r39_j5.py::test_r39_pulse__launchd
+  lecteur: src/empire_harnais/pulse/reglages.py:45
+  raison: null
+pulse.commandes:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: Aucun code du harnais ne la lit à ce commit ; la commande de Hermes vient du socle commandes.hermes.
+pulse.motifs_modele:
+  statut: lue
+  essai: tests/pulse/test_r39_j5.py::test_r39_pulse__motifs_modele
+  lecteur: src/empire_harnais/pulse/recenser.py:110
+  raison: null
+pulse.motifs_chaines:
+  statut: lue
+  essai: tests/pulse/test_r39_j5.py::test_r39_pulse__motifs_chaines
+  lecteur: src/empire_harnais/pulse/recenser.py:111
+  raison: null
+pulse.profils_scripts:
+  statut: lue
+  essai: tests/pulse/test_recenser.py::test_l_annotation_des_profils_se_regle_dans_empire_yaml
+  lecteur: src/empire_harnais/pulse/recenser.py:112
+  raison: null
+pulse.hermes_defauts:
+  statut: lue
+  essai: tests/pulse/test_chiffrage_cli.py::test_c4_11_le_seuil_du_double_vient_des_reglages
+  lecteur: src/empire_harnais/pulse/recenser.py:78
+  raison: null
+pulse.passerelle:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: Aucun code du harnais ne la lit à ce commit ; gardée au schéma pour le recensement de la passerelle.
+pulse.regles:
+  statut: lue
+  essai: tests/pulse/test_r39_j5.py::test_r39_pulse__regles
+  lecteur: src/empire_harnais/pulse/reglages.py:106
+  raison: null
+pulse.cout:
+  statut: lue
+  essai: tests/pulse/test_r39_j5.py::test_r39_pulse__cout
+  lecteur: null
+  raison: null
+pulse.retours:
+  statut: lue
+  essai: tests/pulse/test_r39_j5.py::test_r39_pulse__retours
+  lecteur: null
+  raison: null
+extensions.armurerie:
+  statut: lue
+  essai: tests/armurerie/test_r39_j5.py::test_r39_extensions__armurerie
+  lecteur: null
+  raison: null
+extensions.evaluateur:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: Aucun code du harnais ne la lit à ce commit ; gardée au schéma pour l'extension de l'instance.
+extensions.tableau_de_bord:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: Aucun code du harnais ne la lit à ce commit ; gardée au schéma pour l'extension de l'instance.
+hermes.version_verifiee:
+  statut: lue
+  essai: tests/releve/test_j2_cles_hermes.py::test_r39_hermes__version_verifiee
+  lecteur: null
+  raison: null
+hermes.kanban:
+  statut: lue
+  essai: tests/releve/test_j2_cles_hermes.py::test_r39_hermes__kanban
+  lecteur: null
+  raison: null
+hermes.delegation:
+  statut: lue
+  essai: tests/releve/test_j2_cles_hermes.py::test_r39_hermes__delegation
+  lecteur: null
+  raison: null
+hermes.goals:
+  statut: lue
+  essai: tests/releve/test_j2_cles_hermes.py::test_r39_hermes__goals
+  lecteur: null
+  raison: null
+hermes.agent:
+  statut: lue
+  essai: tests/releve/test_j2_cles_hermes.py::test_r39_hermes__agent
+  lecteur: null
+  raison: null
+hermes.tool_loop_guardrails:
+  statut: lue
+  essai: tests/releve/test_j2_cles_hermes.py::test_r39_hermes__tool_loop_guardrails
+  lecteur: null
+  raison: null
+hermes.checkpoints:
+  statut: lue
+  essai: tests/releve/test_j2_cles_hermes.py::test_r39_hermes__checkpoints
+  lecteur: null
+  raison: null
+hermes.plugins:
+  statut: lue
+  essai: tests/releve/test_j2_cles_hermes.py::test_r39_hermes__plugins
+  lecteur: null
+  raison: null
+hermes.lsp:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: Aucun code du harnais ne la lit à ce commit ; la relève ne la pousse pas (releve/cles_hermes.py).
+hermes.terminal:
+  statut: lue
+  essai: tests/releve/test_j2_cles_hermes.py::test_r39_hermes__terminal
+  lecteur: null
+  raison: null
+hermes.compression:
+  statut: lue
+  essai: tests/config/test_integ_v2_cles.py::test_v2_6_hermes_compression_poussee_deux_valeurs
+  lecteur: null
+  raison: null
+hermes.skills:
+  statut: lue
+  essai: tests/config/test_integ_v2_cles.py::test_v2_7_hermes_skills_poussees_deux_valeurs
+  lecteur: null
+  raison: null
+hermes.orchestrateur:
+  statut: lue
+  essai: tests/releve/test_j2_cles_hermes.py::test_r39_hermes__orchestrateur
+  lecteur: null
+  raison: null
+hermes.cartes:
+  statut: sans_lecteur
+  essai: null
+  lecteur: null
+  raison: 'Pas lue par la relève (releve/cles_hermes.py:23) : elle règle hermes kanban create, carte par carte.'
+hermes.environnement:
+  statut: lue
+  essai: tests/releve/test_j2_cles_hermes.py::test_r39_hermes__environnement
+  lecteur: null
+  raison: null
+hermes.constats:
+  statut: lue
+  essai: tests/releve/test_j2_cles_hermes.py::test_r39_hermes__constats
+  lecteur: null
+  raison: null
+portes.cloture:
+  statut: lue
+  essai: tests/portes/test_r39_j5.py::test_r39_portes__cloture
+  lecteur: src/empire_harnais/portes/crochet.py:46
+  raison: null
+portes.assignation:
+  statut: lue
+  essai: tests/portes/test_r39_j5.py::test_r39_portes__assignation
+  lecteur: src/empire_harnais/portes/crochet.py:47
+  raison: null
+portes.commandes:
+  statut: lue
+  essai: tests/portes/test_r39_j5.py::test_r39_portes__commandes
+  lecteur: src/empire_harnais/portes/crochet.py:48
+  raison: null
+portes.fichiers:
+  statut: lue
+  essai: tests/portes/test_r39_j5.py::test_r39_portes__fichiers
+  lecteur: src/empire_harnais/portes/crochet.py:51
+  raison: null
+portes.navigateur:
+  statut: lue
+  essai: tests/portes/test_r39_j5.py::test_r39_portes__navigateur
+  lecteur: src/empire_harnais/portes/crochet.py:49
+  raison: null
+portes.lectures:
+  statut: lue
+  essai: tests/portes/test_r39_j5.py::test_r39_portes__lectures
+  lecteur: src/empire_harnais/portes/crochet.py:50
+  raison: null
+portes.tableau:
+  statut: lue
+  essai: tests/portes/test_r39_j5.py::test_r39_portes__tableau
+  lecteur: null
+  raison: null
+portes.carte:
+  statut: lue
+  essai: tests/portes/test_r39_j5.py::test_r39_portes__carte
+  lecteur: null
+  raison: null
+observateur.stale_max:
+  statut: lue
+  essai: tests/observateur/test_r39_j5.py::test_r39_observateur__stale_max
+  lecteur: src/empire_harnais/observateur/reglages.py:25
+  raison: null
+observateur.redacteur:
+  statut: lue
+  essai: tests/observateur/test_r39_j5.py::test_r39_observateur__redacteur
+  lecteur: src/empire_harnais/observateur/reglages.py:29
+  raison: null
+observateur.registre_problemes:
+  statut: lue
+  essai: tests/observateur/test_r39_j5.py::test_r39_observateur__registre_problemes
+  lecteur: src/empire_harnais/observateur/reglages.py:45
+  raison: null
+observateur.delai_commande_s:
+  statut: lue
+  essai: tests/observateur/test_r39_j5.py::test_r39_observateur__delai_commande_s
+  lecteur: src/empire_harnais/observateur/reglages.py:40
+  raison: null
+observateur.etat:
+  statut: lue
+  essai: tests/observateur/test_r39_j5.py::test_r39_observateur__etat
+  lecteur: src/empire_harnais/observateur/reglages.py:53
+  raison: null
+observateur.fille:
+  statut: lue
+  essai: tests/observateur/test_r39_j5.py::test_r39_observateur__fille
+  lecteur: src/empire_harnais/observateur/reglages.py:72
+  raison: null
+irreversible.classes:
+  statut: lue
+  essai: tests/irreversible/test_r39_j5.py::test_r39_irreversible__classes
+  lecteur: null
+  raison: null
+irreversible.classes_instance:
+  statut: lue
+  essai: tests/irreversible/test_r39_j5.py::test_r39_irreversible__classes_instance
+  lecteur: null
+  raison: null
+irreversible.marqueur_go:
+  statut: lue
+  essai: tests/irreversible/test_r39_j5.py::test_r39_irreversible__marqueur_go
+  lecteur: null
+  raison: null
+irreversible.validite_go:
+  statut: lue
+  essai: tests/irreversible/test_r39_j5.py::test_r39_irreversible__validite_go
+  lecteur: null
+  raison: null
+irreversible.outils_ecriture:
+  statut: lue
+  essai: tests/config/test_r39_cles_lues.py::test_r39_irreversible__outils_ecriture
+  lecteur: null
+  raison: null
+irreversible.zone_ecriture:
+  statut: lue
+  essai: tests/irreversible/test_c2_ecriture.py::test_c2_22_la_cle_de_la_zone
+  lecteur: null
+  raison: null
+irreversible.verrou_plafonds:
+  statut: lue
+  essai: tests/irreversible/test_r39_j5.py::test_r39_irreversible__verrou_plafonds
+  lecteur: null
+  raison: null
+irreversible.outils_surs:
+  statut: lue
+  essai: tests/irreversible/test_r39_j5.py::test_r39_irreversible__outils_surs
+  lecteur: null
+  raison: null
+irreversible.lanceurs:
+  statut: lue
+  essai: tests/irreversible/test_r39_j5.py::test_r39_irreversible__lanceurs
+  lecteur: null
+  raison: null
+irreversible.autorisation_hors_agents:
+  statut: lue
+  essai: tests/irreversible/test_r39_j5.py::test_r39_irreversible__autorisation_hors_agents
+  lecteur: null
+  raison: null
+irreversible.genres_du_monarque:
+  statut: lue
+  essai: tests/irreversible/test_r39_j5.py::test_r39_irreversible__genres_du_monarque
+  lecteur: null
+  raison: null
+depot.mode:
+  statut: lue
+  essai: tests/depot/test_r39_j5.py::test_r39_depot__mode
+  lecteur: src/empire_harnais/depot/reglages.py:34
+  raison: null
+depot.git_dir:
+  statut: lue
+  essai: tests/depot/test_r39_j5.py::test_r39_depot__git_dir
+  lecteur: src/empire_harnais/depot/reglages.py:79
+  raison: null
+depot.branche:
+  statut: lue
+  essai: tests/depot/test_r39_j5.py::test_r39_depot__branche
+  lecteur: src/empire_harnais/depot/depot.py:83
+  raison: null
+depot.permis:
+  statut: lue
+  essai: tests/depot/test_r39_j5.py::test_r39_depot__permis
+  lecteur: src/empire_harnais/depot/regles.py:50
+  raison: null
+depot.exclus:
+  statut: lue
+  essai: tests/depot/test_r39_j5.py::test_r39_depot__exclus
+  lecteur: src/empire_harnais/depot/regles.py:95
+  raison: null
+depot.gitleaks:
+  statut: lue
+  essai: tests/depot/test_r39_j5.py::test_r39_depot__gitleaks
+  lecteur: src/empire_harnais/depot/fuites.py:113
+  raison: null
+depot.delai_s:
+  statut: lue
+  essai: tests/depot/test_r39_j5.py::test_r39_depot__delai_s
+  lecteur: src/empire_harnais/depot/depot.py:65
+  raison: null
+depot.releve:
+  statut: lue
+  essai: tests/releve/test_r39_j5.py::test_r39_depot__releve
+  lecteur: null
+  raison: null
+depot.sensibles:
+  statut: lue
+  essai: tests/depot/test_r39_j5.py::test_r39_depot__sensibles
+  lecteur: src/empire_harnais/depot/sensibles.py:47
+  raison: null
+releve.dossier:
+  statut: lue
+  essai: tests/releve/test_r39_j5.py::test_r39_releve__dossier
+  lecteur: null
+  raison: null
+releve.suivis:
+  statut: lue
+  essai: tests/releve/test_r39_j5.py::test_r39_releve__suivis
+  lecteur: null
+  raison: null
+releve.reecrits_par_hermes:
+  statut: lue
+  essai: tests/releve/test_r39_j5.py::test_r39_releve__reecrits_par_hermes
+  lecteur: null
+  raison: null
+releve.secrets_non_lus:
+  statut: lue
+  essai: tests/releve/test_r39_j5.py::test_r39_releve__secrets_non_lus
+  lecteur: null
+  raison: null
+releve.delai_commande_s:
+  statut: lue
+  essai: tests/releve/test_r39_j5.py::test_r39_releve__delai_commande_s
+  lecteur: null
+  raison: null
+releve.verrou_routines_s:
+  statut: lue
+  essai: tests/releve/test_r39_j5.py::test_r39_releve__verrou_routines_s
+  lecteur: null
+  raison: null
+dependances.plugins:
+  statut: lue
+  essai: tests/dependances/test_r39_j5.py::test_r39_dependances__plugins
+  lecteur: src/empire_harnais/dependances/cli.py:87
+  raison: null
+dependances.sources:
+  statut: lue
+  essai: tests/dependances/test_r39_j5.py::test_r39_dependances__sources
+  lecteur: src/empire_harnais/dependances/cli.py:82
+  raison: null
+dependances.fournisseurs:
+  statut: lue
+  essai: tests/dependances/test_r39_j5.py::test_r39_dependances__fournisseurs
+  lecteur: src/empire_harnais/dependances/cli.py:84
+  raison: null
+dependances.strict:
+  statut: lue
+  essai: tests/dependances/test_r39_j5.py::test_r39_dependances__strict
+  lecteur: src/empire_harnais/dependances/cli.py:111
+  raison: null
+dependances.catalogue:
+  statut: lue
+  essai: tests/dependances/test_r39_j5.py::test_r39_dependances__catalogue
+  lecteur: src/empire_harnais/dependances/cli.py:123
+  raison: null
+dependances.essai:
+  statut: lue
+  essai: tests/dependances/test_r39_j5.py::test_r39_dependances__essai
+  lecteur: src/empire_harnais/dependances/cli.py:159
+  raison: null
+adverse.tours:
+  statut: lue
+  essai: tests/adverse/test_r39_j5.py::test_r39_adverse__tours
+  lecteur: null
+  raison: null
+adverse.motifs:
+  statut: lue
+  essai: tests/adverse/test_fin_r_cli.py::test_r_9_essai_a_deux_valeurs_des_motifs_par_le_fichier
+  lecteur: null
+  raison: null
+carnet.dossier:
+  statut: lue
+  essai: tests/carnet/test_r39_j5.py::test_r39_carnet__dossier
+  lecteur: null
+  raison: null
+carnet.marque_hypothese:
+  statut: lue
+  essai: tests/carnet/test_r39_j5.py::test_r39_carnet__marque_hypothese
+  lecteur: null
+  raison: null
+carnet.origines:
+  statut: lue
+  essai: tests/carnet/test_r39_j5.py::test_r39_carnet__origines
+  lecteur: null
+  raison: null
+carnet.tete_max:
+  statut: lue
+  essai: tests/carnet/test_r39_j5.py::test_r39_carnet__tete_max
+  lecteur: null
+  raison: null
+carnet.flux:
+  statut: lue
+  essai: tests/carnet/test_r39_j5.py::test_r39_carnet__flux
+  lecteur: null
+  raison: null
+carnet.rappel_max:
+  statut: lue
+  essai: tests/carnet/test_r39_j5.py::test_r39_carnet__rappel_max
+  lecteur: null
+  raison: null
+carnet.fumee_delai_s:
+  statut: lue
+  essai: tests/carnet/test_r39_j5.py::test_r39_carnet__fumee_delai_s
+  lecteur: null
+  raison: null
+effet.recette:
+  statut: lue
+  essai: tests/routines/test_r39_j5.py::test_r39_effet__recette
+  lecteur: null
+  raison: null
+effet.statuts_verifies:
+  statut: lue
+  essai: tests/routines/test_fin_p2_reglages.py::test_fin_p2_r39_effet__statuts_verifies
+  lecteur: null
+  raison: null
+effet.burnup_points:
+  statut: lue
+  essai: tests/routines/test_fin_p2_reglages.py::test_fin_p2_r39_effet__burnup_points
+  lecteur: null
+  raison: null
+effet.brassage:
+  statut: lue
+  essai: tests/routines/test_fin_p2_reglages.py::test_fin_p2_r39_effet__brassage__activite_min
+  lecteur: null
+  raison: null
+effet.campagne:
+  statut: lue
+  essai: tests/routines/test_r39_j5.py::test_r39_effet__campagne
+  lecteur: null
+  raison: null
+effet.fiches:
+  statut: lue
+  essai: tests/routines/test_fin_p2_reglages.py::test_fin_p2_r39_effet__fiches
+  lecteur: null
+  raison: null
+tracabilite.recette:
+  statut: lue
+  essai: tests/tracabilite/test_fin_p3_reglages.py::test_fin_p3_r39_tracabilite_recette
+  lecteur: null
+  raison: null
+tracabilite.boards:
+  statut: lue
+  essai: tests/tracabilite/test_fin_p3_reglages.py::test_fin_p3_r39_tracabilite_boards
+  lecteur: null
+  raison: null
+tracabilite.statuts_ignores:
+  statut: lue
+  essai: tests/tracabilite/test_fin_p3_reglages.py::test_fin_p3_r39_tracabilite_statuts_ignores
+  lecteur: null
+  raison: null
+tracabilite.tests:
+  statut: lue
+  essai: tests/tracabilite/test_fin_p3_reglages.py::test_fin_p3_r39_tracabilite_tests
+  lecteur: null
+  raison: null
+tracabilite.explications:
+  statut: lue
+  essai: tests/tracabilite/test_r39_j5.py::test_r39_tracabilite__explications
+  lecteur: null
+  raison: null
+tracabilite.rejeu:
+  statut: lue
+  essai: tests/tracabilite/test_fin_p3_reglages.py::test_fin_p3_r39_tracabilite_rejeu_tenu
+  lecteur: null
+  raison: null
+tracabilite.revue:
+  statut: lue
+  essai: tests/tracabilite/test_fin_p3_reglages.py::test_fin_p3_r39_tracabilite_revue_archive
+  lecteur: null
+  raison: null
+evaluateur.usage:
+  statut: lue
+  essai: tests/evaluateur/test_r39_j5.py::test_r39_evaluateur__usage
+  lecteur: null
+  raison: null
+evaluateur.rapports:
+  statut: lue
+  essai: tests/evaluateur/test_fin_e_usage.py::test_e7_le_rapport_ecrit_relu_jamais_ecrase
+  lecteur: null
+  raison: null
+evaluateur.index:
+  statut: lue
+  essai: tests/evaluateur/test_r39_j5.py::test_r39_evaluateur__index
+  lecteur: null
+  raison: null
+evaluateur.recommandation:
+  statut: lue
+  essai: tests/evaluateur/test_fin_e_selection.py::test_e15_prix_d_abord_et_sa_marge
+  lecteur: null
+  raison: null
+gardes.flux:
+  statut: lue
+  essai: tests/gardes/test_v2_2_robustesse.py::test_v22_13_flux_a_deux_valeurs
+  lecteur: null
+  raison: null
+gardes.delai_s:
+  statut: lue
+  essai: tests/gardes/test_r39_j5.py::test_r39_gardes__delai_s
+  lecteur: null
+  raison: null
+gardes.fin_sans_action:
+  statut: lue
+  essai: tests/gardes/test_v2_2_cartes.py::test_v22_2_hors_actions_vide_un_commentaire_compte
+  lecteur: null
+  raison: null
+gardes.carte_finie:
+  statut: lue
+  essai: tests/gardes/test_v2_2_cartes.py::test_v22_3_etats_a_deux_valeurs
+  lecteur: null
+  raison: null
+gardes.blocage:
+  statut: lue
+  essai: tests/gardes/test_v2_2_cartes.py::test_v22_5_natures_a_deux_valeurs
+  lecteur: null
+  raison: null
+gardes.avant_p5:
+  statut: lue
+  essai: tests/gardes/test_r39_j5.py::test_r39_gardes__avant_p5
+  lecteur: null
+  raison: null
+gardes.skill_manage:
+  statut: lue
+  essai: tests/gardes/test_r39_j5.py::test_r39_gardes__skill_manage
+  lecteur: null
+  raison: null
+gardes.enumerations:
+  statut: lue
+  essai: tests/gardes/test_v2_2_outils.py::test_v22_8_enumerations_a_deux_valeurs
+  lecteur: null
+  raison: null
+gardes.carte_neuve:
+  statut: lue
+  essai: tests/gardes/test_v2_2_ecriture.py::test_v22_9_intention_a_deux_valeurs
+  lecteur: null
+  raison: null
+gardes_forge.flux:
+  statut: lue
+  essai: tests/gardes_forge/test_v2_10_robustesse.py::test_v210_8_essai_flux_vrai_puis_faux
+  lecteur: src/empire_harnais/gardes_forge/garde.py:122
+  raison: null
+gardes_forge.delai_s:
+  statut: lue
+  essai: tests/gardes_forge/test_r39_j5.py::test_r39_gardes_forge__delai_s
+  lecteur: src/empire_harnais/gardes_forge/garde.py:121
+  raison: null
+gardes_forge.general:
+  statut: lue
+  essai: tests/gardes_forge/test_r39_j5.py::test_r39_gardes_forge__general
+  lecteur: src/empire_harnais/gardes_forge/reglages.py:140
+  raison: null
+gardes_forge.profils:
+  statut: lue
+  essai: tests/gardes_forge/test_r39_j5.py::test_r39_gardes_forge__profils
+  lecteur: src/empire_harnais/gardes_forge/reglages.py:142
+  raison: null
+gardes_forge.outils:
+  statut: lue
+  essai: tests/gardes_forge/test_v2_10_rappel.py::test_v210_1_reglages_appelables_relus_a_chaque_appel
+  lecteur: src/empire_harnais/gardes_forge/garde.py:111
+  raison: null
+gardes_forge.exceptions:
+  statut: lue
+  essai: tests/gardes_forge/test_r39_j5.py::test_r39_gardes_forge__exceptions
+  lecteur: src/empire_harnais/gardes_forge/garde.py:117
+  raison: null
+gardes_forge.sous_commandes:
+  statut: lue
+  essai: tests/gardes_forge/test_r39_j5.py::test_r39_gardes_forge__sous_commandes
+  lecteur: src/empire_harnais/gardes_forge/deny.py:45
+  raison: null
+gardes_forge.catastrophiques:
+  statut: lue
+  essai: tests/gardes_forge/test_r39_j5.py::test_r39_gardes_forge__catastrophiques
+  lecteur: src/empire_harnais/gardes_forge/deny.py:60
+  raison: null
+orion.complet:
+  statut: lue
+  essai: tests/orion/test_r39_j5.py::test_r39_orion__complet
+  lecteur: src/empire_harnais/orion/commun.py:72
+  raison: null
+orion.flux:
+  statut: lue
+  essai: tests/orion/test_r39_j5.py::test_r39_orion__flux
+  lecteur: src/empire_harnais/orion/sources.py:27
+  raison: null
+orion.prix:
+  statut: lue
+  essai: tests/orion/test_fin_a1_sources.py::test_a1_3_la_table_des_prix_a_deux_valeurs
+  lecteur: src/empire_harnais/orion/sources.py:28
+  raison: null
+orion.peremption_s:
+  statut: lue
+  essai: tests/orion/test_fin_a1_sources.py::test_a1_2_peremption_du_flux_a_deux_valeurs
+  lecteur: src/empire_harnais/orion/commun.py:93
+  raison: null
+orion.boards:
+  statut: lue
+  essai: tests/orion/test_r39_j5.py::test_r39_orion__boards
+  lecteur: src/empire_harnais/orion/commun.py:118
+  raison: null
+orion.tableau:
+  statut: lue
+  essai: tests/orion/test_r39_j5.py::test_r39_orion__tableau
+  lecteur: src/empire_harnais/orion/complet.py:85
+  raison: null
+orion.couts:
+  statut: lue
+  essai: tests/orion/test_r39_j5.py::test_r39_orion__couts
+  lecteur: src/empire_harnais/orion/commun.py:139
+  raison: null
+orion.catalogues:
+  statut: lue
+  essai: tests/generaux_bloc/test_h2_routines.py::test_h2_18_les_catalogues_vers_orion_catalogues
+  lecteur: src/empire_harnais/orion/commun.py:130
+  raison: null
+orion.projets:
+  statut: lue
+  essai: tests/orion/test_r39_j5.py::test_r39_orion__projets
+  lecteur: src/empire_harnais/orion/commun.py:79
+  raison: null
+orion.demande:
+  statut: lue
+  essai: tests/orion/test_r39_j5.py::test_r39_orion__demande
+  lecteur: src/empire_harnais/orion/demande.py:27
+  raison: null
+orion.page:
+  statut: lue
+  essai: tests/orion/test_r39_j5.py::test_r39_orion__page
+  lecteur: null
+  raison: null
+citations.registres:
+  statut: lue
+  essai: tests/citations/test_r39_j5.py::test_r39_citations__registres
+  lecteur: null
+  raison: null

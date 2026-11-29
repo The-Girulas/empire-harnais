@@ -1,0 +1,161 @@
+# Le contrôle fiscal : du courrier d'annonce à la dernière réponse envoyée.
+# Format : le format des playbooks (architecture, section XX), validé par `empire playbooks valider`.
+# Ce fichier est celui du harnais, publiable : il ne nomme ni l'instance ni son principal. Le principal
+# s'écrit {{appel}}, rendu à l'instanciation par l'appel de l'assignee de la carte. Le profil du
+# Contrôleur s'écrit par son rôle, @controleur, lu dans profils.controleur.
+# Le cas de référence : la table des cinq cas du classement, ligne « un contrôle fiscal » (terrain
+# compliqué, niveau opération, forme séquentielle, contrôle 3, le Juriste et le Trésorier).
+# Instanciation par script, jamais à la main :
+#   empire playbooks instancier controle-fiscal --instance <id> --board <board>
+#     --param annee=<exercice> --param echeance=<date>
+# La contestation s'ajoute sur décision, par --branche contestation --branche envoi-contestation.
+playbook: controle-fiscal
+version: 1                      # monte à chaque patch issu d'un débrief ; l'ancienne reste archivée
+declencheur: "un courrier annonçant un contrôle fiscal"
+niveau: operation
+pilote: juriste
+generaux: [juriste, tresorier]
+intensite_controle: 3           # chaque réponse envoyée est irréversible : contrôle renforcé
+parametres:                     # ce que l'orchestrateur remplit à l'instanciation ; rien d'autre ne varie
+  annee: { requis: true, description: "l'exercice ou la période visés par le contrôle" }
+  echeance: { requis: true, description: "la date limite de la réponse écrite, telle que le courrier la donne" }
+tolerances: { delai: "échéance moins cinq jours", appetit: "deux jours d'agents", qualite: "aucune affirmation sans pièce" }
+cartes:
+  - id: classement
+    etape: 1
+    titre: "Classer le contrôle fiscal {annee}"
+    assignee: juriste
+    porte: P0
+    criteres:
+      - "La fiche de classement est dans la carte : terrain compliqué, niveau opération, propriétaire, actes irréversibles (chaque réponse envoyée), intensité de contrôle 3, échéance {echeance}."
+  - id: cadrage
+    etape: 2
+    titre: "Cadrer le contrôle {annee}"
+    assignee: juriste
+    parents: [classement]
+    porte: P1
+    criteres:
+      - "Le courrier d'annonce est lu en entier : périmètre, exercices visés, pièces demandées, forme et délai de la réponse."
+      - "Chaque obligation du courrier devient une ligne vérifiable, avec sa date."
+  - id: pieces
+    etape: 3                    # l'étape 3 n'a pas de porte dans le patron
+    titre: "Rassembler les pièces {annee}"
+    assignee: tresorier
+    parents: [cadrage]
+    criteres:
+      - "Chaque pièce demandée est présente ou marquée manquante, avec sa source."
+      - "Les pièces sont numérotées : chaque chiffre de la réponse renverra à l'une d'elles."
+  - id: reconnaissance
+    etape: 4                    # l'étape 4 n'a pas de porte dans le patron
+    titre: "Reconnaître les règles qui s'appliquent au contrôle {annee}"
+    assignee: juriste
+    parents: [cadrage]
+    criteres:
+      - "Les textes applicables sont lus à la source ; chaque règle citée porte sa référence."
+      - "Ce qu'on croit sans preuve devient une question ouverte."
+  - id: manques
+    etape: 5
+    titre: "Faire arbitrer par {{appel}} les manques du dossier {annee}"
+    assignee: juriste
+    parents: [pieces, reconnaissance]
+    porte: P2
+    monarque: true              # bloque jusqu'à la décision du principal
+    criteres:
+      - "Le registre des manques reprend chaque pièce manquante et chaque question ouverte, avec son sort : obtenue, demandée à quelqu'un de nommé, ou risque accepté."
+      - "La carte reste bloquée jusqu'à la décision de {{appel}} sur ce qui reste manquant."
+  - id: decision
+    etape: 6
+    titre: "Choisir la ligne de défense du contrôle {annee}"
+    assignee: juriste
+    parents: [manques]
+    porte: P3
+    criteres:
+      - "Deux lignes de réponse au moins sont comparées, chacune avec son risque et son coût."
+      - "Une fiche de décision est jointe, qui passe controle-etape : palier, décideur et échéance sont renseignés."
+  - id: plan
+    etape: 7
+    titre: "Planifier les réponses du contrôle {annee}"
+    assignee: juriste
+    parents: [decision]
+    porte: P4
+    criteres:
+      - "Chaque réponse à écrire est une carte du plan, avec sa pièce de preuve et son échéance, au plus tard cinq jours avant {echeance}."
+  - id: preparation
+    etape: 8
+    titre: "Préparer les modèles et les chiffres du contrôle {annee}"
+    assignee: tresorier
+    parents: [plan]
+    porte: P5
+    criteres:
+      - "Les tableaux de chiffres sont prêts, chaque ligne rattachée à une pièce numérotée."
+  - id: reponse
+    etape: 9
+    titre: "Rédiger la réponse au contrôle {annee}"
+    assignee: juriste
+    parents: [preparation]
+    goal_mode: true
+    porte: P6
+    criteres:
+      - "Chaque affirmation de la réponse renvoie à une pièce numérotée ; une affirmation sans pièce est retirée."
+  - id: assemblage
+    etape: 9
+    titre: "Assembler le dossier de réponse du contrôle {annee}"
+    assignee: juriste
+    parents: [reponse]
+    porte: P6
+    criteres:
+      - "Chaque chiffre de la réponse renvoie à une pièce numérotée."
+      - "Le dossier est complet face à la liste du courrier d'annonce."
+  - id: verification
+    etape: 10
+    titre: "Vérifier le dossier de réponse du contrôle {annee}"
+    assignee: "@controleur"
+    parents: [assemblage]
+    porte: P7
+    criteres:
+      - "Chaque chiffre est rejoué contre sa pièce, jamais cru sur parole."
+      - "Le verdict dit si le dossier peut partir ; un constat est précis, prouvable et gradué."
+  - id: envoi
+    etape: 11
+    titre: "Faire envoyer par {{appel}} la réponse au contrôle {annee}"
+    assignee: juriste
+    parents: [verification]
+    porte: P8
+    monarque: true              # chaque réponse envoyée passe par le principal
+    irreversible: true
+    criteres:
+      - "La carte reste bloquée jusqu'à ce que {{appel}} donne son accord à l'envoi : une réponse envoyée ne se reprend pas."
+      - "Le dernier verdict du Contrôleur est favorable ; l'accord de {{appel}} est recopié mot pour mot, avec sa date."
+      - "La preuve de l'envoi et de la date de réception est jointe au dossier."
+  - id: cloture
+    etape: 12
+    titre: "Clore le contrôle {annee}"
+    assignee: juriste
+    parents: [envoi]
+    porte: P9
+    criteres:
+      - "Les réponses, les pièces et les dates sont archivées ensemble."
+      - "Au plus une leçon, avec sa preuve, ou « pas de leçon »."
+  - id: contestation
+    etape: 9
+    titre: "Préparer la contestation du redressement {annee}"
+    assignee: juriste
+    parents: [envoi]
+    porte: P6
+    criteres:
+      - "Chaque point contesté renvoie à une pièce numérotée et à la règle qui le fonde."
+  - id: envoi-contestation
+    etape: 11
+    titre: "Faire envoyer par {{appel}} la contestation du redressement {annee}"
+    assignee: juriste
+    parents: [contestation]
+    porte: P8
+    monarque: true
+    irreversible: true
+    criteres:
+      - "La carte reste bloquée jusqu'à ce que {{appel}} donne son accord à l'envoi de la contestation."
+      - "L'accord de {{appel}} est recopié mot pour mot, avec sa date ; la preuve d'envoi est jointe."
+branches:                       # cartes ajoutées quand une décision les déclenche
+  - si: "un redressement est notifié"
+    ajouter: [contestation, envoi-contestation]
+pieges_connus: []               # remplis par les débriefs

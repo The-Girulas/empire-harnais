@@ -1,0 +1,25 @@
+# Carnet de marche d'une carte : un fichier JSON par carte, réécrit à chaque pas.
+# Le gabarit est vide : `empire carnet controler` le refuse tant qu'il n'est pas rempli.
+# Les journaux (progression, surprises, decisions, resultats) ne font que s'allonger.
+# Un fait vérifié porte sa preuve ; un fait rapporté porte son origine et reste une hypothèse.
+version: 1
+carte: ''
+niveau: ''
+objectif: ''
+criteres: []
+statut:
+  etat: ''
+  etape: 0
+  resume: ''
+  prochaine_action: ''
+  attend: null
+  maj: ''
+prise_de_poste:
+  lire: []
+  verifier: []
+  etat_connu: ''
+progression: []
+surprises: []
+decisions: []
+resultats: []
+faits: []

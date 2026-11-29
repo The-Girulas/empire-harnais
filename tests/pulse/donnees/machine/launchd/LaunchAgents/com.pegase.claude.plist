@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.pegase.claude</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/bin/zsh</string>
+		<string>-lc</string>
+		<string>. ~/.config/pegase/path.env; export PEGASE_SHELL=&lt;masqué&gt;; T=&lt;masqué&gt;; $T -L pegase has-session -t "=pegase" 2&gt;/dev/null || $T -L pegase new-session -d -s pegase -e LANG=&lt;masqué&gt; -e LC_ALL=&lt;masqué&gt; -c "$HOME/Projet/Start-up/Projet-RAG" "unset OPENAI_API_KEY; export PEGASE_SHELL=&lt;masqué&gt;; . ~/.config/pegase/path.env; while true; do . ~/.config/pegase/pg-dev.env 2&gt;/dev/null; caffeinate -is claude remote-control --spawn same-dir --permission-mode ${WAVE_PERMISSION_MODE:-auto}; sleep 30; done"</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+</dict>
+</plist>

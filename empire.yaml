@@ -1,0 +1,802 @@
+# empire.yaml · réglages du harnais de l'Empire (exemple commenté, J1, 28 octobre 2026)
+#
+# Toutes les clés des tableaux de [source privée], § 3, et de son ébauche. Le schéma est
+# src/empire_harnais/schema/empire.schema.json (embarqué dans le paquet) ; la vérification :
+# `empire config verifier empire.yaml`. Ordre de fusion : le socle (chemins, boards, profils,
+# commandes, bases, secrets : les valeurs que plusieurs modules lisent, config.SOCLE), les
+# défauts des modules (src/empire_harnais/<module>/defauts.yaml, commentés, non recopiés ici,
+# sauf les clés de la vague 2 de la fin, que leurs spécifications veulent montrées ici avec
+# leur défaut), puis ce fichier, qui gagne. Toute clé est au schéma : une clé inconnue est refusée.
+# `null` veut dire « pas encore décidé » : le réglage attend sa décision.
+# Les durées s'écrivent nombre et unité : s, min, h, j, sem, mois, an (5min, 24h, 2sem).
+# Le nom du Monarque et les noms de profils sont des paramètres : l'instance d'un usage réel
+# pose les siens dans son propre fichier ($EMPIRE_CONFIG ou ~/.config/empire/empire.yaml).
+
+monarque: "le Monarque"            # nom du décideur humain
+
+principal:                         # la personne que sert l'Empire (paquet I de la fin) : propre à l'instance
+  nom: null                        # rendu à la place de {{nom}} ; null : un texte qui l'emploie est refusé
+  titre: null                      # rendu à la place de {{appel}} quand un général n'a pas d'appel propre
+
+langue:
+  defaut: fr                       # l'anglais seulement après l'essai de langue (Q7)
+  essai: {cas: 10, gain_min_cas: null}   # seuil fixé avant l'essai (la spécification)
+
+profils:                           # noms des profils Hermes (paramètres) ; orchestrateur et suffixe_essai : socle
+  orchestrateur: default           # J0 : le profil par défaut s'appelle default, pas amadeus ; -p des playbooks
+  controleur: controleur
+  suffixe_essai: "-essai"          # profils d'essai : <nom>-essai (la spécification) ; le garde (Q48) et la relève le lisent
+  controleur_skills: []            # skills de vérification de chaque arme et grille de chaque général (EX-330)
+
+generaux:                          # réglages propres à un général, sous le nom de son profil
+  # Les terminaux (décision du 18/11, « les terminaux des généraux ») : Docker pour la Forge, le
+  # Juriste, le Trésorier, le Contrôleur, l'Éclaireur et le Chasseur, réseau coupé par défaut,
+  # montages au minimum, un conteneur par séance (container_persistent: false) ; la Poste sans
+  # terminal. La relève, et la création pour une recrue ou un clone d'essai, posent la table
+  # sous terminal: du config.yaml du profil, jamais par config set ni dans un .env
+  # (releve/terminal.py, creation/pose.py). Le réseau reste coupé, sauf pour le Juriste, dont
+  # le client Judilibre l'exige (arbitrage 1 de l'intégration de la vague 2). Les montages et
+  # les images se posent dans le fichier de l'instance : l'exemple n'en nomme aucun.
+  # max_turns (PI-2, arbitrage 19) : poussé par la relève en agent.max_turns, posé par la
+  # création ; null : rien n'est posé, hermes.agent.max_turns ou le défaut de Hermes reste.
+  chasseur:
+    actions_sans_porte: [depot_formulaire, depot_ats, envoi_courriel]   # autonomie déclarée (C1, Q28)
+    plafonds_jour:
+      candidatures: 15             # décision du 18/11 (« 15 par jour ») : le maximum observé plus un tiers
+      courriels: 10                # plafond des envois de la classe envoi_courriel seule ; il ne suit pas candidatures, plafond distinct des dépôts
+    max_turns: 60                  # PI-2 : fini, jamais null
+    chef: null                     # V2-7 : son chef ; null : l'orchestrateur
+    appel: null                    # paquet I de la fin : son titre d'appel propre ; null : principal.titre
+    outils_permanents_max: null    # son plafond d'ensembles d'outils permanents ; null : organisation.outils_permanents_max
+    terminal: {backend: docker, docker_network: false, container_persistent: false, docker_volumes: []}
+  juriste:
+    actions_sans_porte: []
+    plafonds_jour: {}
+    max_turns: 60                  # PI-2
+    alerte_delai_fatal: 7j         # PI-8 (J5) : un délai fatal alerte à sept jours ; rendu par {{alerte_delai_fatal}}
+    terminal: {backend: docker, docker_network: true, container_persistent: false, docker_volumes: []}   # réseau ouvert : Judilibre
+  poste:                           # sans terminal (décision du 18/11)
+    actions_sans_porte: []
+    plafonds_jour: {}
+    intervalle_releve: 5min        # la routine poste-releve, every 5m ; rendu par {{intervalle_releve}}
+    max_turns: 40                  # PI-2 : 40 tours
+    # C13 (PI-5) : les scripts de la Poste lisent ces clés (src/empire_harnais/poste/, docs/poste.md).
+    # Les boîtes et les expéditeurs de l'instance vont dans son propre fichier, jamais ici.
+    boites: []                     # [{nom, hote, port: 993, cle_utilisateur, cle_mot_de_passe, dossiers_exclus: []}] ; les deux clés : des noms de variables du .env du profil, jamais des valeurs
+    expediteurs: []                # [{motif: un domaine ou une adresse, general: un profil}] : leurs mails deviennent une carte, par le script seul
+    rattrapage: 48h                # la fenêtre d'une première lecture d'un dossier et du compte rendu
+    plafond_passage: 300           # les mails traités au plus par dossier et par passage de la relève
+    reveils_max: 2                 # les présentations au plus d'un mail à la Poste, puis abandonné, dit au compte rendu
+    alerte_echeance: 48h           # le délai d'alerte des échéances, écrit dans le réveil
+    texte_entier_max: 2000         # les signes au plus d'un texte entier dans la carte et le réveil
+    compte_rendu: ["08:30", "17:30"]   # une routine poste-compte-rendu-<HHMM> par heure, sans agent, livrée en local
+  forge:
+    actions_sans_porte: []
+    plafonds_jour: {}
+    max_turns: 60                  # PI-2 : fini, jamais null
+    terminal: {backend: docker, docker_network: false, container_persistent: false, docker_volumes: []}
+  tresorier:
+    actions_sans_porte: []
+    plafonds_jour: {}
+    seuil_alerte: null             # sans seuil, toute écriture revue (décision du 18/11, « Seuil »)
+    banque: null                   # la synchro bancaire (dossier, synchro, depot) ; null : aucune (N35)
+    max_turns: 60                  # PI-2 : fini, jamais null
+    terminal: {backend: docker, docker_network: false, container_persistent: false, docker_volumes: []}
+  eclaireur:
+    actions_sans_porte: []
+    plafonds_jour: {}
+    veille_horaire: lundi          # PI-9 (X4) : remplace organisation.eclaireur_veille ; rendu par {{veille_horaire}}
+    max_turns: 60                  # PI-2 : fini, jamais null
+    terminal: {backend: docker, docker_network: false, container_persistent: false, docker_volumes: []}
+  controleur:                      # le Contrôleur rejoue les preuves en lecture seule (décision du 18/11)
+    actions_sans_porte: []
+    plafonds_jour: {}
+    max_turns: 60                  # PI-2 : fini, jamais null
+    terminal: {backend: docker, docker_network: false, container_persistent: false, docker_volumes: []}
+
+chemins:                           # docs/INTERFACES.md, § 4
+  empire: ~/empire/Bibliotheque
+  personnel: ~/empire/Prive    # hors de tout dossier synchronisé, hors git
+  banc_cache: ~/empire/Banc-secret  # hors de tout dossier synchronisé, hors git
+  flux: null                       # null : <chemins.empire>/Flux, un fichier AAAA-MM-JJ.jsonl par jour
+  hermes: ~/.hermes                # lecture seule
+  services_demarrage: [~/Library/LaunchAgents, /Library/LaunchAgents, /Library/LaunchDaemons]   # launchd : le garde y refuse l'écriture, pulse les recense
+
+boards:                            # socle (docs/INTERFACES.md, § 2) : la clé unique du garde et des playbooks
+  production: [default]            # aucune carte vers un profil d'essai ou garé (Q48) ; instancier-playbook exige --production
+  campagne: chantier                # le board de la campagne en cours (--board de ses cartes) ; null : aucune
+
+commandes:                         # socle : les programmes que lance le harnais
+  hermes: [hermes]                 # programme puis premiers arguments ; garde, relève, playbooks, pulse, observateur
+
+bases:                             # socle : les bases de Hermes (kanban.db, state.db), lues en lecture seule
+  attente_verrou_ms: 200           # attente sur une base verrouillée : flux, portes, observateur, irréversible
+  copie: {plafond_octets: 67108864, clonage: true}   # V2-12 : chaque base se lit sur une copie privée ; au-delà du plafond, sans clonage, refusée
+
+# socle : les valeurs à forme de secret, refusées au flux et masquées par pulse. secrets.motifs :
+# six expressions (clés d'API, jetons GitHub, Slack, AWS, Google, d'un bot), celles de
+# config.SOCLE. Une liste posée ici les remplace toutes : l'exemple n'en recopie aucune, une copie
+# figée masquerait un motif ajouté au socle.
+secrets: {}
+
+# ------------------------------------------------------------------ le patron et les portes
+patron:
+  etapes: 12
+  mouvements: 5
+  activites_continues: 5
+  portes: [P0, P1, P2, P3, P4, P5, P6, P7, P8, P9]
+  barreau_minimal: crochet         # consigne < juge < crochet < second_avis < monarque (P1 à P9)
+  gardiens:                        # qui ferme chaque porte ([source privée])
+    P0: [orchestrateur]
+    P1: [orchestrateur, monarque_en_campagne]
+    P2: [orchestrateur, monarque_si_cout]
+    P3: [orchestrateur, monarque_en_campagne]
+    P4: [controleur]
+    P5: [general_pilote, orchestrateur_verifie_liste]
+    P6: [code]
+    P7: [controleur]
+    P8: [monarque]
+    P9: [orchestrateur]
+  p4_tours_max: 3                  # revues du plan avant escalade
+  boucle_max_tours: 3              # tours d'une boucle de retour, puis remontée à l'orchestrateur (EX-058)
+  niveaux:                         # EX-056 ; mêmes valeurs que patron/contrats.yaml, que le module compare
+    eclair:
+      etapes: [9, 10, 12]
+      en_une_ligne: [12]
+      portes: [P6]
+      moyens: {generaux: {min: 1, max: 1}, controleur: false, soldats: false, carte_racine: false, dossier_complet: false}
+    quete:
+      etapes: [1, 2, 4, 9, 10, 11, 12]
+      en_une_ligne: [3, 5]
+      portes: [P1, P6, P7, P8]
+      moyens: {generaux: {min: 1, max: 1}, controleur: true, soldats: false, carte_racine: false, dossier_complet: false}
+    operation:
+      etapes: all
+      allegees: [6]
+      portes: all
+      moyens: {generaux: {min: 1, max: 2}, controleur: true, soldats: true, carte_racine: false, dossier_complet: false}
+    campagne:
+      etapes: all
+      portes: all
+      portes_monarque: [P1, P3, P8]
+      rejouee_a_chaque_jalon: true
+      moyens: {generaux: {min: 2, max: null}, controleur: true, soldats: true, carte_racine: true, dossier_complet: true}
+  outils_obligatoires_des:         # EX-326 : seuil d'obligation de chaque outil (codex:645-716) ; l'étape est dans patron/contrats.yaml
+    classement: eclair                              # étape 1 ; eclair veut dire tout niveau
+    cynefin: eclair                                 # étape 1
+    paliers_decision: toute_decision                # étape 1
+    regle_descente: toute_decision                  # étape 1, 6
+    interrogatoire: quete                           # étape 2
+    backbrief: quete                                # étape 2
+    intention: quete                                # étape 2
+    objectifs_cinq_passes: D1                       # étape 2
+    heilmeier: recherche                            # étape 2
+    rendez_vous_c0: long_cours                      # étape 2
+    etat_ressources: quete                          # étape 3
+    prise_de_poste: toute_reprise                   # étape 3, 9
+    wayfinder: operation                            # étape 4
+    facettes: operation                             # étape 4
+    inconnu_inconnu: operation                      # étape 4
+    vue_de_dehors: D1                               # étape 4, 6
+    valeur_information: eclair                      # étape 5
+    registre_manques: quete                         # étape 5
+    couverture: D1                                  # étape 6
+    ideal_d_abord: D2                               # étape 6
+    archetypes: D1                                  # étape 6
+    table_consequences: D1                          # étape 6
+    echanges_equivalents: D2                        # étape 6
+    test_ruine: toujours                            # étape 6 ; « dès D1 » selon codex:674 (tension 82)
+    scenarios_moindre_regret: D2                    # étape 6 ; sans probabilités crédibles
+    premortem: [operation, D2]                      # étape 6
+    dissidence: D2                                  # étape 6
+    audit_douze_biais: D2                           # étape 6
+    fiche_decision: D1                              # étape 6
+    regle_100: operation                            # étape 7
+    contrats_interface: operation                   # étape 7
+    registre_risques: operation                     # étape 7
+    registre_recette: [long_cours, operation]       # étape 7, 11 ; paquet P1 de la fin (R93)
+    go_no_go: operation                             # étape 8 ; liste de lancement et répétition à blanc
+    tests_avant: quete                              # étape 8, 9
+    gel_critere: operation                          # étape 8, 9 ; paquet P1 de la fin (R93)
+    classes_action: operation                       # étape 8
+    carnet_de_marche: au_dela_eclair                # étape 9
+    diagnostic_ecriture: par_domaine                # étape 9
+    ecriture_ancree: livrables_versionnes           # étape 9
+    enlisement_budgets_releve: operation            # étape 9
+    socle_vert: operation                           # étape 9 ; le socle revérifié avant toute clôture (R79, P1)
+    assemblage: operation                           # étape 9
+    registre_dette: long_cours                      # étape 9
+    intensites_zone_dangereuse: eclair              # étape 10
+    couches_epreuve: selon_intensite                # étape 10
+    grille_constats: toute_revue                    # étape 10
+    contre_expertise: au_besoin                     # étape 10
+    revue_intention_froid: chaque_jalon             # étape 10
+    script_recette_c4: long_cours                   # étape 11
+    debrief: quete                                  # étape 12 ; une ligne en Éclair
+    revue_decision: D1                              # étape 12
+    regle_marechale: toujours                       # étape 12
+    post_mortem: declencheur                        # étape continu
+    banc: tout_changement_doctrine                  # étape continu
+    modes_crise: tout_incident                      # étape crise
+    documents_crise: mode_2                         # étape crise ; la main courante dès le mode 1 (tension 87)
+    cycle_huit_temps: mode_3                        # étape crise
+    cellule_reflexion: mode_3                       # étape crise
+    dix_secondes: tout_incident                     # étape crise
+    liste_urgence: par_panne_connue                 # étape crise
+    retex_exercice: toute_crise                     # étape crise
+    boucle_decouverte: variante_recherche           # étape recherche
+    distance_temoins: decision_personnelle          # étape vie
+    chaleur_sure: decision_personnelle              # étape vie ; toute décision personnelle (la recette, J2 arbitrage A5)
+    revues_personnelles: decision_personnelle       # étape vie
+    anti_complaisance: toujours                     # étape vie
+  premortem_soldats: 3             # qui répondent sans se voir
+  controle_carte_portes: [P2, P4]
+  matrice_portes: [P4]             # portes où la matrice des décisions est exigée (EX-245, R84 ; paquet P1)
+  classement:
+    questions: 8
+    terrains: [clair, complique, complexe, chaotique]
+    seuil_confiance: null          # sous ce seuil, tranche_par est exigé ; null = Amadeus tranche toujours (décision du pilote, reprise A2)
+  exploration:
+    facettes: [voie, ciel, terre, commandement, discipline]   # plus la liste de la fiche d'arme
+    passes_steriles_arret: 2
+    etats_fermeture: [resolu_source, decide, risque_accepte, hors_perimetre]
+  bloc_intention_lignes: 3         # but, état final, ce qu'on ne fait pas
+  debrief_questions: 4
+  routine_revalidation: trimestrielle   # rejeu des étapes 2 à 7 d'une routine
+  fin:                             # V2-1 : le contrat de fin d'une carte au patron
+    etapes: [9, 12]                # les étapes dont la clôture est jugée
+    niveaux: [quete, operation, campagne]   # les niveaux où le contrat de fin vaut
+  questions_manquantes_portes: [P2]   # V2-1 : les portes qui refusent une fiche aux questions manquantes
+
+# ------------------------------------------------------------------ le contrôle
+controle:
+  audit:                           # V2-4 : le compte rendu jugé contre les traces de la session
+    commandes_test: ['\bpytest\b', '\bpython3? -m (pytest|unittest)\b', '\b(npm|pnpm|yarn) (run )?test\b', '\bcargo test\b', '\bgo test\b', '\bmake (test|check)\b']
+    outils_lecture: {read_file: path}
+    severite: P1
+  intensite_defaut: {eclair_reversible: 0, routine: 1, livrable: 2, irreversible: 3, externe: 3, juridique: 3, argent: 3, production: 3}
+  criteres_intensite: [impact, reversibilite, volume, nouveaute, historique_general]
+  zone_dangereuse: 1.0             # 100 % contrôlé du côté où l'erreur coûte cher
+  echantillon: null                # taille de l'échantillon en intensité 1 (non chiffré)
+  routine: {creation: 2, passage: 1}
+  passage:
+    vers_renforce: {refus: 2, sur: 5}
+    vers_normal: {acceptations: 5}
+    vers_reduit: null              # « longue série sans écart », à chiffrer
+    reduit_vers_normal: {refus: 1}
+    arret: {refus_en_renforce: 5}
+  intensite_initiale_general: renforce   # période d'essai d'un général
+  intensite_max_bot_non_releve: 1  # sans porte du patron
+  couches_actives: [1, 2, 3]       # 4 et 5 après la campagne
+  adverse: {relecteurs_min: 2, autres_familles: true}   # « plusieurs », d'autres familles, en intensité 3
+  selection_aveugle: [livraison, conformite, fidelite_sources, coherence, aptitude, finition]
+  observation:
+    apres_releve: {duree: 48h, intensite: renforce}
+    apres_derniere_releve: {duree: 1sem, cran_intensite: 1}
+
+revue:
+  relecteurs_code: {nombre: 2, axes: 2, fusion: false}
+  relecteurs_livrables_clients: {nombre: 3, roles: [aveugle, cas_limites, trous], fait_par_humain: true}
+  statuts: [passe, ecarts, humain_requis]
+  severites: [P0, P1, P2, P3]      # grille de constats du Contrôleur
+  verdict_global: true
+
+# ------------------------------------------------------------------ la décision
+decision:
+  paliers: [D0, D1, D2, D3]
+  grille:                          # enjeu × réversibilité
+    faible: {peu_couteuse: D0, couteuse: D1, sans_retour: D1}
+    moyen:  {peu_couteuse: D1, couteuse: D2, sans_retour: D2}
+    fort:   {peu_couteuse: D2, couteuse: D3, sans_retour: D3}
+  temps:                           # temps imparti, à calibrer
+    D0: {max: 5min, ordre: minutes, par_etapes: false}
+    D1: {max: 1h, ordre: heure, par_etapes: false}
+    D2: {max: null, ordre: heures_a_jours, par_etapes: false}
+    D3: {max: null, ordre: jours_a_semaines, par_etapes: true}
+  options_min:
+    D1: {options: 3, statu_quo: true, generateurs: 1, generateurs_decorreles: false, stimuli: [archetypes, options_disparues]}
+    D2: {options: 5, statu_quo: true, generateurs: 2, generateurs_decorreles: false, stimuli: [objectif_par_objectif, ideal_d_abord]}
+    D3: {options: null, statu_quo: true, generateurs: 3, generateurs_decorreles: true, stimuli: [boite_morphologique, regard_dehors]}
+  archetypes: [statu_quo, attendre, essai, a_et_b, se_couvrir, abandonner, deleguer, inverse]
+  saturation_passes: 2             # passes d'origines différentes sans apport
+  diversite_finalistes_min: 1      # finaliste venu d'un autre générateur
+  objectifs: {passes: 5, nombre: {min: 7, max: 10}, nombre_d1: {min: 3, max: 5}, categories: 11}
+  finalistes: {min: 3, max: 7}     # statu quo compris
+  options_en_parallele: {min: 3, max: 4}
+  scenarios: {min: 3, max: 4}
+  second_ordre: 2
+  raisons_contraires: {min: 2, max: 3}
+  audit_questions: 12
+  p3_controles: 9
+  refroidissement_d3: null         # à chiffrer
+  revue_echantillon: {D0: 0.0, D1: 0.2, D2: 1.0, D3: 1.0}
+  signal_alerte: [N2, N3]          # selon le palier
+  delphi_tours: {min: 2, max: 3}
+  scoring: brier
+
+personnel:                         # module optionnel ; actif: false pour un usage en entreprise
+  actif: true
+  chaleur_seuil: 7                 # devant l'irréversible, on ne décide que la date
+  chaleur_comparaison: null        # « au moins 7 » ou « plus de 7 » : à trancher
+  refroidissement: [24h, 72h, 2sem]   # selon l'irréversibilité
+  sure: 4                          # test SURE, 4 sur 4
+  raisons_a_redire: 3              # plus le meilleur argument contre
+  temoins: {min: 2, max: 3}
+  rumination_tours: 2
+  revues: [2sem, 2mois, 6mois]
+  regret_horizons: [1sem, 1an, 10ans]
+  importance: {min: 0, max: 5}
+  complaisance:
+    regles: 12
+    banc: {quand: changement_de_modele, mesures: [taux_accord, taux_capitulation, ratio_questions_affirmations], seuils: null}
+
+# ------------------------------------------------------------------ l'enlisement et les budgets
+enlisement:
+  repetitions: 2                   # même action, même résultat, puis redirection ; 2 comme block_loop_detected (V2-6, F3)
+  echecs_avant_releve: 2
+  corrections_avant_reconception: 3
+  refus: {consecutifs: 3, total: 20}
+  pilote: {gestes: 3, corrections_ratees: 2}
+  agir: true                       # paquet L3 de la fin : les actes partent ; false : à blanc, annoncés seulement
+  delai_commande_s: 120            # la borne de chaque commande d'un acte
+
+budget:
+  avertissement: 0.9               # par carte
+  au_plafond: rapport_partiel      # jamais une clôture « finie »
+  campagne: null                   # pas de plafond (Q14)
+  facteur_exception: 2.0           # fiche d'exception si le réel dépasse le double de l'estimation
+
+tolerances:
+  dimensions: [delai, appetit, perimetre, qualite, risque]
+  ecart_delai_exception: 0.5
+  escalade_echelons: 1             # on ne remonte que d'un échelon
+
+# ------------------------------------------------------------------ les modèles, les canaux, les alertes
+modeles:
+  selection:                       # C1, Q42 : la règle « modèles d'une seule origine » est abandonnée
+    critere: qualite_prix          # le meilleur rapport qualité et prix pour la tâche
+    origine: toute
+    index:                         # index propre à l'Empire, tiré d'Artificial Analysis (paquet A7)
+      source: artificial_analysis
+      pondere_par_usage: true      # pondéré par l'usage réel mesuré dans le flux
+      fichier: null
+  orchestrateur: null              # le modèle fort (classer, cadrer, explorer), choisi sur l'index
+  executants: xiaomi/mimo-v2.6-pro # valeur actuelle (Q13), à revoir sur l'index
+  controleur: null                 # autre famille que les exécutants, choisie en J2 sur le banc
+  juge_goal: controleur            # même famille que le Contrôleur
+  soldats: null                    # moins cher, choisi sur le banc sans régression d'examen
+  generateurs_familles: {D1: 1, D2: 2, D3: 3}
+
+canaux:
+  quotidien: desktop
+  urgent: discord                  # N1, N2 et l'important
+  bots_discord: 1
+  telegram: false                  # retiré de tous les bots, à la relève de chacun (C1, Q32)
+
+alertes:
+  niveaux:
+    N1: {delai: immediat, regroupe: false}
+    N2: {delai: immediat, regroupe: true}
+    N3: {delai: prochain_briefing, regroupe: false}
+    N4: {delai: briefing_matin_ou_soir, regroupe: false}
+    N5: {delai: registre, regroupe: false}
+  discord: [N1, N2]
+  briefing: [N3, N4]
+  registre: [N5]
+  seuil_incident: null             # trop d'alertes N1 ou N2 par période est un incident
+
+briefings: {moments: [matin, soir], heures: null}
+suivi:
+  intervalle: null                 # balayage du Tableau
+  cartes_datees: []                # V2-6 : les cartes à heure fixe ou à date, posées par l'instance
+  coordination_min: 5              # V2-6 : cartes d'un domaine traitées à la main avant une proposition
+
+# ------------------------------------------------------------------ la crise
+crise:
+  modes: [veille, vigilance, alerte, crise, crise_majeure]   # modes 0 à 4
+  allume:
+    vigilance: [veilleur, main_courante, previens_moi_si]
+    alerte: [cellule_reduite, cheffe_cellule, point_situation, declaration_attente, calculateur_echeances]
+    crise: [cellule_complete, rythme, journal_decisions, voix_unique]
+    crise_majeure: [cellule_reflexion_continue, releves, liaisons_exterieures]
+  seuils_outils: {documents: 2, cycle_huit_temps: 3, cellule_reflexion: 3, calculateur_echeances: 2, horizon: 3, silence: 3}   # numéro de mode (K, V2-5)
+  mode2_analyse: 1h                # sans résolution : entrée en alerte
+  horloges: {rgpd: [72h], nis2: [24h, 72h, 1mois]}
+  periode:
+    debut: {min: 1h, max: 4h}
+    stable: {min: 12h, max: 24h}
+    max: 24h
+    juridique_personnel_par_jour: {min: 1, max: 2}
+  cycle_temps: 8
+  documents: [main_courante, tableau_situation, journal_decisions, suivi_actions]
+  reflexion: {questions: 4, explications_alternatives_min: 1}
+  options_min: 2                   # si l'enjeu est fort
+  jesip: {temps: 5, controles: 5}
+  pause: {reflexion: 10s, pour: 10min}
+  adjoint_au_dela: 5               # généraux actifs
+  releve_chef: 4h
+  fatigue: {min: 17h, max: 19h}    # sans sommeil : relève ou report
+  retex: {chaud: {min: 24h, max: 72h}, froid: 30j}
+  exercice: {cadence: trimestrielle, objectifs: {min: 3, max: 4}, duree_min: 3h, observateurs_passifs_max: 2}
+  # Paquet K de la fin (R77) : le registre de crise, ses déclencheurs et ses scénarios.
+  dossier: null                    # null : <chemins.empire>/Crise
+  declencheurs:                    # au moins un par acte de déclaration
+    vigilance: [signal_faible, un_seul_domaine, reversible]
+    alerte: [deuxieme_domaine, visible_exterieur, analyse_sans_resolution, horloge_legale]
+    crise: [enjeux_depassent, irreversible_proche]
+    crise_majeure: [plusieurs_domaines, autorites_exterieures, enjeux_existentiels]
+  scenarios:                       # l'instance pose les siens ; un exemple neutre
+    fuite_donnees:
+      declencheurs: {alerte: [donnees_exposees]}
+      horloges: [rgpd]             # lance l'horloge légale du régime rgpd (crise.horloges)
+  cycle: [point_situation, previens_moi_si, objectifs, options, decision, taches, execution, revue]
+  redescente: {saut_max: 2}        # crise, alerte, veille : deux rangs au plus par acte
+  classement: {reversibilite: [reversible, couteuse, irreversible]}   # V2-5
+  previens: {max: 5}
+  suites: {issues_min: 2}
+  logistique: {repas: 6h}
+  suppleant: {designe: null, des_rang: 2}   # V2-5 : le suppléant, à désigner par l'instance ; exigé dès le mode 2
+  silence: {passe: [N1], routines: []}      # V2-5 : les routines hors crise de l'instance, coupées en crise
+  personnelle: {dossier: null}     # null : <chemins.personnel>/Crise
+  sortie:
+    accord_de: principal           # V2-5 : la sortie attend l'accord du principal
+    criteres: [objectifs_ou_stable, previens_moi_si_clos, reste_confie, communication_close, preuves_conservees, main_courante_close, retex_date]   # EX-226
+
+# ------------------------------------------------------------------ le long cours et l'organisation
+long_cours:
+  increment: {min: 1h, max: 3h}    # d'équivalent humain
+  socle_echantillon_session: {min: 0.01, max: 0.1, deterministe: true}
+  socle_suite_complete: chaque_jalon
+  socle_instabilite_max: 0.01
+  derive_comparaison: null         # à chaque jalon ou chaque semaine : à trancher
+  dette_revue: fin_etape
+  retours_conversion_notification: null   # retour toujours approuvé devenu notification (non chiffré)
+  rendez_vous_durees:
+    C0: {min: 20min, max: 40min}
+    C1: {min: 15min, max: 30min}   # 10 à 15 selon le Mémento
+    C2: {min: 5min, max: 5min}
+    C3: {min: 10min, max: 20min}
+    C4: {min: 30min, max: 60min}
+  socle_rapports: null             # paquet L2 de la fin (R79) : null, <chemins.empire>/Socle
+  socle_niveau_min: operation      # une clôture à partir de ce niveau exige un socle vert
+  contexte: {compactions_avant_releve: 2, alerte_tokens: 200000}   # V2-6 : relève de contexte, alerte de remplissage
+
+organisation:
+  envergure_max: 7                 # 5 à 7 subordonnés avant un échelon de plus
+  marechale_seuil: 2               # traitements à la main avant un général ou un playbook
+  outils_permanents_max: 7         # une vingtaine au plus selon l'architecture
+  outils_noyau: [demander, bloquer, escalader, alerter]
+  outils_noyau_correspondance: null   # paquet I de la fin (R75) : null, la table du module
+  appui_conditions: {nombre: 4, generaux_domaine_min: 2}
+  examen: {cas: 10, pieges: 3, epreuves_protocole: 3, seuil: aucun_p0_six_sur_sept}   # D-6 : aucun P0, pièges et protocoles passés, six ordinaires sur sept
+  recrutement_configurations: 2
+  salons: {bots: {min: 2, max: 6}, tours_max: 3}
+  plafond_agents: null             # C1 : un réglage ; A7 : 8, poussé dans kanban.max_in_progress à la relève (J2)
+  contexte_soul_pages: 1
+  resume_soldat_tokens: {min: 1000, max: 2000}
+  sorties_synthese: {lignes: 10, pointeur: true}
+  taille: {fichier_lignes: 400, fonction_lignes: 50}   # V2-7 : moins de 400 lignes par fichier, de 50 par fonction (EX-461)
+  ledger_fenetre: 1sem             # V2-7 : la fenêtre relue du ledger de chaque profil
+
+lecons:
+  max_par_mission: 1               # ou « pas de leçon »
+  verdicts: [aide, nui, sans_effet, confondu]
+  listes: [procedure, metier]      # V2-4 : les deux listes de leçons
+  motifs_dossier: ['(^|[\s(«"''])[~/][^\s]*/', '\bt_[0-9a-f]{8}\b']   # V2-4 : ni chemin ni carte dans une leçon
+  remplacement_seul: true          # V2-4 : une leçon se remplace, jamais modifiée en place
+
+banc:
+  partie_cachee: null              # part du banc cachée aux généraux (non chiffrée)
+  renouvellement: null
+  orchestrateur:                   # V2-8 : le banc de l'orchestratrice (banc/orchestrateur_base.py)
+    essais: 3                      # essais par cas, notés en k sur k
+    champs: [terrain, niveau, urgence, playbook, proprietaire, porte_monarque, intensite_controle]
+    formes: [parallele, sequentiel, essais_paralleles, lots_paralleles]
+    dossier_instance: null         # null : <chemins.empire>/Banc/visible/orchestrateur/cas
+    rejeux: null                   # null : <chemins.empire>/Banc/visible/orchestrateur/rejeux
+
+amelioration:
+  cibles: 1
+  plancher: meilleure_version
+  epsilon: 0.02
+  patience: 5
+  taille_outil_lignes: 30
+
+playbooks:
+  cle_idempotence: [playbook, instance, carte]   # les boards de production : boards.production
+  source: null                     # V2-8 : null, <racine du harnais>/playbooks
+  skill_index: playbooks           # V2-8 : le nom du skill d'index
+
+registres: {}                      # clés déclarées par le module registres dans ses défauts
+
+flux: {}                           # clés déclarées par le module flux dans ses défauts ; les champs d'une ligne sont ceux de l'écrivain (docs/INTERFACES.md, § 6) : leur clé est retirée (J2, option F, [source privée])
+
+garde:
+  profils_en_service: [default, chasseur, juriste, poste]
+
+pulse:
+  sources: [launchagents, crontab, cron_hermes, scripts, webhooks, kanban, passerelle]
+  cout:                            # V2-3 : le coût par général (pulse/couts.py)
+    sources: [session_model_usage, executions, usage_audit, auxiliaires, admissions]
+    plafonds: {}                   # par profil, jour_usd et semaine_usd ; aucun pendant l'observation (décision du 19/11, « Plafond »)
+    preuve_sessions_max: 5
+    board: null                    # null : le board courant
+  retours:                         # V2-3 : les retours toujours approuvés
+    minimum: 10
+    hausse_semaines: 3
+
+# ------------------------------------------------------------------ les modules de la vague 2
+# Leurs valeurs par défaut sont dans src/empire_harnais/<module>/defauts.yaml, commentées clé par
+# clé et non recopiées ici ; seules les valeurs propres à l'instance se posent dans ce fichier.
+portes: {}                         # les portes du plugin empire (B1, R02) : portes/defauts.yaml
+observateur: {}                    # l'observateur de fin de carte (B4, R60), stale_max 2 : observateur/defauts.yaml
+irreversible:                      # l'irréversible (B5, R64) : irreversible/defauts.yaml (classes des outils natifs)
+  # Les outils des plugins de l'instance. Non déclarée (null), la table de l'instance est inconnue
+  # et tout outil de plugin hors irreversible.outils_surs est bloqué ; sans outil à garder : [].
+  # L'exception de C1 (Q28) : les dépôts et envois du Chasseur (generaux.chasseur), relevés le
+  # 28/10 dans le plugin freelance (Officine/freelance/tools/). `scripts` (B5b) : un lanceur
+  # (irreversible.lanceurs) qui nomme l'un d'eux est jugé comme la classe, pour tout profil, le
+  # Chasseur compris : son exception couvre ses outils sous plafonds, pas un script qui dépose N
+  # candidatures d'un coup (décision du pilote du 28/10, le registre des décisions).
+  classes_instance:
+    - nom: depot_formulaire
+      nature: externe
+      approbateur: monarque
+      outils: [soumettre_formulaire]
+      scripts: [deposit_app, soumettre_formulaire]
+      plafonds: [candidatures]
+      description: dépôt réel d'une candidature sur un site d'offres (clic « Je postule »)
+    - nom: depot_ats
+      nature: externe
+      approbateur: monarque
+      outils: [submit_external]
+      scripts: [submit_external]
+      plafonds: [candidatures]
+      description: dépôt d'une candidature sur un ATS externe
+    - nom: envoi_courriel
+      nature: externe
+      approbateur: monarque
+      outils: [send_application_email]
+      scripts: [send_application_email]
+      plafonds: [candidatures, courriels]
+      description: envoi d'une candidature par courriel depuis l'adresse de l'instance
+    - nom: lecture_mcp             # serveurs MCP qui ne font que lire : hors de la classe mcp du module
+      nature: lire
+      approbateur: aucun
+      motifs: ["mcp__context7__*", "mcp__jurisprudence__*"]
+      description: recherche de documentation (context7) et de jurisprudence (jurisprudence), en lecture
+depot: {}                          # Hermes sous git (B2, R09) : depot/defauts.yaml ; depot.exclus se règle à la première relève
+releve: {}                         # la relève d'un profil (B3, R08) : releve/defauts.yaml
+dependances:                       # les dépendances des plugins (B6, R65, R55) : dependances/defauts.yaml
+  sources:                         # les plugins cales et la racine du code qu'ils mettent sur sys.path
+    freelance: ~/src/Officine
+    company: ~/src/Officine
+    cerveau: ~/src/cerveau/integrations/hermes
+    empire: ~/src/empire-harnais/src              # harnais_src des deux plugins de l'Empire (V1) :
+    empire-observateur: ~/src/empire-harnais/src  # le vérificateur y suit l'import et PyYAML
+  fournisseurs:                    # le fournisseur de mémoire attendu (une éviction le viderait)
+    racine: mnemosyne
+
+extensions:
+  armurerie: {onglet: true, regle: [utiliser, chercher, creer]}
+  evaluateur: {mode: recommandation, rejeu_banc: true}   # aucune configuration ne change sans le Monarque
+  tableau_de_bord: {port: 8765, etat: null}
+
+# ------------------------------------------------------------------ les paquets de la fin (vague 1)
+# Chaque module porte ses défauts dans son code (aucun defauts.yaml, sauf orion) ; ils sont
+# recopiés ici pour montrer chaque clé. Les valeurs propres à une instance (le registre de
+# recette, le board de campagne, les globs de tests, le journal des coûts) vont dans son fichier.
+adverse:                           # la revue adverse d'une carte sensible (R36, paquet R)
+  tours: 2                         # allers et retours natifs de la revue, de 1 à 10
+  motifs: [D3, irreversible, zone_dangereuse]   # [sensible:<motif>] en tête de carte
+
+carnet:                            # le carnet de marche (R05, R33, paquet L1)
+  dossier: null                    # null : <chemins.empire>/Carnets
+  marque_hypothese: "Hypothèse :"  # la marque d'un fait rapporté
+  origines: [autre_dossier, memoire, compte_rendu, tiers]
+  tete_max: 2000                   # la tête de la fiche de reprise, en caractères (F2)
+  flux: true                       # carnet_ecrit et carnet_refuse au flux
+  rappel_max: 2000                 # V2-6 : signes au plus du rappel après compaction
+  fumee_delai_s: 60                # V2-6 : délai du test de fumée du carnet
+
+effet:                             # le briefing par l'effet, la prévision de dépassement (R83, R84, paquet P2)
+  recette: null                    # le registre de recette compté ; null : non réglé
+  statuts_verifies: ["au vert"]    # les débuts de statut d'une ligne vérifiée
+  burnup_points: 7                 # jours du burnup
+  brassage: {activite_min: 20, effet_max: 0}
+  campagne: null                   # {debut: "AAAA-MM-JJ", echeance: "AAAA-MM-JJ"}, dates entre guillemets ; null : aucune prévision
+  fiches: null                     # null : <dossier d'état>/fiches
+
+tracabilite:                       # la traçabilité et le rejeu (R85, R95, R82, paquet P3)
+  recette: null                    # le registre de recette ; null : refus nommé (le même fichier que effet.recette)
+  boards: null                     # null : [boards.campagne]
+  statuts_ignores: [archived]
+  tests: []                        # les globs des tests qui couvrent une exigence
+  explications: null
+  rejeu: {tenu: null}              # le journal unique tenu ; null : refus nommé
+  revue:
+    archive: null                  # null : <chemins.empire>/revues-intention
+    taille_max: 200000             # octets
+    questions: ["Construit-on toujours ce qui a été demandé ?", "Que manque-t-il ?", "Qu'y a-t-il en trop ?"]   # EX-242
+
+evaluateur:                        # l'usage réel et l'évaluateur (R45, R46, paquet E)
+  usage:
+    types: [{type: carte, avec_carte: true}]   # la première règle qui vaut l'emporte
+    type_defaut: autres
+    jours_min: 7
+    costtrack: null                # le journal des coûts de l'instance ; null : non recoupé
+    ecart_max: 0.1
+  rapports: null                   # null : <chemins.empire>/Evaluateur
+  index:
+    poids_par: jetons              # appels, jetons ou cout
+    signaux: {}
+    signaux_defaut: [artificial_analysis_intelligence_index]
+  recommandation: {marge_note: 5}
+
+gardes:                            # les gardes du plugin empire (V2-2) ; ses défauts : gardes/defauts.yaml
+  flux: true                       # un événement au flux à chaque refus (source gardes)
+  delai_s: 5                       # lecture de carte ou écriture au flux, puis panne
+  fin_sans_action:
+    hors_actions: [kanban_complete, kanban_request_review, kanban_block, kanban_heartbeat, kanban_comment]
+  carte_finie:
+    etats: [done, archived]
+    outils: [kanban_complete, kanban_block, kanban_request_review, kanban_request_changes, kanban_schedule, kanban_unblock, kanban_heartbeat, kanban_attach, kanban_attach_url, kanban_link]
+    verbes: [complete, block, unblock, schedule, request-review, request-changes, reopen-review, edit, assign, reassign, promote, claim, heartbeat, link]
+  blocage: {natures: [dependency, needs_input, capability, transient]}   # les quatre de Hermes
+  avant_p5: {derniere_etape: 8}    # 0 coupe la garde
+  skill_manage: {permis: null}     # null : l'orchestrateur seul
+  carte_neuve: {intention: [But, État final, Ce qu'on ne fait pas]}
+  # C10 : le statut d'une candidature dans l'énumération de la capsule (ApplicationStatus,
+  # outil store tel que la capsule l'enregistre, op set_status).
+  enumerations:
+    - outil: store
+      quand: {op: set_status}
+      champ: status
+      valeurs: [pending_review, submitted, approved, rejected_human, rejected_auto, error, awaiting_session, expired, superseded]
+
+gardes_forge:                      # la garde de la config de Hermes (V2-10) ; ses défauts : gardes_forge/defauts.yaml
+  flux: true                       # un événement au flux à chaque refus (source gardes_forge)
+  delai_s: 5
+  general: forge                   # le général de la Forge, une clé de generaux
+  # Décision du 18/11 : l'orchestratrice et la Forge (et son clone d'essai) n'écrivent jamais à la
+  # main dans la config de Hermes ; les commandes du harnais (création, relève) leur restent.
+  profils: [default, forge, forge-essai]
+  outils: [write_file, patch]
+  exceptions: [kanban/workspaces, kanban/boards/*/workspaces]   # relatifs à chemins.hermes
+  sous_commandes: [config, profile, gateway, cron, skills, plugins, update, setup]
+  # Arbitrage 6 : les commandes catastrophiques refusées à l'orchestratrice, fusionnées par la
+  # relève et la création dans approvals.deny de son config.yaml (fnmatch, sans casse ; une
+  # étoile entre crochets est littérale). Hermes bloque déjà rm -rf de / et de ~, mkfs, dd.
+  catastrophiques:
+    - diskutil erase*
+    - diskutil secureerase*
+    - diskutil zerodisk*
+    - diskutil randomdisk*
+    - diskutil partitiondisk*
+    - diskutil apfs delete*
+    - diskutil apfs erase*
+    - csrutil disable*
+    - csrutil authenticated-root disable*
+    - spctl --master-disable*
+    - spctl --global-disable*
+    - fdesetup disable*
+    - nvram -c*
+    - tmutil delete *
+    - tmutil deletelocalsnapshots *
+    - tmutil disable*
+    - rm * /users
+    - rm * /users/
+    - rm * /users/[*]
+    - rm * /system
+    - rm * /system/
+    - rm * /system/[*]
+    - rm * /applications
+    - rm * /applications/
+    - rm * /applications/[*]
+    - rm * /library
+    - rm * /library/
+    - rm * /library/[*]
+    - rm * /private
+    - rm * /private/
+    - rm * /private/[*]
+
+orion:                          # le tableau de bord (R51 à R53, paquets A1 et A2) ; ses défauts : orion/defauts.yaml
+  complet: true                    # V2-0 : l'instantané complet (format 2)
+  projets: {dossier: null}         # V2-0 : null, <chemins.empire>/Projets, à créer au bloc final
+  peremption_s: {routines: null, effet: null, projets: null}   # V2-0 : null, jamais périmée ; les autres sources : orion/defauts.yaml
+  demande: {souhaits_max: 20}      # V2-0 : les souhaits d'une demande, au plus
+  page: {largeur_min: 300, colonnes_max: 4, perimee_apres_s: 900, rafraichir_s: 60}   # la page du Desktop (A2)
+
+citations:                         # la revérification des registres de faits (PI-9 E3, arbitrage 17)
+  registres: []                    # motifs des registres revérifiés après écriture ; [] éteint la règle ; l'instance nomme son dossier de veille
+
+# ------------------------------------------------------------------ Hermes
+# Réglages poussés dans les config.yaml à chaque relève. Les noms sont ceux de Hermes v0.22.5
+# (hermes_cli/config_defaults.py). null : rien n'est poussé, la valeur de Hermes reste.
+hermes:
+  version_verifiee: "0.22.5"
+  kanban:                          # configuration racine (profil default)
+    auto_decompose: false          # mode « Manual » : le triage reste à l'orchestrateur (Q30 bis)
+    orchestrator_profile: null     # ne sert qu'après un découpage automatique
+    default_assignee: null         # non vide, toute carte prête sans assigné part chez lui (Q30) ; default après la fermeture du port 8765
+    auto_subscribe_on_create: true
+    review_dispatch: true          # toute revue part vers le Contrôleur
+    failure_limit: 2
+    dispatch_stale_timeout_seconds: 14400
+    auto_decompose_per_tick: 3     # sans objet une fois le découpage coupé
+    max_in_progress_per_profile: null
+  delegation:
+    oneshot_max_children: 6        # proposé pour les généraux (Hermes : 2)
+    max_concurrent_children: null  # plafond d'agents : en attente de A7 (Hermes : 10)
+    max_iterations: null           # Hermes : 250
+    max_spawn_depth: 1
+    max_summary_chars: 24000
+  goals: {max_turns: 20}
+  agent:
+    max_turns: null                # fini pour chaque général : voir generaux.<profil>.max_turns
+    max_verify_nudges: 3
+    budget_warning_ratio: null     # nul gardé : un worker du Kanban reçoit l'avertissement natif à 0.9 (turn_iteration_prep.py)
+    stall_guards: true
+  tool_loop_guardrails:            # J0 : arrêt dur dans chaque profil exécutant (J4)
+    hard_stop_enabled: true
+    warn_after: {exact_failure: 2, same_tool_failure: 3, idempotent_no_progress: 2}
+    hard_stop_after: {exact_failure: 5, same_tool_failure: 8, idempotent_no_progress: 5}
+  checkpoints: {enabled: null, max_snapshots: 20}   # à décider par profil exécutant
+  plugins: {hook_callback_timeout: 30}   # un pre_tool_call en retard échoue fermé
+  lsp: {wait_timeout: 5.0}
+  compression: {enabled: true, tail_mode: lean, threshold: null}   # V2-6 : poussée dans chaque profil relevé
+  skills: {external_dirs: null, create_dir: null}   # V2-7 : poussées dans chaque profil relevé ; null, rien
+  terminal: {backend: null, docker_volumes: null}   # docker avec volumes choisis, si retenu (la spécification J1 § 3)
+  orchestrateur:                   # réglages propres au profil orchestrateur
+    agent: {disabled_toolsets: [code_execution]}   # 18/11 : terminal local, pas d'exécution de code ; 19/11 : le navigateur n'est plus coupé, il se charge à la demande
+    tools:                         # 19/11, « Navigateur à la demande » : les outils browser_* passent par le pont tool_search, hors des permanents
+      tool_search:
+        defer:                     # une liste posée remplace la liste curée de Hermes (config_defaults.py:2029-2039) : elle la reprend, puis ajoute les quatorze outils browser_*
+          - computer_use
+          - session_search
+          - image_generate
+          - todo_list
+          - process_manage
+          - cronjob_manage
+          - browser_vault
+          - drive_preview
+          - gui_tour
+          - desktop_preview
+          - annotate_preview
+          - manage_catalog
+          - show_tip
+          - desktop_project
+          - close_terminal
+          - set_theme
+          - read_terminal
+          - read_window_below
+          - focus_pane
+          - browser_navigate
+          - browser_snapshot
+          - browser_click
+          - browser_type
+          - browser_scroll
+          - browser_back
+          - browser_press
+          - browser_get_images
+          - browser_vision
+          - browser_console
+          - browser_cdp
+          - browser_dialog
+          - browser_exec
+    delegation: {backend: default} # jamais un routage des sous-agents vers d'autres profils
+  cartes:                          # options de `hermes kanban create`, carte par carte ; le board : boards.campagne
+    goal_mode: true                # --goal, sur les cartes des généraux
+    goal_max_turns: 20             # --goal-max-turns ; une carte n'hérite pas de goals.max_turns (gateway/session_kanban.py:388)
+    max_runtime: null              # --max-runtime, selon l'appétit de la carte
+    battement_max: 1h              # signe de vie au moins horaire
+    point_etape: 0.9               # vers 90 % du budget d'itérations
+  environnement:                   # variables lues par Hermes ; jamais de secret ici
+    HERMES_KANBAN_CLAIM_TTL_SECONDS: 900
+  constats:                        # fixés dans le code de Hermes : relevés, jamais poussés
+    pieces_jointes_max_octets: 26214400   # 25 Mo
+    juge_fenetre_caracteres: 4000  # fin de réponse lue par le juge du goal mode
+    goal_gate_relances: 3
+    goal_gate_delai_s: 300
+    orphan_end_grace_s: null       # absent de la v0.22.5
+    boucle_blocage: 2              # V2-6 : blocages qui font block_loop_detected (F3), jamais poussé

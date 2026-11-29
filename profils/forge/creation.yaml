@@ -1,0 +1,20 @@
+# La fiche de création de la Forge (C8, AP32). Forme fermée de empire creation creer.
+# Elle se joue depuis l'arbre rendu de la recrue (marechale.instance.rendre_profil) : la source est
+# le dossier de la fiche, relative. liaison.md reste au harnais.
+# DO-P1 et DO-P3 ([source privée] de la campagne) : la création reste nue.
+# Aucun réglage de l'instance ici. Le modèle et le fournisseur : Hermes copie le bloc model de la
+# racine dans la recrue à sa création (hermes_cli/profiles.py:778-791). Le terminal Docker,
+# agent.max_turns, le juge du goal mode (modeles.juge_goal, R15) et delegation.model
+# (modeles.soldats) viennent d'empire.yaml, posés par la relève (profils/forge/releve.yaml). La
+# description est neutre, sans titre d'instance : la relève pose la description rendue
+# (description_fichier: description.md). La Forge n'a aucune routine.
+profil: forge
+description: "La Forge, général de domaine de l'Empire : elle exécute à l'abri, dans son conteneur Docker, le code des autres généraux et ce qui doit tourner pour ceux qui n'ont pas de terminal, sous quatre garde-fous (l'irréversible ou l'externe au go du principal, le registre personnel illisible, jamais la configuration de Hermes ni un profil en service, les commandes catastrophiques bloquées). Elle rend chaque résultat avec sa preuve en tête (la commande et sa sortie). On la sollicite par une carte assignée à son profil, critère de fin et commande de preuve en tête du corps. Elle ne gère pas l'hôte, ne cherche, ne lit ni ne résume pour autrui, et ne publie, n'envoie, ne pousse et ne fusionne rien sans le go du principal."
+source: .
+fichiers:
+  - SOUL.md
+  - skills/empire/fiche-arme-forge/
+  - skills/patron/
+  - skills/empire/crise/
+reglages: {}
+routines: []

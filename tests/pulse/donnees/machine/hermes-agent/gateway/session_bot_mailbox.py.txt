@@ -1,0 +1,206 @@
+
+
+
+
+
+
+
+
+async def mailbox_lock(authority):
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+async def _mailbox_io(operation, *args):
+
+    pending = asyncio.create_task(asyncio.to_thread(operation, *args))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+def _read_receipt(home, key):
+
+
+
+
+async def read_receipt(home, key):
+
+
+
+
+
+
+def _write_receipt(home, record, expect=_UNCHECKED):
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+async def write_receipt(home, record, *, expect=_UNCHECKED):
+
+
+
+def _scan_receipts(home, pins=None):
+
+
+
+
+
+def _withdraw_pin(home, key):
+
+
+
+
+
+
+
+
+
+async def withdraw_pin(home, key):
+
+
+
+
+
+
+
+
+
+def _requeue_pin(home, key):
+
+
+
+
+
+
+
+
+
+
+
+
+async def requeue_pin(home, key):
+
+
+
+
+
+
+def _refuse_pin(home, key):
+
+
+
+
+
+
+
+
+
+
+async def refuse_pin(home, key):
+
+
+
+
+
+async def scan_receipts(home, pins=None):
+
+
+
+
+def remember_receipt(authority, home, record):
+
+
+
+
+
+
+
+
+
+def track_receipt_task(authority, task):
+
+
+
+
+    def done(finished):
+
+
+
+
+
+
+
+
+
+def wake_bot_receipts(authority, session_id):
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+def _start_refresh(authority, home, key):
+
+    async def refresh_until_current():
+
+
+
+
+
+    task = asyncio.create_task(refresh_until_current())
+
+    def done(finished):
+
+
+
+
+

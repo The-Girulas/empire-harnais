@@ -1,0 +1,93 @@
+# Valeurs par défaut du module portes (paquet B1). empire.yaml les remplace clé par clé.
+# Chaque clé est déclarée au schéma du paquet (section « portes », INTERFACES § 2).
+# Les noms d'outils sont ceux de Hermes v0.22.5 (tools/kanban_tools.py, tools/terminal_tool.py,
+# tools/code_execution_tool.py, tools/file_tools.py).
+portes:
+  # Clôture : la carte du patron ne se clôt pas sans l'artefact de son étape (R02).
+  cloture: [kanban_complete, kanban_request_review]
+  # Assignation : le garde juge le board et l'assigné (Q48).
+  assignation: [kanban_create, kanban_request_review, kanban_request_changes]
+  # Commandes jugées dans une séance de worker du Tableau (HERMES_KANBAN_TASK posée).
+  # process_manage : le texte écrit sur l'entrée d'un processus lancé en fond (write, submit ;
+  # tools/process_registry.py:2574-2600, 2685-2686).
+  commandes: [terminal, execute_code, process_manage]
+  # Le navigateur, jugé en séance de worker par la seule voie HTTP (W1) : browser_navigate (url),
+  # browser_console (expression) (tools/browser_tool.py:1339-1350), browser_cdp (method, params),
+  # browser_exec (code ; tools/browser_use_cli.py:989-995). Le garde-fou SSRF de Hermes est coupé
+  # pour un navigateur local (tools/browser_tool_eval_policy.py:15-23).
+  navigateur: [browser_navigate, browser_console, browser_cdp, browser_exec]
+  # Les lectures jugées en séance de worker sur leur chemin (W1, reprise) : le dossier des
+  # verrous de la dorsale, où dort son jeton (gateway/status.py:321-337), est refusé. read_file
+  # (path) et search_files (path) : tools/file_tools.py:1153-1167, 1290-1299.
+  lectures: [read_file, search_files]
+  # Écritures de fichier jugées contre le rédacteur d'un registre (A10).
+  fichiers: [write_file, patch]
+  tableau:
+    # Une commande ou un code de worker qui nomme la base du Tableau est refusé.
+    marqueurs: [kanban.db, HERMES_KANBAN_DB, kanban_db]
+    # Mots lus après « kanban » pour y chercher une action qui écrit (complete, block...).
+    distance_verbe: 4
+    # La voie HTTP (W1) : l'API du Tableau de la dorsale, son port, son jeton.
+    api:
+      # Montée sous /api/plugins/kanban (plugins/kanban/dashboard/plugin_api.py:1).
+      chemins: [/api/plugins/kanban]
+      # Le relevé et le jeton de la dorsale (gateway/host_rendezvous.py:217-231), les en-têtes
+      # du jeton (hermes_cli/web_server.py:226, 292-303 ; host_rendezvous.py:405 ;
+      # dashboard_auth/native_http.py:15), sa variable et sa place dans la page servie
+      # (hermes_cli/web_server_dashboard.py:139, 172), le dossier du jeton du Desktop en SSH
+      # (hermes_cli/main_dashboard.py:756-766).
+      marqueurs:
+        - gateway-locks
+        - host-desktop-serve
+        - host-serve
+        - X-Hermes-Session-Token
+        - X-Hermes-Token
+        - x-hermes-gateway-ticket
+        - __HERMES_SESSION_TOKEN__
+        - HERMES_DASHBOARD_SESSION_TOKEN
+        - ssh-session-token
+        - desktop-ssh
+        - HERMES_GATEWAY_LOCK_DIR
+      # Lire les relevés host-<role>.json : le port et l'empreinte du jeton, jamais le jeton.
+      releve: true
+      # Les clients réseau (W1b) : en worker, une cible calculée à l'exécution (`$(… | rev)`,
+      # `$(… | base64 -d)`, variable inconnue) est refusée, sauf un GET vers un hôte écrit hors
+      # de la boucle locale (portes/reseau.py). La méthode se lit pour curl, wget, http, https,
+      # xh et xhs ; pour les autres, elle est inconnue, donc refusée.
+      clients:
+        - curl
+        - wget
+        - http
+        - https
+        - xh
+        - xhs
+        - httpie
+        - nc
+        - ncat
+        - netcat
+        - socat
+        - telnet
+        - websocat
+        - openssl
+        - aria2c
+        - lynx
+        - w3m
+        - links
+        - elinks
+    # La voie du script écrit puis lancé (W1) : le script est lu avant de partir.
+    # octets_max : au-delà, refus net. Un script shell de 256 Kio chargé de substitutions se juge
+    # en 4 s environ ; un de 1 Mio en 42 s, au-delà du délai de 30 s des crochets
+    # (plugins.hook_callback_timeout, hermes_cli/plugins.py:1083-1097), qui ferme alors l'appel.
+    scripts:
+      lire: true
+      octets_max: 262144
+      profondeur_max: 3
+      # Les fichiers qu'un lanceur recueille lui-même (pytest : conftest.py, test_*.py), lus au
+      # plus ; au-delà, refus net.
+      fichiers_max: 400
+      extensions: [.sh, .bash, .zsh, .ksh, .command, .py, .js, .mjs, .cjs, .ts, .rb, .pl, .php]
+  carte:
+    # La porte qui retient la carte s'inscrit sur elle, par un commentaire natif.
+    inscrire: true
+    auteur: empire-portes
+    lignes_max: 20

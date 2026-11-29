@@ -1,0 +1,11 @@
+# La routine du signal des fiches de décision (R69, M2-2) : une décision « ajouter » de la
+# relève de default. Le script se résout sous $HERMES_HOME/scripts/ (cron.md:932 de Hermes
+# installé) et tourne sans argument (docs/lanceurs.md du harnais). Sans agent : le script seul,
+# sa sortie livrée telle quelle. En pause jusqu'à l'essai de B1.
+decision: ajouter
+nom: decision-signaux
+schedule: "every 1h"
+script: decision/suivre-signaux.py
+no_agent: true
+deliver: local
+reprendre: false

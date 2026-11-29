@@ -1,0 +1,17 @@
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         Scheduled Jobs (profile: juriste)               │
+└─────────────────────────────────────────────────────────────────────────┘
+
+  199b0e83a208 [active]
+    Name:      noyau-determinisme
+    Schedule:  0 8 * * 1
+    Repeat:    ∞
+    Next run:  2026-11-02T08:00:00+01:00
+    Deliver:   telegram:<masqué>
+    Script:    noyau-determinisme.sh
+    Mode:      no-agent (script stdout delivered directly)
+    Last run:  2026-10-26T08:04:23.008233+01:00  ok
+    Dispatch:  on time (scheduled 2026-10-26T08:00:00+01:00)
+    Execution: completed  f81385f18dad474a872ba7916461942d
+

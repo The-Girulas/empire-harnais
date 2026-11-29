@@ -1,0 +1,65 @@
+# Le bloc de l'Empire pour empire.yaml (B5, B5b), prêt à poser par le pilote : il est validé tel
+# quel contre le schéma par tests/irreversible (conftest.py, reglages_empire).
+#
+# L'exception de C1 (R64) : les dépôts et envois de candidatures du Chasseur, autonomes, tenus
+# par leurs gardes déterministes et leurs plafonds. Les outils exacts sont relevés le 28/10/2026
+# dans ~/.hermes/profiles/chasseur/plugins/freelance (et ~/.hermes/plugins/freelance), qui
+# découvrent les outils du dépôt Officine/freelance/tools/ (discover_and_register) :
+#   soumettre_formulaire      Officine/freelance/tools/soumettre_formulaire.py:60   dépôt site d'offres
+#   submit_external         Officine/freelance/tools/submit_external.py:70      dépôt ATS
+#   send_application_email  Officine/freelance/tools/send_application_email.py:86  courriel
+# prepare_relance n'envoie jamais (prepare_relance.py:48-61).
+#
+# Les scripts (B5b, manque 3). deposit_app.py n'est pas un outil (aucun SCHEMA) : c'est un script
+# qui dépose sur un site d'offres par soumettre_formulaire, une ou plusieurs candidatures par appel
+# (Officine/freelance/tools/deposit_app.py:2-9, 24-51, 54-55). Les approbations natives ne le
+# tiennent PAS : detect_dangerous_command('.venv/bin/python freelance/tools/deposit_app.py
+# app_123') rend (False, None, None) et check_dangerous_command approuve alors sans personne
+# (tools/approval.py:1110-1112 ; mesuré dans le vrai Hermes, test_hermes_reel.py). Chaque module
+# d'outil s'importe aussi depuis un script (from freelance.tools.submit_external import handle).
+# Nommés dans `scripts`, ils sont refusés par le crochet quand un lanceur (terminal,
+# execute_code, process_manage) les nomme, pour tout profil, le Chasseur compris : son exception
+# couvre ses outils déclarés, sous leurs plafonds, pas un script qui en dépose N d'un coup.
+# Un nom se reconnaît sans tenir à la casse : le disque est APFS, DEPOSIT_APP.PY est deposit_app.py.
+# Seconde barrière proposée (non appliquée) : approvals.deny, [source privée].
+# Au pilote (reprise de B5b) : tant que `scripts` n'est pas posé dans empire.yaml, deposit_app.py
+# lancé au terminal passe pour tout profil (classe commande, natif : [source privée]
+# sonde-production-deposit_app.json). Et refuser ce script au Chasseur ferme son « chemin
+# prouvé » de dépôt (Officine/freelance/tools/deposit_app.py:2 ; sa skill, § 8.0) : à trancher.
+generaux:
+  chasseur:
+    actions_sans_porte: [depot_formulaire, depot_ats, envoi_courriel]   # C1, Q28
+    plafonds_jour:
+      candidatures: null           # C1 : plus de 10 par jour permis, valeur fixée à sa relève
+      courriels: 10                # plafond des envois de la classe envoi_courriel seule ; il ne suit pas candidatures, plafond distinct des dépôts
+
+irreversible:
+  lanceurs: [terminal, execute_code, process_manage]
+  classes_instance:
+    - nom: depot_formulaire
+      nature: externe
+      approbateur: monarque
+      outils: [soumettre_formulaire]
+      scripts: [deposit_app, soumettre_formulaire]
+      plafonds: [candidatures]
+      description: dépôt réel d'une candidature sur un site d'offres (clic « Je postule »)
+    - nom: depot_ats
+      nature: externe
+      approbateur: monarque
+      outils: [submit_external]
+      scripts: [submit_external]
+      plafonds: [candidatures]
+      description: dépôt d'une candidature sur un ATS externe
+    - nom: envoi_courriel
+      nature: externe
+      approbateur: monarque
+      outils: [send_application_email]
+      scripts: [send_application_email]
+      plafonds: [candidatures, courriels]
+      description: envoi d'une candidature par courriel depuis l'adresse de l'instance
+    # Serveurs MCP de l'instance qui ne font que lire : ils échappent à la classe mcp du module.
+    - nom: lecture_mcp
+      nature: lire
+      approbateur: aucun
+      motifs: ["mcp__context7__*", "mcp__jurisprudence__*"]
+      description: recherche de documentation (context7) et de jurisprudence (jurisprudence), en lecture

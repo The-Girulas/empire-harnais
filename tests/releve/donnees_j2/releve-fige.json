@@ -1,0 +1,78 @@
+{
+  "heure": "2026-11-11T00:00:00Z",
+  "profil": "default",
+  "routines": [
+    {"id": "a0c744c3f4c9", "name": "essai-reflow", "etat": "en pause", "skills": ["skill-agenda"], "deliver": "local"},
+    {"id": "c8906722d3e0", "name": "essai-janitor", "etat": "en pause", "skills": [], "deliver": "local"},
+    {"id": "5746af08dbf3", "name": "essai-relances", "etat": "active", "skills": ["obsidian-dashboards"], "deliver": "local"},
+    {"id": "f723721da313", "name": "essai-watchdog-couts", "etat": "active", "skills": [], "deliver": "all"},
+    {"id": "8a1799f6634f", "name": "essai-veille-gate", "etat": "en pause", "skills": ["veille-gate"], "deliver": "local"},
+    {"id": "23bf07797eed", "name": "essai-cost-logger", "etat": "active", "skills": [], "deliver": "local"},
+    {"id": "76ae44ee7a4b", "name": "essai-digest", "etat": "active", "skills": [], "deliver": "local"},
+    {"id": "40fa8d1f6b1f", "name": "essai-archivage", "etat": "active", "skills": [], "deliver": "local"},
+    {"id": "682ae95e647c", "name": "essai-sentinelle", "etat": "active", "skills": [], "deliver": "all"},
+    {"id": "bd636de8d80c", "name": "essai-pulse", "etat": "active", "skills": [], "deliver": "local"},
+    {"id": "3ef477654b2b", "name": "essai-pouls", "etat": "active", "skills": [], "deliver": "local"},
+    {"id": "3712ddc75394", "name": "essai-veilleur", "etat": "active", "skills": [], "deliver": "discord"},
+    {"id": "58ed2947d6cd", "name": "essai-bridge", "etat": "active", "skills": [], "deliver": "local"},
+    {"id": "8dcf5749bfc7", "name": "essai-qualificateur", "etat": "en pause", "skills": [], "deliver": "local"},
+    {"id": "6acb6062840b", "name": "essai-vault", "etat": "active", "skills": [], "deliver": "local"}
+  ],
+  "skills": {
+    "actifs": [
+      "skills/email/courriel-imap/SKILL.md",
+      "skills/freelance/veille-gate/SKILL.md",
+      "skills/productivity/notes-rapides/SKILL.md",
+      "skills/research/arxiv/SKILL.md"
+    ],
+    "archives": ["deep-research", "empire-dashboards", "github", "grille-controle", "obsidian-dashboards"]
+  },
+  "reglages": {
+    "agent.disabled_toolsets": [],
+    "approvals.cron_mode": "deny",
+    "browser.use_real_profile": true,
+    "checkpoints.max_snapshots": 20,
+    "command_allowlist": [
+      "command parser limit or malformed executable payload",
+      "execute_code",
+      "script execution via -e/-c flag",
+      "script execution via heredoc",
+      "start gateway outside systemd (use 'systemctl --user restart hermes-gateway')",
+      "stop/restart hermes gateway (kills running agents)",
+      "stop/restart hermes gateway via shell-spliced verb (kills running agents)",
+      "stop/restart hermes launchd service (kills running agents)"
+    ],
+    "delegation.max_spawn_depth": 1,
+    "goals.max_turns": 20,
+    "kanban.auto_decompose": false,
+    "kanban.dispatch_stale_timeout_seconds": 14400,
+    "kanban.failure_limit": 2,
+    "platform_toolsets.cli": ["connections", "freelance", "hermes-cli"],
+    "platform_toolsets.discord": ["connections", "freelance", "hermes-discord"],
+    "platform_toolsets.google_chat": ["connections", "freelance", "hermes-google_chat"],
+    "platform_toolsets.homeassistant": ["connections", "freelance", "hermes-homeassistant"],
+    "platform_toolsets.qqbot": ["connections", "freelance", "hermes-qqbot"],
+    "platform_toolsets.signal": ["connections", "freelance", "hermes-signal"],
+    "platform_toolsets.slack": ["connections", "freelance", "hermes-slack"],
+    "platform_toolsets.teams": ["connections", "freelance", "hermes-teams"],
+    "platform_toolsets.telegram": ["connections", "freelance", "hermes-telegram"],
+    "platform_toolsets.whatsapp": ["connections", "freelance", "hermes-whatsapp"],
+    "platform_toolsets.yuanbao": ["connections", "freelance", "hermes-yuanbao"],
+    "plugins.enabled": [
+      "boardstate", "costguard", "costtrack", "cron-bulletin", "deep-research-engine", "flux-empire",
+      "freelance", "hermes-worker-monitor", "home-dashboard", "homeassistant", "omnivoice-tts",
+      "pocket-tts", "session-lens"
+    ],
+    "tool_loop_guardrails.hard_stop_enabled": true
+  },
+  "en_clair": ["custom_providers.0.api_key", "dashboard.basic_auth.password_hash"],
+  "copies": [
+    "backups/config/config.yaml.good.20261101-091500",
+    "backups/config/config.yaml.good.20261103-180000",
+    "backups/config/config.yaml.good.20261105-120000",
+    "backups/config/config.yaml.good.20261107-083000",
+    "backups/config/config.yaml.good.20261109-201600",
+    "config.yaml.bak.pre-deepseek-2026-08-21"
+  ],
+  "depots_imbriques": ["notes"]
+}

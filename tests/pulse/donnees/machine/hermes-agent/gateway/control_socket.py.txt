@@ -1,0 +1,554 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CONTROL_PROTOCOL_VERSION = 1
+_SOCKET_FILENAME = "gateway.sock"
+_POINTER_FILENAME = "gateway.sock.path"
+
+_MAX_UNIX_PATH = 100  # sun_path limit is 104 on macOS/BSD, 108 on Linux; margin for the NUL
+
+_MAX_REQUEST_BYTES = 64 * 1024
+_MAX_RESPONSE_BYTES = 512 * 1024
+_DEFAULT_CLIENT_TIMEOUT = 2.0
+
+
+def _home_hash(home: Path) -> str:
+
+
+
+def windows_pipe_name(home: Path) -> str:
+
+
+
+
+def _fits_sun_path(path: Path) -> bool:
+
+
+
+def _private_runtime_dir() -> Optional[Path]:
+
+
+
+
+
+
+
+
+
+
+
+def _fallback_socket_path(home: Path) -> Path:
+
+
+
+
+
+
+
+
+
+
+
+def _private_directory(path: Path) -> bool:
+
+
+
+
+def _squat_proof_fallback(bind_path: Path) -> Path:
+
+
+
+
+
+
+
+
+
+
+
+def _publish_pointer(pointer_file: Path, bind_path: Path) -> None:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+def resolve_server_socket_path(home: Path) -> tuple[Path, Optional[Path]]:
+
+
+
+
+
+def resolve_client_socket_path(home: Path) -> Optional[Path]:
+
+
+
+
+
+
+
+
+
+
+
+
+def _detect_supervisor() -> str:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+def _structured_login_subject(value: str) -> bool:
+
+
+
+
+
+
+
+
+def launch_supervisor(identity: dict[str, Any]) -> Optional[str]:
+
+
+
+
+
+
+
+
+
+
+
+
+
+def build_identify_payload() -> dict[str, Any]:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+def build_status_payload() -> dict[str, Any]:
+
+
+
+
+
+
+class GatewayControlServer:
+
+
+
+
+    def __init__(self, home: Optional[Path] = None, *,
+                 verb_handlers: Optional[dict[str, Callable[..., dict[str, Any]]]] = None) -> None:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    async def start(self) -> bool:
+
+
+
+
+
+
+
+
+    async def _start_posix(self) -> bool:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    async def _start_windows(self) -> bool:
+
+
+
+
+    async def stop(self) -> None:
+
+
+
+
+
+
+
+
+
+
+
+
+
+    def cleanup_files(self) -> None:
+
+
+
+
+
+
+
+
+
+
+
+
+
+    def handle_request_line(self, raw: bytes, peer_subject: Optional[str] = None) -> bytes:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    def _session_ticket(self, request: dict, peer_subject: Optional[str]) -> dict:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    def _posix_peer_subject(self, writer) -> Optional[str]:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    async def _handle_connection(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class _PipeControlProtocol(asyncio.Protocol):
+
+    def __init__(self, server: GatewayControlServer) -> None:
+
+
+
+
+    def connection_made(self, transport) -> None:  # pragma: no cover - windows
+
+
+    def data_received(self, data: bytes) -> None:  # pragma: no cover - windows
+
+
+
+
+
+
+
+
+
+
+def query_gateway_control(home: Path, verb: str, *, params: Optional[dict[str, Any]] = None,
+                          timeout: float = _DEFAULT_CLIENT_TIMEOUT) -> Optional[dict[str, Any]]:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+def _read_response_line(read: Callable[[], bytes], deadline: float) -> Optional[bytes]:
+
+
+
+
+
+
+
+
+
+
+
+
+def _query_unix_socket(home: Path, request: bytes, timeout: float) -> Optional[bytes]:
+
+
+
+
+
+
+
+
+
+
+
+
+def _query_windows_pipe(home: Path, request: bytes, timeout: float) -> Optional[bytes]:
+
+
+
+
+
+
+
+
+
+def _windows_pipe_exchange(home: Path, request: bytes, timeout: float) -> Optional[bytes]:  # pragma: no cover - wine2e lane
+
+
+
+
+
+
+
+def identify_gateway(home: Path, *, timeout: float = _DEFAULT_CLIENT_TIMEOUT) -> Optional[dict[str, Any]]:
+
+
+
+
+def pause_gateway_for_update(home: Path, *, timeout: float = _DEFAULT_CLIENT_TIMEOUT) -> Optional[dict[str, Any]]:
+
+
+
+
+
+
+
+
+
+def rescan_gateway_profiles(home: Path, *, timeout: float = 8.0) -> Optional[dict[str, Any]]:
+
+
+
+
+
+
+
+def request_unserve_profile(home: Path, name: str) -> Optional[dict[str, Any]]:
+
+
+
+def request_serve_profile_hot(home: Path, name: str) -> Optional[dict[str, Any]]:
+
+
+
+def migrate_gateway_profile_identity(home: Path, old_name: str, new_name: str, *,
+                                     timeout: float = 8.0) -> Optional[dict[str, Any]]:
+
+
+
+
+
+
+
+
+def purge_gateway_profile_identity(home: Path, name: str, *,
+                                   timeout: float = 8.0) -> Optional[dict[str, Any]]:
+
+
+
+
+
+
+
+
+def reload_gateway_plugins(home: Path, *, profile_home: Optional[Path] = None,
+                           timeout: float = 30.0) -> Optional[dict[str, Any]]:
+
+
+
+
+
+
+

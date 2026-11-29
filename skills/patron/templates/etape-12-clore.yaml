@@ -1,0 +1,42 @@
+# Gabarit de l'étape 12 · Clore : le débrief et les leçons gravées.
+# À coller en frontmatter du fichier de sortie, entre deux lignes ---, puis à remplir.
+# Contrôle : empire patron controle-etape <fichier>
+etape: 12  # entier ; de 1 à 12 ; le numéro de l'étape
+niveau: null  # choix ; eclair | quete | operation | campagne ; le niveau fixé au classement
+sources: []  # sources ; les pièces sur lesquelles la sortie s'appuie, au moins une ; un chemin (avec un / ou une extension, relatif au dossier de la sortie) doit exister ; une URL garde son schéma
+demobilisation:  # objet
+  acces_revoques: null  # true ou false ; true
+  cartes_closes: null  # true ou false ; true
+  archive: ""  # texte
+debrief:  # objet
+  prevu: ""  # texte ; que devait-il se passer ?
+  constate: ""  # texte ; que s'est-il passé ?
+  ecart: ""  # texte ; pourquoi l'écart ?
+  autrement: ""  # texte ; que fait-on autrement ?
+lecons:  # liste ; vide permis
+  - lecon: ""  # texte
+    fichier: ""  # texte ; le fichier qui change
+    commit: ""  # texte ; le commit qui la grave
+sans_lecon: ""  # facultatif ; texte ; la raison, si aucune leçon
+playbook: ""  # texte ; écrit, corrigé, ou « aucun » avec sa raison
+problemes_transferes:  # liste ; vide permis
+  - probleme: ""  # texte
+    responsable: ""  # texte
+passation:  # facultatif ; objet ; exigé aux étapes de patron.fin.etapes, quand le niveau est dans patron.fin.niveaux : de quoi reprendre la carte sans la relire
+  etat: null  # choix ; termine | budget | bloque ; termine ; budget, le budget est atteint ; bloque. L'impossible prend la forme impossible: {raison, preuve}
+  resume: ""  # texte ; ce qui a changé
+  fichiers_changes: []  # liste ; vide permis ; les fichiers changés
+  verification: ""  # texte ; comment c'est vérifié
+  dependances: []  # liste ; vide permis
+  notes_reprise: ""  # texte ; comment reprendre
+  risque_residuel: ""  # texte ; quel risque reste ouvert
+  raison_blocage: ""  # facultatif ; texte ; exigée si etat = bloque
+  budget_atteint: ""  # facultatif ; texte ; exigé si etat = budget
+palier: null  # facultatif ; choix ; D0 | D1 | D2 | D3 | aucun ; le palier, s'il s'agit d'un choix
+regimes: []  # facultatif ; liste ; vide permis ; les régimes en jeu
+declencheurs: []  # facultatif ; liste ; vide permis ; les déclencheurs actifs
+mode_crise: null  # facultatif ; entier ; de 0 à 4 ; le mode de crise déclaré
+intensite_controle: null  # facultatif ; entier ; de 0 à 3 ; l'intensité de contrôle fixée au classement
+tour: null  # facultatif ; entier ; au moins 1 ; le tour de la boucle de retour à cette porte, 1 au premier passage ; exigé quand le niveau exige la porte de l'étape
+carte: ""  # facultatif ; texte ; l'identifiant de la carte qui porte l'étape
+outils: {}  # facultatif ; outil: trace ; chaque outil obligatoire au contexte, avec sa trace

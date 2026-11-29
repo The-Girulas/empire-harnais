@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>HOME</key>
+		<string>&lt;masqué&gt;</string>
+		<key>OPENAI_API_KEY</key>
+		<string>&lt;masqué&gt;</string>
+		<key>OPENAI_BASE_URL</key>
+		<string>&lt;masqué&gt;</string>
+		<key>PATH</key>
+		<string>&lt;masqué&gt;</string>
+	</dict>
+	<key>KeepAlive</key>
+	<true/>
+	<key>Label</key>
+	<string>ai.hermes.gateway</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Users/exemple/Documents/src/.venv/bin/hermes</string>
+		<string>gateway</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+</dict>
+</plist>

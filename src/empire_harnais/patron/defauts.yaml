@@ -1,0 +1,116 @@
+# Valeurs par défaut du module patron, fusionnées sous empire.yaml (l'utilisateur gagne).
+# Clés de l'ébauche de [source privée] § 3, validées par le schéma du paquet
+# (src/empire_harnais/schema/empire.schema.json, A1). Les clés marquées « ajout A2 » y sont
+# déclarées depuis I1 : toute clé est au schéma, aucune n'est inférée (INTERFACES § 2).
+patron:
+  etapes: 12
+  mouvements: 5
+  activites_continues: 5
+  portes: [P0, P1, P2, P3, P4, P5, P6, P7, P8, P9]
+  boucle_max_tours: 3              # puis remontée à l'orchestrateur (EX-058)
+  p4_tours_max: 3                  # revues du plan à P4 avant escalade ([source privée])
+  barreau_minimal: crochet         # consigne < juge < crochet < second_avis < monarque (EX-325)
+  gardiens:                        # qui ferme chaque porte ([source privée]) ; comparé à contrats.yaml
+    P0: [orchestrateur]
+    P1: [orchestrateur, monarque_en_campagne]
+    P2: [orchestrateur, monarque_si_cout]
+    P3: [orchestrateur, monarque_en_campagne]
+    P4: [controleur]
+    P5: [general_pilote, orchestrateur_verifie_liste]
+    P6: [code]
+    P7: [controleur]
+    P8: [monarque]
+    P9: [orchestrateur]
+  niveaux:                         # EX-056 ; comparé à contrats.yaml
+    eclair:    {etapes: [9, 10, 12], en_une_ligne: [12], portes: [P6]}
+    quete:     {etapes: [1, 2, 4, 9, 10, 11, 12], en_une_ligne: [3, 5], portes: [P1, P6, P7, P8]}
+    operation: {etapes: all, allegees: [6], portes: all}
+    campagne:  {etapes: all, portes: all, portes_monarque: [P1, P3, P8], rejouee_a_chaque_jalon: true}
+  outils_obligatoires_des:         # EX-326 : le seuil de chaque outil (codex:649-716) ; son étape est dans contrats.yaml
+    classement: eclair
+    cynefin: eclair
+    paliers_decision: toute_decision
+    regle_descente: toute_decision
+    interrogatoire: quete
+    backbrief: quete
+    intention: quete
+    objectifs_cinq_passes: D1
+    heilmeier: recherche
+    rendez_vous_c0: long_cours
+    etat_ressources: quete
+    prise_de_poste: toute_reprise
+    wayfinder: operation
+    facettes: operation
+    inconnu_inconnu: operation
+    vue_de_dehors: D1
+    valeur_information: eclair
+    registre_manques: quete
+    couverture: D1
+    ideal_d_abord: D2
+    archetypes: D1
+    table_consequences: D1
+    echanges_equivalents: D2
+    test_ruine: toujours       # « dès D1 » selon codex:674 (tension 82)
+    scenarios_moindre_regret: D2             # D2 sans probabilités crédibles
+    premortem: [operation, D2]
+    dissidence: D2
+    audit_douze_biais: D2
+    fiche_decision: D1
+    regle_100: operation
+    contrats_interface: operation
+    registre_risques: operation
+    registre_recette: [long_cours, operation]
+    go_no_go: operation
+    tests_avant: quete
+    gel_critere: operation
+    classes_action: operation
+    carnet_de_marche: au_dela_eclair
+    diagnostic_ecriture: par_domaine
+    ecriture_ancree: livrables_versionnes
+    enlisement_budgets_releve: operation
+    socle_vert: operation
+    assemblage: operation
+    registre_dette: long_cours
+    intensites_zone_dangereuse: eclair
+    couches_epreuve: selon_intensite
+    grille_constats: toute_revue
+    contre_expertise: au_besoin
+    revue_intention_froid: chaque_jalon
+    script_recette_c4: long_cours
+    debrief: quete         # une ligne en Éclair
+    revue_decision: D1
+    regle_marechale: toujours
+    post_mortem: declencheur
+    banc: tout_changement_doctrine
+    modes_crise: tout_incident
+    documents_crise: mode_2     # la main courante dès le mode 1 (tension 87)
+    cycle_huit_temps: mode_3
+    cellule_reflexion: mode_3
+    dix_secondes: tout_incident
+    liste_urgence: par_panne_connue
+    retex_exercice: toute_crise
+    boucle_decouverte: variante_recherche
+    distance_temoins: decision_personnelle
+    chaleur_sure: decision_personnelle
+    revues_personnelles: decision_personnelle
+    anti_complaisance: toujours
+  premortem_soldats: 3
+  bloc_intention_lignes: 3         # J2, A6-9 : le bloc d'intention de l'étape 2, en lignes non vides
+  debrief_questions: 4             # J2, A6-9 : comparé aux champs de debrief (étape 12)
+  fin:                             # V2-1 : la passation et l'estimation lisible par machine
+    etapes: [9, 12]                # les étapes qui portent la passation
+    niveaux: [quete, operation, campagne]   # les niveaux qui l'exigent (l'Éclair clôt d'une traite)
+  questions_manquantes_portes: [P2]   # V2-1 : les portes dont l'exigence fait exiger les questions qui manquent (EX-158)
+  matrice_portes: [P4]              # portes où la matrice des décisions est exigée (EX-245)
+  controle_carte_portes: [P2, P4]  # portes où controle-carte doit passer (EX-060)
+  classement:
+    questions: 8
+    terrains: [clair, complique, complexe, chaotique]
+    seuil_confiance: null          # sous ce seuil, tranche_par est exigé ; null = non mesuré, donc toujours exigé ([source privée])
+  exploration:
+    facettes: [voie, ciel, terre, commandement, discipline]   # plus la liste de la fiche d'arme
+    passes_steriles_arret: 2
+    etats_fermeture: [resolu_source, decide, risque_accepte, hors_perimetre]
+  mentions_interdites: ["à préciser", "[NEEDS CLARIFICATION]"]   # ajout A2 : recherche bloquante (EX-049)
+  sortie_lignes_max: 10            # ajout A2 : sortie courte pour un agent, puis un pointeur (EX-059)
+  journal: ~/.local/state/empire/patron.jsonl   # ajout A2 : le détail de chaque contrôle

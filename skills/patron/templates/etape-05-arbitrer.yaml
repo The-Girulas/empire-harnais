@@ -1,0 +1,25 @@
+# Gabarit de l'étape 5 · Arbitrer : le registre des manques.
+# À coller en frontmatter du fichier de sortie, entre deux lignes ---, puis à remplir.
+# Contrôle : empire patron controle-etape <fichier>
+etape: 5  # entier ; de 1 à 12 ; le numéro de l'étape
+niveau: null  # choix ; eclair | quete | operation | campagne ; le niveau fixé au classement
+sources: []  # sources ; les pièces sur lesquelles la sortie s'appuie, au moins une ; un chemin (avec un / ou une extension, relatif au dossier de la sortie) doit exister ; une URL garde son schéma
+manques:  # liste ; vide permis
+  - manque: ""  # texte
+    sort: null  # choix ; obtenu | demande | risque_accepte
+    preuve: ""  # facultatif ; texte
+    a_qui: ""  # facultatif ; texte
+    date: null  # facultatif ; date AAAA-MM-JJ
+    accepte_par: ""  # facultatif ; texte
+    engage_argent: null  # facultatif ; true ou false
+    acces_sensible: null  # facultatif ; true ou false
+    accord_monarque: ""  # facultatif ; texte
+palier: null  # facultatif ; choix ; D0 | D1 | D2 | D3 | aucun ; le palier, s'il s'agit d'un choix
+regimes: []  # facultatif ; liste ; vide permis ; les régimes en jeu
+declencheurs: []  # facultatif ; liste ; vide permis ; les déclencheurs actifs
+mode_crise: null  # facultatif ; entier ; de 0 à 4 ; le mode de crise déclaré
+intensite_controle: null  # facultatif ; entier ; de 0 à 3 ; l'intensité de contrôle fixée au classement
+tour: null  # facultatif ; entier ; au moins 1 ; le tour de la boucle de retour à cette porte, 1 au premier passage ; exigé quand le niveau exige la porte de l'étape
+carte: ""  # facultatif ; texte ; l'identifiant de la carte qui porte l'étape
+outils: {}  # facultatif ; outil: trace ; chaque outil obligatoire au contexte, avec sa trace
+carte_brouillard: ""  # chemin de la carte du brouillard ; controle-carte doit passer à la porte P2

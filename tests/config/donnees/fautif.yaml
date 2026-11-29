@@ -1,0 +1,9 @@
+# Trois fautes, une de chaque sorte : le refus doit en nommer trois, pas une de plus.
+monarque: "Le Monarque"
+patron:
+  boucle_max_tours: trois                          # faute de type : un entier est attendu
+controle:
+  intensite_initiale_general: tres_renforce  # hors enum : reduit, normal ou renforce
+budget:
+  avertissement: 0.9
+  plafond_secret: 3                          # clé inconnue

@@ -1,0 +1,42 @@
+# Valeurs par défaut du module registres (A10). empire.yaml les surcharge sous `registres:`.
+registres:
+  # Cadences de relecture permises dans l'en-tête d'un registre (docs/INTERFACES.md, § 5).
+  relectures: [quotidienne, hebdomadaire, fin-d-etape, jalon]
+  # Attente maximale du verrou d'écriture, en secondes ; au-delà, l'écriture est refusée.
+  verrou_attente_s: 10.0
+  probleme:
+    # Statuts d'une fiche ; seul `statut_clos` déclenche le contrôle de clôture.
+    statuts: [ouverte, close]
+    statut_clos: close
+    # Qui ferme une fiche : Amadeus, quand l'efficacité est constatée ([source privée]).
+    fermeurs: [default]
+    # Niveaux d'une correction : l'action (boucle simple) ou la règle (double boucle).
+    niveaux: [action, regle]
+    # EX-085 : à la clôture, au moins une correction porte sur la règle qui a produit l'écart.
+    boucle_double: true
+    # Délai minimal, en heures, entre la dernière correction et l'efficacité constatée.
+    delai_efficacite_h: 0
+    # Racines qui signent une atténuation : un mot d'une correction qui commence par l'une
+    # d'elles (accents ignorés) fait refuser cette correction. Une atténuation s'écrit
+    # « atténuation », jamais « correction » (EX-085).
+    racines_attenuation:
+      - rustine
+      - contourn
+      - provisoire
+      - temporaire
+      - en attendant
+      - attenu
+      - palliati
+      - workaround
+    # Registres dont chaque écriture ancrée contrôle les fiches ajoutées ou modifiées.
+    registres: [problemes, "*-problemes"]
+    controle_a_l_ecriture: true
+  # L'ancrage obligatoire (W3, R63 ; EX-088, tension 85). Dans ces dossiers, un registre ou un
+  # livrable déclaré (en-tête YAML qui nomme son rédacteur) ne s'écrit que par l'écriture ancrée
+  # (`empire registre ecrire --empreinte`) : la porte du rédacteur refuse write_file et patch.
+  # L'agent prépare le contenu où il veut hors de ces dossiers, avec l'outil qu'il veut.
+  ecriture_ancree:
+    # null : chemins.empire, la Bibliothèque.
+    racines: null
+    # Le programme empire tel qu'un agent l'appelle au terminal (nommé dans le refus).
+    commande: empire

@@ -1,0 +1,58 @@
+{
+ "jobs": [
+  {
+   "id": "a5ef62c00e23",
+   "name": "veille-pigiste-matin",
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 8 * * *",
+    "display": "0 8 * * *"
+   },
+   "schedule_display": "0 8 * * *",
+   "enabled": false,
+   "state": "paused",
+   "paused_at": "2026-09-04T14:28:53.538565+02:00",
+   "no_agent": false,
+   "script": null,
+   "monitor_script": null,
+   "monitor_url": null,
+   "model": "z-ai/glm-5.3-flash",
+   "provider": "openrouter",
+   "skills": [
+    "judge-fit",
+    "write-proposal"
+   ],
+   "skill": "judge-fit",
+   "workdir": null,
+   "deliver": "local"
+  },
+  {
+   "id": "5585eb74d3fa",
+   "name": "veille-2h-emploi-semaine",
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 8-20/2 * * *",
+    "display": "0 8-20/2 * * *"
+   },
+   "schedule_display": "0 8-20/2 * * *",
+   "enabled": true,
+   "state": "scheduled",
+   "paused_at": null,
+   "no_agent": false,
+   "script": null,
+   "monitor_script": "veille_gate.sh",
+   "monitor_url": null,
+   "model": "xiaomi/mimo-v2.6-pro",
+   "provider": "openrouter",
+   "skills": [
+    "freelance/freelance-pipeline",
+    "freelance/judge-fit",
+    "freelance/write-proposal",
+    "freelance/memory-discipline"
+   ],
+   "skill": "freelance/freelance-pipeline",
+   "workdir": null,
+   "deliver": "local"
+  }
+ ]
+}

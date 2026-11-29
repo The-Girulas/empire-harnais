@@ -1,0 +1,27 @@
+{
+ "jobs": [
+  {
+   "id": "199b0e83a208",
+   "name": "noyau-determinisme",
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 8 * * 1",
+    "display": "0 8 * * 1"
+   },
+   "schedule_display": "0 8 * * 1",
+   "enabled": true,
+   "state": "scheduled",
+   "paused_at": null,
+   "no_agent": true,
+   "script": "noyau-determinisme.sh",
+   "monitor_script": null,
+   "monitor_url": null,
+   "model": null,
+   "provider": null,
+   "skills": [],
+   "skill": null,
+   "workdir": null,
+   "deliver": "telegram"
+  }
+ ]
+}

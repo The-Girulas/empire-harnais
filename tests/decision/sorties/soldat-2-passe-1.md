@@ -1,0 +1,2 @@
+- statu quo : garder l'atelier fermé.
+- essai réduit : ouvrir deux jours par semaine.

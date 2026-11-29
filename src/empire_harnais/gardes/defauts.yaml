@@ -1,0 +1,58 @@
+# Valeurs par défaut des gardes du plugin empire (V2-2), tirées de gardes.reglages.DEFAUTS.
+# Fusionnées sous empire.yaml (l'utilisateur gagne) ; déclarées au schéma du paquet.
+gardes:
+  flux: true
+  delai_s: 5
+  fin_sans_action:
+    hors_actions:
+    - kanban_complete
+    - kanban_request_review
+    - kanban_block
+    - kanban_heartbeat
+    - kanban_comment
+  carte_finie:
+    etats:
+    - done
+    - archived
+    outils:
+    - kanban_complete
+    - kanban_block
+    - kanban_request_review
+    - kanban_request_changes
+    - kanban_schedule
+    - kanban_unblock
+    - kanban_heartbeat
+    - kanban_attach
+    - kanban_attach_url
+    - kanban_link
+    verbes:
+    - complete
+    - block
+    - unblock
+    - schedule
+    - request-review
+    - request-changes
+    - reopen-review
+    - edit
+    - assign
+    - reassign
+    - promote
+    - claim
+    - heartbeat
+    - link
+  blocage:
+    natures:
+    - dependency
+    - needs_input
+    - capability
+    - transient
+  avant_p5:
+    derniere_etape: 8
+  skill_manage:
+    permis: null
+  enumerations: []
+  carte_neuve:
+    intention:
+    - But
+    - État final
+    - Ce qu'on ne fait pas

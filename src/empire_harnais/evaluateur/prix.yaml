@@ -1,0 +1,12 @@
+# La table des prix du module évaluateur (J2, paquet A4 ; arbitrage A4 du pilote).
+# Sous `prix`, chaque modèle, écrit comme le champ `modele` du flux, a ses prix en dollars par
+# million de jetons : entree, sortie, cache_lu, cache_ecrit. Un prix absent : aucun coût pour un
+# appel qui a des jetons de cette catégorie, jamais zéro. Cette table ne passe par aucune clé
+# d'empire.yaml (modeles.selection est reportée) ; `empire flux couts-cron --prix <fichier>`
+# la remplace, et l'observateur du flux la lit par défaut.
+prix:
+  # La page d'OpenRouter, lue par le pilote le 11/11/2026 ([source privée] de la campagne) :
+  # 0,10 $ en entrée, 0,50 $ en sortie ; aucun prix de cache n'y est publié.
+  meta/muse-ember:
+    entree: 0.10
+    sortie: 0.50

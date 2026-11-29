@@ -1,0 +1,25 @@
+# La fiche de création du Trésorier (C8, AP32). Forme fermée de empire creation creer.
+# Elle se joue depuis l'arbre rendu de la recrue (marechale.instance.rendre_profil) : la source est
+# le dossier de la fiche, relative. liaison.md reste au harnais.
+# DO-P1 et DO-P3 ([source privée] de la campagne) : la création reste nue.
+# Aucun réglage de l'instance ici. Le modèle et le fournisseur : Hermes copie le bloc model de la
+# racine dans la recrue à sa création (hermes_cli/profiles.py:778-791). Le terminal,
+# agent.max_turns, le juge du goal mode (modeles.juge_goal, R15) et delegation.model
+# (modeles.soldats) viennent d'empire.yaml, posés par la relève (profils/tresorier/releve.yaml).
+# La routine bancaire sans modèle vient aussi de la relève (N35) : une fiche de C8 ne crée que des
+# routines à prompt.
+profil: tresorier
+description: "Le Trésorier, général de domaine de l'Empire : il tient la comptabilité du principal, seule entité tant que l'instance n'en déclare pas d'autre, en partie double, au format hledger, chaque écriture adossée à sa pièce. Il fournit le journal à jour après chaque arrivée de transactions neuves, le rapprochement de chaque mois avec son écart, les états, l'échéancier des trente jours et les chiffres d'un dossier pour un autre général, chacun avec sa commande hledger rejouable. On le sollicite par une carte assignée à son profil. Il ne paie, ne déclare, ne signe et n'envoie jamais rien : il prépare, le principal agit."
+source: .
+fichiers:
+  - SOUL.md
+  - skills/empire/fiche-arme-tresorier/
+  - skills/patron/
+  - skills/empire/crise/
+reglages: {}
+routines:
+  # BL26 : la clôture du mois, aux trois premiers jours du mois, née en pause et livrée en local (R37).
+  - nom: tresorier-cloture
+    horaire: "0 9 1-3 * *"
+    prompt: "Clôture du mois écoulé : ouvre ta fiche d'arme et joue la variante clôture. Rapproche le journal de chaque relevé, joins l'écart, lance hledger check, et ne clos le mois que si l'écart est nul. Aucun paiement, aucune déclaration, aucun envoi : tu prépares. Rends les preuves en tête de ton résumé."
+    livraison: local

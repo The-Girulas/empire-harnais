@@ -1,0 +1,4 @@
+name: orion
+version: 0.1.0
+description: "orion, le dos : l'instantané de l'Empire et la demande vers une carte."
+kind: standalone

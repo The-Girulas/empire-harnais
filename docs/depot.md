@@ -1,0 +1,111 @@
+# Le dépôt de configuration de Hermes (paquet B2)
+
+> **In English.** The Hermes configuration under git, with no secret: one repository for the whole installation, its git folder outside the Hermes home, an allow-list of what enters, four guards before each commit and a history scan before each push. The detailed note below is in French; its codes, such as package or requirement numbers, refer to the private project that built the harness. Read in English: [Modules](reference/modules.md) and the [documentation index](index.md).
+
+Le module `depot` met la configuration de Hermes sous git, sans aucun secret (Q15, R09). En J1, rien n'est versionné en production : le premier commit est le geste du pilote, à la première relève. Hermes v0.22.5 ; toute référence au code vise `~/.hermes/hermes-agent`.
+
+## 1. En bref
+
+- **Un seul dépôt pour toute l'installation**, son dossier git **hors de `~/.hermes`** (`depot.git_dir`, défaut `~/empire/depots/hermes.git`), ses règles dans `<git_dir>/info/exclude`. Rien n'est jamais écrit sous `~/.hermes` : ni `.git`, ni `.gitignore`.
+- **Une liste permise** : le dépôt garde SOUL, config, skills, routines (`cron/jobs.json`), plugins, scripts et crochets de chaque profil ; tout le reste est ignoré par construction.
+- **Quatre gardes avant chaque commit** (dépôt imbriqué, chemin sensible, secret en clair dans un fichier de réglages, scan gitleaks) et **un scan de l'historique avant chaque envoi**. Les crochets git `pre-commit` et `pre-push` gardent aussi un `git commit` ou un `git push` tapé à la main.
+- **Le relevé des secrets en clair**, par profil, avec la référence `${VAR}` à poser à la relève.
+
+## 2. Le choix : un dépôt pour l'ensemble, son dossier git dehors
+
+| Question | Ensemble, git dehors (retenu) | Distribution, un `.git` par profil |
+| --- | --- | --- |
+| Écriture sous `~/.hermes` | aucune | un `.git` et un `.gitignore` dans chaque profil (`profile-distributions.md:144-227`) |
+| Comportement de Hermes | inchangé | changé : voir ci-dessous |
+| Dépôts sur GitHub | un (Q15 : « un dépôt privé ») | un par profil, plus `default` |
+| Réglages `kanban.*` (configuration racine) | dans le même historique | dans le dépôt de `default` seulement |
+| Commit et retour arrière d'un seul profil | `--profil <nom>` (chemins `profiles/<nom>`) | natif |
+| Scan avant envoi | un | un par dépôt |
+
+Pourquoi pas un `.git` sous `~/.hermes` :
+
+1. **Hermes change de comportement.** `_inside_git_checkout` (`hermes_cli/profiles.py:2076-2084`) cherche un `.git` dans le chemin de `HERMES_HOME` et de ses parents ; s'il en trouve un, l'export d'un profil quitte `~/.hermes/profile-exports` pour `~/.hermes-profile-exports` (`profiles.py:2087-2112`, doc `profile-distributions.md:639-650`). Constaté dans le Hermes isolé de l'essai (§ 9) : sans `.git`, `.../home/profile-exports` ; avec un dossier `.git` sous `HERMES_HOME`, `/home/exemple/.hermes-profile-exports`.
+2. **Le clone l'emporte.** `hermes profile create … --clone-all` copie tout le profil sauf l'historique de sessions (`profiles.py:86-89`, `125-145`) : un `.git` de profil partirait avec, et le profil d'essai porterait l'historique de la production.
+3. **La sauvegarde l'ignore.** `hermes backup` saute les `.git` (« profiles shouldn't have these », `hermes_cli/backup.py:76`).
+4. **Une distribution n'est pas un retour arrière.** `hermes profile update` garde `config.yaml` sans `--force-config` (`profile-distributions.md:414`) et l'installeur retire le `.git` (`:753`). Le mode distribution sert à partager un profil hors de la machine, pas à le versionner sur place.
+
+Le mode `distribution` reste réglable (`depot.mode: distribution`) pour un profil à partager ; il écrit alors sous `~/.hermes`, comme la doc. En mode `ensemble`, `empire depot preparer` refuse un `depot.git_dir` sous `chemins.hermes`, même par un lien symbolique, avant d'écrire quoi que ce soit.
+
+## 3. Ce qui entre : la liste permise
+
+`depot.permis`, relative à la racine de chaque profil (la racine de Hermes pour `default`, `profiles/<nom>/` pour les autres) : `SOUL.md`, `config.yaml`, `mcp.json`, `distribution.yaml`, `skills/`, `cron/jobs.json` (ce qu'une distribution possède, `profile-distributions.md:275`), `profile.yaml` (la description du profil, `profiles.py:915-940`), `plugins/`, `scripts/` (`features/cron.md:932`), `hooks/` (`features/hooks.md:13`).
+
+Pourquoi une liste permise : la racine de la production porte, au 28 octobre, plus de cent fichiers `tmp-*`, des bases, une copie de `.env`, un secret OAuth, des archives de migration. Hermes a fait le même choix pour l'export de `default`, « blacklisting was tried first and proved unable to anticipate every non-Hermes file » (`profiles.py:2137-2148`, #58394).
+
+## 4. Les exclusions : le `.gitignore`
+
+`src/empire_harnais/depot/exclusions.gitignore`, rendu après la liste permise (la dernière règle gagne) :
+
+1. **La liste de la doc** (`profile-distributions.md:152-211`), recopiée. Deux écarts voulus : la ligne `.env.EXAMPLE    # generated by install…` de la doc n'ignore rien, git ne lisant pas de commentaire en fin de ligne (prouvé par `test_la_ligne_env_example_de_la_doc_n_ignore_rien_la_notre_si`) ; le bloc « Infrastructure » est ancré à la racine du profil, sinon `bin/` retirerait le `bin/` d'un skill.
+2. **Les corrections de J0** (`[source privée]`) : `mcp-tokens/`, `vault/`, `platforms/`, `kanban.db*`, `.playwright_sessions/`.
+3. **`PROFILE_CREDENTIAL_PATHS`** (`profiles.py:154-183`), `HOME_CREDENTIAL_DIRS` (`agent/file_safety.py:210`), les copies de magasins (`_STORE_COPY_RE`, `profiles.py:190-193`). Un test relit ces listes dans le code installé : un magasin ajouté par une mise à jour de Hermes le fait échouer.
+4. **À toute profondeur sous un dossier permis** : secrets reconnus à leur nom, bases, journaux, sessions, mémoire, dépendances, état des scripts.
+
+`empire depot regles` affiche le tout. `depot.exclus` ajoute des motifs en dernier, sans négation possible (le schéma refuse `!`).
+
+**Complet par construction**, prouvé sur la forme réelle (`tests/depot/test_arbre_reel.py`) : chaque chemin de `~/.hermes` (les noms seulement) est recréé sous `/tmp`, puis le premier commit y est fait. Le 28 octobre : 5 424 fichiers, dont 647 sensibles (121 secrets, 71 bases, 371 journaux, 60 sessions, 24 mémoires) ; 1 592 fichiers commis, aucun sensible.
+
+## 5. Les dépôts imbriqués : une décision du pilote
+
+Git ne versionne pas le contenu d'un dossier qui porte son propre `.git` : il n'en garde qu'un pointeur (gitlink), et `git add -A` échoue si ce dépôt n'a aucun commit. La production en a huit : `~/.hermes/skills` (un commit du 13 octobre, `[source privée]`, § 8) et sept plugins clonés de GitHub (`boardstate`, `cron-bulletin`, `hermes-worker-monitor`, `home-dashboard`, `homeassistant`, `pocket-watch`, `session-lens`). L'examen les refuse, chacun nommé, avec la ligne à ajouter :
+
+- les sept plugins : `depot.exclus` (leur code a son dépôt ; le module `dependances`, B6, relève leurs modifications locales) ;
+- `skills` de `default` : l'exclure laisse ses skills hors du dépôt ; retirer `~/.hermes/skills/.git` (après en avoir gardé l'historique ailleurs) les fait entrer. Un geste en production, à décider à la relève de `default`.
+
+## 6. Le relevé des secrets en clair
+
+`empire depot releve` lit le `config.yaml` (et `mcp.json`) de chaque profil, reconnu comme Hermes le reconnaît (`hermes_constants.py:381-402`). Une clé est un secret si son nom le dit, selon la règle de Hermes (`_SECRET_CONFIG_KEYS` et suffixes, `hermes_cli/config.py:2952-2971`), plus `password_hash`. Une valeur qui porte `${…}` est une référence : Hermes la résout depuis le `.env` du profil (`user-guide/configuration.md:140-160`), prouvé dans le Hermes isolé (§ 9). Seuls le profil, le fichier, la clé et la variable proposée sortent ; jamais la valeur, ni sa longueur.
+
+Sur la production, le 28 octobre (lecture seule), le même constat que J0 :
+
+| Profil | Clé | À poser à la relève de `default` |
+| --- | --- | --- |
+| `default` | `dashboard.basic_auth.password_hash` | `${HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH}`, variable que Hermes lit déjà (`config_defaults.py:1057-1062`) |
+| `default` | `custom_providers[0].api_key` | `${CUSTOM_PROVIDERS_LOCAL_API_KEY}` |
+
+`chasseur`, `juriste`, `poste` : rien. `voice.record_key` (un raccourci clavier) est une exception réglée (`depot.releve.exceptions`).
+
+## 7. Les gardes
+
+Avant chaque commit, sur l'index (ce qui sera commis, jamais l'arbre) :
+
+1. un dépôt imbriqué ;
+2. un chemin sensible par nature (`depot.sensibles`), même forcé par `git add -f` ;
+3. un secret en clair dans un fichier de réglages : la clé de 12 signes de J0 échappe à gitleaks, pas au relevé ;
+4. une fuite trouvée par gitleaks dans l'export de l'index.
+
+Avant chaque envoi : gitleaks sur chaque commit à envoyer.
+
+Fermé par défaut. Deux pièges de gitleaks 8.30.1, relevés le 28 octobre : sur une plage que git refuse, `gitleaks git` rend 0 et « no leaks found » ; un `.gitleaks.toml` à la racine de la cible remplace ses règles. Donc : le nombre de commits lus est comparé à `git rev-list --count`, un `.gitleaks.toml` est refusé, `.gitleaksignore` est neutralisé, `--ignore-gitleaks-allow` est posé. gitleaks absent, en erreur ou muet : refus.
+
+Un commit refusé ne laisse rien : l'index réel n'est remplacé qu'après un commit accepté, et les objets écrits pour l'examen sont effacés (`git prune --expire=now`). Après un `git commit` brut refusé par le crochet, faire de même : `git --git-dir=<git_dir> reset` puis `git --git-dir=<git_dir> prune --expire=now`.
+
+## 8. Les commandes
+
+| Commande | Effet | Code |
+| --- | --- | --- |
+| `empire depot regles` | les règles rendues | 0 |
+| `empire depot releve [--json]` | les secrets en clair, par profil | 0 rien, 1 au moins un |
+| `empire depot preparer` | dossier git, règles, crochets ; aucun commit | 0, 1 refus d'emplacement |
+| `empire depot controler [--profil P]` | ce que le commit contiendrait, et ses refus ; rien ne bouge | 0, 1 |
+| `empire depot commit -m M [--profil P]` | examen puis commit | 0, 1 |
+| `empire depot envoyer <distant> [--branche B]` | scan de l'historique puis envoi | 0, 1 |
+
+Tous prennent `--config <empire.yaml>` ; 2 si ce fichier manque. API pour la relève (B3) : `empire_harnais.depot.depot.preparer(reglages)`, `.controler(reglages, profil)`, `.commiter(reglages, message, profil)`, `.envoyer(reglages, distant, branche)`, qui rendent un `Rapport` (`accepte`, `refus`, `fichiers`, `notes`).
+
+## 9. L'essai dans un Hermes isolé (28 octobre)
+
+`HERMES_HOME=/private/tmp/empire-essai-b2/home`, sans passerelle ni modèle. Preuves dans `[source privée]`. Un profil `essai` créé par `hermes profile create essai --no-alias` (sans `--no-alias`, Hermes écrirait `~/.local/bin/essai` hors du dossier isolé, `profiles.py:300-301`). Puis : une référence `${ESSAI_B2_API_KEY}` résolue par `hermes config get` depuis le `.env`, gardée telle quelle sans la variable ; `preparer`, `controler`, `commit` : 330 fichiers commis, aucun `.env`, session, mémoire, journal ni base, et `find -newer` vide sous `HERMES_HOME` ; un faux jeton refusé par `commit` et par le crochet d'un `git commit` brut ; une clé en clair refusée avec sa référence, acceptée une fois la référence posée ; un `git_dir` sous `HERMES_HOME` refusé sans rien créer ; `hermes profile list` intact après.
+
+## 10. Le geste du pilote, à la première relève
+
+1. Dans `empire.yaml` : `depot.exclus` pour les sept plugins clonés ; la décision pour `~/.hermes/skills/.git` (§ 5).
+2. `empire depot releve` ; poser les deux références du § 6 à la relève de `default` (la valeur va dans `~/.hermes/.env`).
+3. `empire depot preparer`, puis `empire depot controler --profil <nom>`.
+4. `empire depot commit --profil <nom> -m "état d'avant"`, avant toute modification du profil.
+5. Créer le dépôt privé sur GitHub, `git --git-dir=<git_dir> remote add origin <url>`, puis `empire depot envoyer origin`.

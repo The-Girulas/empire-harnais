@@ -1,0 +1,162 @@
+# Valeurs par défaut du module depot (paquet B2) : la configuration de Hermes sous git.
+# empire.yaml les remplace clé par clé. La racine de Hermes est chemins.hermes (socle).
+depot:
+  # ensemble : un seul dépôt pour toute l'installation, son dossier git hors de chemins.hermes,
+  # ses règles dans <git_dir>/info/exclude : rien n'est écrit sous ~/.hermes (docs/depot.md, § 2).
+  # distribution : un .git et un .gitignore dans chaque profil, la voie de la doc
+  # (user-guide/profile-distributions.md:144-227), qui écrit sous ~/.hermes.
+  mode: ensemble
+  git_dir: ~/empire/depots/hermes.git
+  branche: main
+  # La liste permise, relative à la racine d'un profil (la racine de Hermes pour default,
+  # profiles/<nom>/ pour les autres). Tout le reste est ignoré par construction : Hermes a fait
+  # ce choix pour l'export de default, une liste noire n'ayant pu tout prévoir
+  # (hermes_cli/profiles.py:2137-2148, #58394).
+  permis:
+    # Ce qu'une distribution possède (user-guide/profile-distributions.md:275).
+    - SOUL.md
+    - config.yaml
+    - mcp.json
+    - distribution.yaml
+    - skills/
+    - cron/jobs.json
+    # La description du profil (hermes_cli/profiles.py:915-940, read_profile_meta).
+    - profile.yaml
+    # Les plugins (user-guide/profile-distributions.md:22), les scripts des routines
+    # (user-guide/features/cron.md:932) et les crochets de la passerelle
+    # (user-guide/features/hooks.md:13).
+    - plugins/
+    - scripts/
+    - hooks/
+  # Motifs gitignore ajoutés à la fin (un dépôt imbriqué laissé hors du dépôt, par exemple).
+  exclus: []
+  gitleaks: gitleaks
+  delai_s: 600
+  releve:
+    fichiers: [config.yaml, mcp.json]
+    # _SECRET_CONFIG_KEYS de Hermes (hermes_cli/config.py:2952-2955), plus password_hash, que
+    # Hermes ne masque pas (hash scrypt du tableau de bord, [source privée], § 5).
+    cles:
+      - api_key
+      - apikey
+      - key
+      - token
+      - access_token
+      - refresh_token
+      - id_token
+      - secret
+      - client_secret
+      - password
+      - passwd
+      - authorization
+      - private_key
+      - bearer
+      - jwt
+      - password_hash
+    # _SECRET_CONFIG_KEY_SUFFIXES (hermes_cli/config.py:2958).
+    suffixes: [_api_key, _token, _secret, _password, _key, _access_key]
+    # Jugées sans secret malgré leur nom ([source privée], § 5).
+    exceptions:
+      - voice.record_key
+    # Les variables que Hermes lit déjà sous ce nom.
+    references:
+      - cle: dashboard.basic_auth.password_hash
+        variable: HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH
+        source: "hermes_cli/config_defaults.py:1057-1062, l'environnement gagne s'il n'est pas vide"
+      - cle: dashboard.basic_auth.password
+        variable: HERMES_DASHBOARD_BASIC_AUTH_PASSWORD
+        source: "hermes_cli/config_defaults.py:1057-1062"
+      - cle: dashboard.basic_auth.secret
+        variable: HERMES_DASHBOARD_BASIC_AUTH_SECRET
+        source: "hermes_cli/config_defaults.py:1057-1062"
+  # Ce qui n'entre jamais dans le dépôt, par nature : refusé au commit même si une règle le
+  # laissait passer. Sans / : chaque nom du chemin ; a/b : une suite de noms ; /a : depuis la
+  # racine du profil.
+  sensibles:
+    # PROFILE_CREDENTIAL_PATHS et _STORE_COPY_RE (hermes_cli/profiles.py:154-193),
+    # HOME_CREDENTIAL_DIRS (agent/file_safety.py:210), [source privée] (§ 2 et § 7).
+    secret:
+      - .env
+      - .env.*
+      - "*.env"
+      - .envrc
+      - auth.json
+      - auth.json.*
+      - "*.pem"
+      - "*.key"
+      - "*.p12"
+      - "*.pfx"
+      - id_rsa*
+      - id_ed25519*
+      - id_ecdsa*
+      - client_secret*
+      - credentials.json
+      - token.json
+      - "*_token.json"
+      - "*_tokens.json"
+      - "*_tokens"
+      - "*-secret"
+      - "*_secret"
+      - "*dotenv*"
+      - "*oauth*.json"
+      - .netrc
+      - .npmrc
+      - npmrc
+      - .pypirc
+      - .copilot_jwt.json
+      - webhook_subscriptions.json
+      - teams_pipeline_store.json
+      - feishu_comment_pairing.json
+      - honcho.json
+      - mem0.json
+      - mcp-tokens
+      - vault
+      - platforms
+      - pairing
+      - .ssh
+      - .aws
+      - .gnupg
+      - .kube
+      - .docker
+      - .azure
+      - .config/gh
+      - .config/gcloud
+      - bot-desktop
+      - browser-profile
+      - browser-profiles
+      - browser_profiles
+      - browser_auth
+      - chrome-debug
+      - .playwright_sessions
+      - /auth/google_oauth.json
+      - /whatsapp/session
+      - /matrix/store
+      - /cache/bws_cache*
+      - /workspace/meetings/node_token.json
+      - /weixin/accounts
+      - /runtime/photon-sidecar.json
+      - /proxy
+      - /home
+      - /backups
+      - /state-snapshots
+      - /.env.bak*
+      - /config.yaml.bak*
+      - /config.yaml.corrupt.*
+    # Les bases et leurs compagnons (hermes_cli/backup.py:121-125).
+    base: ["*.db", "*.db-*", "*.db.*", "*.sqlite", "*.sqlite3", "*.sqlite-*", "*.sqlite3-*"]
+    journal: [logs, "*.log", "*.log.*", "*.jsonl"]
+    session:
+      - sessions
+      - session-exports
+      - terminal-sessions
+      - sessions-vault
+      - request_dump_*
+      - pending_messages
+      - .hermes_history
+      - /pending
+      - /attachments
+      - /composer-pastes
+      - /workspace
+      - /plans
+      - /checkpoints
+    memoire: [memories, MEMORY.md, USER.md, /mnemosyne, hindsight]

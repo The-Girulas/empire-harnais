@@ -1,0 +1,16 @@
+{
+  "session_id": "8c1f0d2a-6b3e-4f57-9a10-2d4e5f607182",
+  "prompt_id": "550e8400-e29b-41d4-a716-446655440000",
+  "transcript_path": "/Users/exemple/.exemple/seance/8c1f0d2a-6b3e-4f57-9a10-2d4e5f607182.jsonl",
+  "cwd": "/Users/exemple/Empire/chantier",
+  "permission_mode": "default",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Edit",
+  "tool_input": {
+    "file_path": "/Users/exemple/.hermes/profiles/juriste-essai/SOUL.md",
+    "old_string": "ancien",
+    "new_string": "nouveau",
+    "replace_all": false
+  },
+  "tool_use_id": "toolu_01ABC126"
+}

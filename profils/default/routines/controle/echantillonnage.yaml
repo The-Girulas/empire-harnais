@@ -1,0 +1,10 @@
+# La routine d'échantillonnage du Contrôleur (A3-4) : une décision « ajouter » de la relève de
+# default. Le script se résout sous $HERMES_HOME/scripts/ (cron.md:932 de Hermes installé).
+# Sans agent : le script seul, sa sortie livrée telle quelle. En pause jusqu'à l'essai de B1.
+decision: ajouter
+nom: controle-echantillonnage
+schedule: "every 1h"
+script: controle/echantillonner.py
+no_agent: true
+deliver: local
+reprendre: false

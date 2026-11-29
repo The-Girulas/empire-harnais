@@ -1,0 +1,6 @@
+*/5 * * * * /Users/exemple/src/watchdog.sh >> /Users/exemple/.hermes/logs/watchdog.log 2>&1
+# [DÉSACTIVÉ 2026-07-04 : deadlock CP-SAT, réactiver après fix solveur] */5 * * * * cd /Users/exemple/src/Officine && /Users/exemple/src/.venv/bin/python -m tetris.solver.agenda --apply >> /tmp/empire_agenda_v2.log 2>&1
+# Sentinelle mails Messager - couche 1 muette (0 token si rien); reveil agent si expéditeur surveillé
+*/5 * * * * /Users/exemple/src/Officine/.venv/bin/python /Users/exemple/src/Officine/messager/mail_watch.py >> /Users/exemple/.hermes/logs/mail_watch.log 2>&1
+# [RETIRÉ 2026-10-28, fiche C2 : doublon de la routine Hermes 76ae44ee7a4b « Digest courriels notables »] */30 * * * * /Users/exemple/src/Officine/.venv/bin/python /Users/exemple/src/Officine/messager/mail_digest.py >> /Users/exemple/.hermes/logs/mail_digest.log 2>&1
+30 8,17 * * * /Users/exemple/src/Officine/.venv/bin/python /Users/exemple/src/Officine/messager/empire_digest.py >> /Users/exemple/.hermes/logs/empire_digest.log 2>&1

@@ -1,0 +1,21 @@
+# Gabarit de l'étape 3 · Inventorier : l'état des ressources.
+# À coller en frontmatter du fichier de sortie, entre deux lignes ---, puis à remplir.
+# Contrôle : empire patron controle-etape <fichier>
+etape: 3  # entier ; de 1 à 12 ; le numéro de l'étape
+niveau: null  # choix ; eclair | quete | operation | campagne ; le niveau fixé au classement
+sources: []  # sources ; les pièces sur lesquelles la sortie s'appuie, au moins une ; un chemin (avec un / ou une extension, relatif au dossier de la sortie) doit exister ; une URL garde son schéma
+ressources:  # liste ; vide permis
+  - nom: ""  # texte
+    categorie: null  # choix ; savoir | documents | acces | outils | agents | temps | argent
+    etat: ""  # texte
+besoins:  # liste
+  - besoin: ""  # texte
+    couverture: ""  # texte ; le nom d'une ressource, ou « manque »
+palier: null  # facultatif ; choix ; D0 | D1 | D2 | D3 | aucun ; le palier, s'il s'agit d'un choix
+regimes: []  # facultatif ; liste ; vide permis ; les régimes en jeu
+declencheurs: []  # facultatif ; liste ; vide permis ; les déclencheurs actifs
+mode_crise: null  # facultatif ; entier ; de 0 à 4 ; le mode de crise déclaré
+intensite_controle: null  # facultatif ; entier ; de 0 à 3 ; l'intensité de contrôle fixée au classement
+tour: null  # facultatif ; entier ; au moins 1 ; le tour de la boucle de retour à cette porte, 1 au premier passage ; exigé quand le niveau exige la porte de l'étape
+carte: ""  # facultatif ; texte ; l'identifiant de la carte qui porte l'étape
+outils: {}  # facultatif ; outil: trace ; chaque outil obligatoire au contexte, avec sa trace

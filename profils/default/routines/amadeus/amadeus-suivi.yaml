@@ -1,0 +1,9 @@
+# Rendu par empire_harnais.routines.rendre (docs/routines.md) : ne pas éditer.
+decision: ajouter
+nom: amadeus-suivi
+schedule: every 15m
+script: amadeus/suivi.py
+no_agent: true
+deliver: local
+failure_deliver: discord
+reprendre: true

@@ -1,0 +1,23 @@
+# Valeurs par défaut de l'observateur de fin de carte (paquet B4). empire.yaml les remplace
+# clé par clé. Les chemins (chemins.empire, chemins.hermes) sont lus sous chemins: ; la liste
+# des boards et le lot sont ceux du lecteur de task_events du flux (flux.kanban.boards,
+# flux.kanban.lot), que l'observateur réutilise ; l'attente de lecture et la commande hermes
+# sont au socle (bases.attente_verrou_ms, commandes.hermes).
+observateur:
+  # Au-delà de ce nombre de runs « stale » consécutifs, la carte est bloquée (essai de
+  # liveness du 28/10 : Hermes relance sans fin une carte figée, [source privée]).
+  stale_max: 2
+  # Le rédacteur déclaré du registre des problèmes (son en-tête : redacteur: default).
+  redacteur: default
+  # null : <chemins.empire>/Registres/problemes.md
+  registre_problemes: null
+  # L'observateur ajoute « kanban --board <b> create|block … » à la commande du socle
+  # `commandes.hermes`.
+  delai_commande_s: 60
+  # null : $XDG_STATE_HOME/empire-harnais/observateur (défaut ~/.local/state/…), hors du vault.
+  etat: null
+  # W2 : la carte fille hérite des bornes de la mère (durée maximale, reprises, modèle et
+  # fournisseur épinglés) ; quand la mère n'en a pas, ces valeurs-ci. Aucune fille sans borne.
+  fille:
+    max_runtime_s: 3600
+    max_retries: 1

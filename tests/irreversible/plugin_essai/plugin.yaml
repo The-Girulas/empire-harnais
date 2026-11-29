@@ -1,0 +1,10 @@
+# Plugin d'essai (B5) : enregistre le crochet de l'irréversible comme le plugin `empire` (B1)
+# le fera après l'intégration I2. Copié dans un HERMES_HOME temporaire par les essais, jamais
+# installé en production.
+name: essai-irreversible
+version: 0.0.1
+description: "Essai B5 : le crochet pre_tool_call de l'irréversible, appelé par le répartiteur de Hermes."
+author: Empire (harnais empire-harnais)
+kind: standalone
+provides_hooks:
+  - pre_tool_call

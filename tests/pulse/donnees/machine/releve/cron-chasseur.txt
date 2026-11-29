@@ -1,0 +1,27 @@
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         Scheduled Jobs (profile: chasseur)              │
+└─────────────────────────────────────────────────────────────────────────┘
+
+  a5ef62c00e23 [paused]
+    Name:      veille-pigiste-matin
+    Schedule:  0 8 * * *
+    Repeat:    ∞
+    Next run:  2026-09-01T08:00:00+02:00
+    Deliver:   local
+    Skills:    judge-fit, write-proposal
+
+  5585eb74d3fa [active]
+    Name:      veille-2h-emploi-semaine
+    Schedule:  0 8-20/2 * * *
+    Repeat:    ∞
+    Next run:  2026-10-28T16:00:00+01:00
+    Deliver:   local
+    Skills:    freelance/freelance-pipeline, freelance/judge-fit, freelance/write-proposal, freelance/memory-discipline
+    Monitor:   veille_gate.sh (agent runs only on output change)
+    Changed:   2026-10-28T14:05:31.916723+01:00
+    Last run:  2026-10-28T14:32:11.610465+01:00  ok
+    Dispatch:  on time (scheduled 2026-10-28T14:00:00+01:00)
+    Execution: completed  75bfeb0c5ae94be8bbc87490974d7501
+    ⚠ Last failure at 2026-10-28T12:16:14.428954+01:00: **Scan 12h (28/10/2026) : run en échec, tools freelance absents de la session cron. Aucune offre traitée, aucune écritu… — recovered since
+

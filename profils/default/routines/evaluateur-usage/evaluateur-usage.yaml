@@ -1,0 +1,12 @@
+# L'usage hebdomadaire de l'évaluateur (AP35) : evaluateur usage sur les sept derniers jours,
+# rapport écrit.
+# Le script se résout sous $HERMES_HOME/scripts/ (cron.md:932 de Hermes installé) et tourne sans
+# argument (docs/lanceurs.md du harnais). Sans agent : le script seul, sa sortie livrée telle
+# quelle. Née en pause (reprendre: false) : un geste de reprise au bloc, écrit au contrat.
+decision: ajouter
+nom: evaluateur-usage
+schedule: "every 7d"
+script: evaluateur-usage/evaluateur-usage.py
+no_agent: true
+deliver: local
+reprendre: false

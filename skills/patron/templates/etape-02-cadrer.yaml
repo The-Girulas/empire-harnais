@@ -1,0 +1,31 @@
+# Gabarit de l'étape 2 · Cadrer : l'ordre de mission.
+# À coller en frontmatter du fichier de sortie, entre deux lignes ---, puis à remplir.
+# Contrôle : empire patron controle-etape <fichier>
+etape: 2  # entier ; de 1 à 12 ; le numéro de l'étape
+niveau: null  # choix ; eclair | quete | operation | campagne ; le niveau fixé au classement
+sources: []  # sources ; les pièces sur lesquelles la sortie s'appuie, au moins une ; un chemin (avec un / ou une extension, relatif au dossier de la sortie) doit exister ; une URL garde son schéma
+enonce: ""  # texte ; obtenir X, d'ici telle date, pour Y
+intention:  # objet
+  but: ""  # texte
+  etat_final: ""  # texte
+  exclusions: ""  # texte ; ce qu'on ne fait pas
+destination: ""  # texte
+criteres_reussite:  # liste
+  - critere: ""  # texte
+    verifie_par: null  # choix ; commande | piece | monarque
+    verification: ""  # texte ; la commande, la pièce ou la question posée
+contraintes: []  # liste ; vide permis
+appetit: ""  # texte
+hors_perimetre: []  # liste
+echeance: null  # date AAAA-MM-JJ
+backbrief:  # objet
+  redit_par: ""  # texte
+  ecart: null  # choix ; aucun | corrige
+palier: null  # facultatif ; choix ; D0 | D1 | D2 | D3 | aucun ; le palier, s'il s'agit d'un choix
+regimes: []  # facultatif ; liste ; vide permis ; les régimes en jeu
+declencheurs: []  # facultatif ; liste ; vide permis ; les déclencheurs actifs
+mode_crise: null  # facultatif ; entier ; de 0 à 4 ; le mode de crise déclaré
+intensite_controle: null  # facultatif ; entier ; de 0 à 3 ; l'intensité de contrôle fixée au classement
+tour: null  # facultatif ; entier ; au moins 1 ; le tour de la boucle de retour à cette porte, 1 au premier passage ; exigé quand le niveau exige la porte de l'étape
+carte: ""  # facultatif ; texte ; l'identifiant de la carte qui porte l'étape
+outils: {}  # facultatif ; outil: trace ; chaque outil obligatoire au contexte, avec sa trace

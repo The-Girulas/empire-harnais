@@ -1,0 +1,137 @@
+# Valeurs par défaut du module pulse (paquet A9). empire.yaml les remplace clé par clé.
+# Les chemins (chemins.hermes) sont lus sous la clé racine chemins: (docs/INTERFACES.md, § 4).
+pulse:
+  # Catégories recensées (schéma : pulse.sources). Une source retirée sort du catalogue
+  # et du relevé indépendant.
+  sources: [launchagents, crontab, cron_hermes, scripts, webhooks, kanban, passerelle]
+  # null : les profils sont découverts ; la racine <chemins.hermes> est le profil default,
+  # chaque dossier <chemins.hermes>/profiles/<nom> qui porte un config.yaml en est un autre
+  # (Hermes v0.22.5, cron/jobs.py:77-90 : une file de routines par profil).
+  profils: null
+  # null : <chemins.hermes>/hermes-agent (le code installé, lu pour les tâches internes).
+  hermes_code: null
+  # Fichier YAML d'explications propres à la machine (règles d'écarts, notes de changements).
+  explications: null
+  # Les plists sont lus dans les dossiers du socle `chemins.services_demarrage`.
+  launchd:
+    # Domaine système : `launchctl list` lancé sans root ne le voit pas (man launchctl,
+    # « LEGACY SUBCOMMANDS »). Ces services ne sont pas attendus au relevé.
+    domaine_systeme: [/Library/LaunchDaemons]
+    # Services qui portent la passerelle Hermes : un tour de modèle par événement entrant.
+    passerelle: ["ai.hermes.gateway*"]
+  # Le programme hermes est celui du socle, `commandes.hermes`.
+  commandes:
+    delai_s: 120
+  # Un script appelle un modèle s'il porte l'un de ces motifs (texte normalisé : guillemets,
+  # virgules et crochets ôtés, blancs réduits). Détection à un niveau, par motif.
+  motifs_modele:
+    - '\bhermes\b(?:\s+(?!send\b|cron\b|kanban\b|webhook\b)\S+){0,6}?\s+(?:chat|-z)\b'
+    - 'chat/completions'
+    - '/v1/messages\b'
+  # Une commande qui crée une carte du Tableau réveille un modèle par une chaîne : le
+  # dispatcher lance un worker (gateway/kanban_watchers.py:257-330) et, si la carte est en
+  # triage, le décomposeur automatique (gateway/kanban_watchers.py:304-307).
+  motifs_chaines:
+    - {motif: '\bhermes\b(?:\s+(?:-p|--profile)\s+\S+)?\s+kanban\s+create\b', chaine: "kanban:dispatcher"}
+  # Profils réveillés par un script dont l'argv porte un profil variable (`hermes -p <profile>
+  # chat`) : la lecture des commandes ne résout pas la variable, l'annotation donne les vrais
+  # profils et sa source. Chaque entrée : script (nom du fichier, ou motif fnmatch sur le chemin
+  # abrégé s'il porte un /), profils, source. Un profil écrit en clair dans le code l'emporte.
+  profils_scripts:
+    - script: empire_digest.py
+      profils: [chasseur, juriste]
+      source: "empire_digest.py:37-43 (table ROUTE, destinataires juriste et chasseur) et 200-203 (notify_bot appelé pour chasseur et juriste seulement)"
+  # Les valeurs masquées partout (catalogue, relevé, fixtures) : motifs du socle
+  # `secrets.motifs`, partagés avec le flux.
+  # Valeurs par défaut de Hermes v0.22.5 quand config.yaml ne dit rien.
+  hermes_defauts:
+    # hermes_cli/config_defaults.py:1907-1958
+    kanban:
+      dispatch_in_gateway: true
+      dispatch_interval_seconds: 60
+      notify_in_gateway: true
+      review_dispatch: true
+      auto_decompose: true
+      auto_decompose_per_tick: 3
+    # agent/curator.py:31-35
+    curator:
+      enabled: true
+      interval_hours: 168
+      consolidate: false
+    # cron/jobs.py:100 (TICKER_INTERVAL_SECONDS) ; cron/scheduler_provider.py:439 (interval=60), lancé par gateway/run_bootstrap.py:426
+    intervalle_ticker_s: 60
+    # gateway/kanban_watchers.py:60
+    intervalle_notificateur_s: 5
+  passerelle:
+    # Ce que fait chaque tâche interne trouvée dans le code, et si elle appelle un modèle.
+    # Une tâche trouvée dans le code et absente d'ici sort « inconnu » et compte comme écart.
+    taches:
+      "Runtime heartbeat": {appel_modele: non, role: "battement de gateway_state.json"}
+      "Cron durable delivery queue drain": {appel_modele: non, role: "vide la file de livraison des routines"}
+      "Channel directory refresh": {appel_modele: non, role: "annuaire des salons de messagerie"}
+      "Media cache cleanup": {appel_modele: non, role: "nettoyage des caches de médias"}
+      "Paste sweep": {appel_modele: non, role: "purge des collages expirés"}
+      "Auto-prune low-disk prompt": {appel_modele: non, role: "message sur le canal d'accueil si le disque manque"}
+      "Misfire catch-up sweep": {appel_modele: non, role: "rattrapage des tirs manqués (fournisseurs de cron externes seulement)"}
+      "Cron ticker supervisor": {appel_modele: non, role: "relance le ticker des routines s'il est mort"}
+      "Curator tick": {appel_modele: selon_config, condition: curator.consolidate, role: "curateur des skills, par profil, après curator.interval_hours"}
+      "state.db maintenance tick": {appel_modele: non, role: "archivage et purge de state.db, par profil"}
+      "Plugin update check": {appel_modele: non, role: "vérification des mises à jour de plugins, par profil"}
+      "Deferred FTS retry tick": {appel_modele: non, role: "reconstruction différée de l'index plein texte"}
+      "gateway housekeeping memory trim": {appel_modele: non, role: "réduction de la mémoire du processus"}
+      "MCP config reconcile": {appel_modele: non, role: "resynchronise la configuration MCP"}
+      "Checkpoint prune tick": {appel_modele: non, role: "purge des points de reprise"}
+      "session_housekeeping_watcher": {appel_modele: non, role: "libère les ressources des sessions"}
+      "model_catalog_refresh_watcher": {appel_modele: non, cadence: "selon le délai du catalogue (hermes_cli/model_catalog.py, refresh_interval_seconds)", role: "rafraîchit le catalogue des modèles"}
+      "session_stall_watcher": {appel_modele: non, role: "signale un tour bloqué (avertit seulement)"}
+      "kanban_notifier_watcher": {appel_modele: non, role: "livre les événements de cartes aux abonnés"}
+      "kanban_dispatcher_watcher": {appel_modele: a_la_demande, cadence: "toutes les kanban.dispatch_interval_seconds s", role: "dispatcher du Tableau (voir kanban:dispatcher)"}
+      "handoff_watcher": {appel_modele: a_la_demande, role: "passations CLI vers passerelle : un événement synthétique, donc un tour"}
+      "async_delegation_watcher": {appel_modele: a_la_demande, role: "fins de sous-agents en arrière-plan"}
+      "loop_wakeup_watcher": {appel_modele: a_la_demande, role: "réveils /loop : injecte la consigne due, donc un tour"}
+      "profile_reconcile_watcher": {appel_modele: non, role: "rescanne profiles/ et les crochets shell"}
+      "cron_ticker": {appel_modele: non, role: "ticker des routines de tous les profils (voir cron_hermes), fil SupervisedTickerThread relancé par la corvée « Cron ticker supervisor »"}
+      "hosted_room_worker": {appel_modele: a_la_demande, role: "salons Group Chat : tours d'agents quand un salon est actif"}
+      "runtime_downgrade_watcher": {appel_modele: non, role: "arrête la passerelle si le code installé est plus ancien que celui qui tourne"}
+      "scale_to_zero_watcher": {appel_modele: non, etat: sur_option, role: "mise en veille sur inactivité (seulement si activée)"}
+      "drain_control_watcher": {appel_modele: non, role: "entrée et sortie du mode vidange demandé par le tableau de bord"}
+      "heartbeat_poller": {appel_modele: a_la_demande, cadence: "toutes les 5 s (hermes_cli/heartbeat.py:20, POLL_SECONDS)", role: "battements de session : consigne récurrente injectée dans une session inactive, donc un tour"}
+      "platform_reconnect_watcher": {appel_modele: a_la_demande, cadence: "toutes les 10 s tant qu'une plateforme est en échec, sinon veille par pas de 30 s (gateway/run_adapters.py:723-735)", role: "relance les plateformes en échec ; à la reconnexion, reprend les sessions en attente, un tour par session (gateway/run_adapters.py:937-939)"}
+      "process_watcher": {appel_modele: a_la_demande, cadence: "à chaque démarrage, un veilleur par processus d'arrière-plan repris, sondé selon son check_interval", role: "veilleurs process_watcher:<session> : avec notify_on_complete, la fin du processus injecte un tour d'agent (gateway/run_notifications.py:1775, 1809-1824)"}
+      "unmanaged_idle_exit_watcher": {appel_modele: non, etat: sur_option, cadence: "toutes les min(30, délai/4) s (gateway/run_idle_exit.py:194)", role: "arrête une passerelle lancée par un client avec --idle-exit et sans superviseur ; jamais sous launchd (gateway/run_idle_exit.py:216-224 ; gateway/run_bootstrap.py:900-902)"}
+      "schedule_resume_pending_sessions": {appel_modele: a_la_demande, cadence: "à chaque démarrage de la passerelle, puis à la reconnexion d'une plateforme", role: "reprise automatique des sessions coupées par un redémarrage : un tour d'agent par session fraîche (_run_startup_resume_event, gateway/run_startup.py:99-115)"}
+      "await_startup_boot_sends": {appel_modele: non, cadence: "à chaque démarrage de la passerelle", role: "envois du démarrage : avis de redémarrage et réponses finales restées en souffrance, sans modèle (gateway/run_startup.py:286-305, 447-475)"}
+      "schedule_flood_redelivery": {appel_modele: non, cadence: "quand une plateforme refuse un envoi par anti-flood", role: "relivraison différée d'une réponse déjà produite, sans modèle (gateway/run_startup.py:394-434)"}
+      "loop_heartbeat_task": {appel_modele: non, cadence: "toutes les 30 s (gateway/shutdown_watchdog.py:34, DEFAULT_HEARTBEAT_INTERVAL_S)", role: "battement de boucle : rafraîchit state/gateway.heartbeat"}
+      "delivery_queue_watch": {appel_modele: non, role: "surveille cron/deliveries.db de chaque profil servi et vide la file dès qu'un worker y écrit"}
+      "systemd_watchdog": {appel_modele: non, etat: sur_option, role: "battement sd_notify pour systemd ; gateway.systemd_watchdog_seconds vaut 0 par défaut (gateway/config.py:623), launchd n'en a pas"}
+    # Les fonctions de démarrage dont chaque create_task( est une tâche : toutes celles des
+    # fichiers nommés, et toute fonction de gateway/*.py dont le nom porte un des préfixes.
+    demarrage:
+      fichiers: [gateway/run_startup.py]
+      prefixes: [_start_]
+    # Tâches lancées hors des recherches ci-dessus, retrouvées par motif dans le code installé.
+    supplementaires:
+      - {nom: delivery_queue_watch, fichier: gateway/run.py, motif: "queue_watch = DeliveryQueueWatch(", cadence: "toutes les 1 s entre deux tics de corvées (gateway/run_delivery_queue_watch.py:19, DELIVERY_QUEUE_WATCH_SECONDS)"}
+      - {nom: systemd_watchdog, fichier: gateway/run_shutdown.py, motif: "def _start_systemd_watchdog", cadence: "selon WATCHDOG_USEC de systemd"}
+  # Règles d'explication génériques. Chaque règle : categorie, cle (motif fnmatch sur la
+  # clé de l'écart), type (facultatif), raison, source.
+  regles:
+    - {categorie: launchagents, type: absent_du_catalogue, cle: "com.apple.*", raison: "service du système macOS, hors Empire", source: "launchctl list"}
+    - {categorie: launchagents, type: absent_du_catalogue, cle: "application.*", raison: "application ouverte par l'utilisateur (libellé éphémère de launchservices), hors Empire", source: "launchctl list"}
+    - {categorie: launchagents, type: absent_du_catalogue, cle: "com.openssh.ssh-agent", raison: "agent SSH du système (/System/Library/LaunchAgents), hors Empire", source: "launchctl list"}
+    # Agents d'applications tierces déclarés par SMAppService : pas de plist dans les dossiers
+    # recensés, `launchctl print gui/<uid>/<libellé>` dit « path = (submitted by smd…) » et
+    # « managed_by = com.apple.xpc.ServiceManagement » (relevé du 28 octobre 2026).
+    - {categorie: launchagents, type: absent_du_catalogue, cle: "com.docker.helper", raison: "agent de Docker Desktop déclaré par l'application (SMAppService, « submitted by smd »), hors Empire", source: "launchctl print gui/<uid>/com.docker.helper"}
+    - {categorie: launchagents, type: absent_du_catalogue, cle: "com.ollama.ollama", raison: "agent de l'application Ollama déclaré par SMAppService (« submitted by smd »), hors Empire", source: "launchctl print gui/<uid>/com.ollama.ollama"}
+
+  # V2-3 : le coût par général (couts.DEFAUTS). plafonds : par profil, jour_usd et semaine_usd.
+  cout:
+    sources: [session_model_usage, executions, usage_audit, auxiliaires, admissions]
+    plafonds: {}
+    preuve_sessions_max: 5
+    board: null                    # null : le board courant
+  retours:
+    minimum: 10
+    hausse_semaines: 3

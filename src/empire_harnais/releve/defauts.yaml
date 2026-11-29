@@ -1,0 +1,150 @@
+# Valeurs par défaut de la procédure de relève (paquet B3). empire.yaml les surcharge sous `releve:`.
+# Procédure servie : la spécification, J1, § 2, « La relève d'un profil existant, sur place » ; EX-038, EX-291 à EX-297.
+releve:
+  # Un sous-dossier par profil : plan, relevés, journal chronométré, sauvegarde de `hermes backup`,
+  # point de retour git. Hors de ~/.hermes et de tout dossier synchronisé (droits 700) :
+  # la sauvegarde porte les secrets du profil.
+  dossier: ~/empire/releves
+
+  # Le point de retour git suit ces chemins du dossier du profil, et rien d'autre (liste blanche).
+  # Ce sont les fichiers que la distribution de profil appelle siens
+  # (website/docs/user-guide/profile-distributions.md, « Distribution-owned vs user-owned ») ;
+  # profile.yaml s'y ajoute, car `hermes profile describe --text` y écrit la description
+  # (hermes_cli/profiles.py:959-972). Les fichiers de la mise à jour s'y ajoutent à chaque relève.
+  # Sous skills/, les entrées cachées de la racine sont la comptabilité de Hermes : jamais suivies.
+  suivis:
+    - SOUL.md
+    - config.yaml
+    - mcp.json
+    - profile.yaml
+    - skills/
+    - cron/jobs.json
+
+  # Ce que Hermes réécrit seul dans un profil : hors de la comparaison octet pour octet.
+  # Base : l'état d'exécution que la doc range hors de toute distribution
+  # (profile-distributions.md, « Create a .gitignore before the first commit ») ; la mémoire
+  # (memories/) n'y est pas : un changement de mémoire se voit toujours.
+  # Relevés en plus dans l'essai isolé du 28/10 : les copies de config.yaml que Hermes fait à
+  # chaque écriture (hermes_cli/config_backups.py:1-8, 44-71) et la base des exécutions de
+  # routines que `hermes cron list` crée (cron/executions.db).
+  reecrits_par_hermes:
+    - state.db
+    - state.db-*
+    - state.db.*
+    - hermes_state.db
+    - response_store.db*
+    - projects.db*
+    - verification_evidence.db*
+    - gateway.pid
+    - gateway.lock
+    - gateway_state.json
+    - gateway-starts.log
+    - processes.json*
+    - auth.lock
+    - .env.lock
+    - active_profile
+    - .update_check
+    - .backup.lock
+    - .clean_shutdown
+    - .restart_pending.json
+    - "*_cache.json*"
+    - models_dev_cache.*
+    - errors.log
+    - .hermes_history
+    - sessions/*
+    - logs/*
+    - plans/*
+    - workspace/*
+    - home/*
+    - cache/*
+    - image_cache/*
+    - audio_cache/*
+    - document_cache/*
+    - browser_screenshots/*
+    - checkpoints/*
+    - sandboxes/*
+    - backups/*
+    - runtime/*
+    - state/*
+    - cron/.*
+    - cron/output/*
+    - cron/executions.db*
+    - cron/notepad.db*
+    - skills/.*
+
+  # Fichiers et dossiers secrets d'un profil : jamais ouverts par la relève (empreinte par taille,
+  # date et mode seulement) et exclus du point de retour git. La casse est repliée, comme chez
+  # Hermes (hermes_cli/profiles.py:200-206). Un nom vaut à toute profondeur ; « **/a/b » vaut le
+  # chemin a/b à toute profondeur ; un chemin « a/b » vaut depuis la racine du profil.
+  # Source, code installé de Hermes v0.22.5 :
+  # - PROFILE_CREDENTIAL_PATHS (hermes_cli/profiles.py:154-183), relatifs à la racine chez Hermes,
+  #   posés ici par leur nom, donc à toute profondeur (plus prudent) ;
+  # - _OS_CREDENTIAL_STORES (profiles.py:149) : HOME_CREDENTIAL_DIRS (agent/file_safety.py:210)
+  #   et .envrc, que l'export de Hermes retire à toute profondeur (profiles.py:2160-2173), et que
+  #   la doc dit exclus « at the root or nested under a skill » (profile-distributions.md:89) ;
+  # - _STORE_COPY_RE (profiles.py:190-193) : les copies d'un magasin à la racine ;
+  # - les fichiers d'environnement bloqués partout (agent/file_safety.py:335-337) : .env.*, .envrc.
+  # test_empreinte.py relit ces listes dans le code installé et exige qu'elles soient couvertes.
+  secrets_non_lus:
+    # PROFILE_CREDENTIAL_PATHS
+    - .env
+    - auth.json
+    - auth
+    - .op.env
+    - npmrc
+    - .anthropic_oauth.json
+    - .copilot_jwt.json
+    - google_*.json
+    - google_chat_user_tokens
+    - google_chat_user_oauth_pending
+    - slack_tokens.json
+    - honcho.json
+    - mem0.json
+    - webhook_subscriptions.json
+    - teams_pipeline_store.json
+    - feishu_comment_pairing.json
+    - mcp-tokens
+    - vault
+    - pairing
+    - platforms
+    - whatsapp
+    - matrix
+    - weixin
+    - browser-profile
+    - browser-profiles
+    - browser_profiles
+    - browser_auth
+    - bot-desktop
+    - chrome-debug
+    - proxy
+    - home
+    - backups
+    - state-snapshots
+    - cache/bws_cache*
+    - workspace/meetings/node_token.json
+    - runtime/photon-sidecar.json
+    # _OS_CREDENTIAL_STORES : HOME_CREDENTIAL_DIRS et .envrc, à toute profondeur
+    - .ssh
+    - .aws
+    - .gnupg
+    - .kube
+    - .docker
+    - .azure
+    - "**/.config/gh"
+    - "**/.config/gcloud"
+    - .envrc
+    # _STORE_COPY_RE et fichiers d'environnement : les copies d'un magasin
+    - .env.*
+    - auth.json.*
+    - config.yaml.bak-*
+    - config.yaml.bak.*
+    - config.yaml.corrupt.*
+    # Les clés posées à part par un outil
+    - "*.key"
+
+  # Délai maximal d'une commande hermes ou git lancée par la relève, en secondes.
+  delai_commande_s: 600
+
+  # Attente maximale du verrou des routines de Hermes (cron/.jobs.lock) au retour arrière.
+  # Hermes attend 30 s le même verrou (cron/jobs.py:110-113).
+  verrou_routines_s: 30

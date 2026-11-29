@@ -1,0 +1,9 @@
+# Rendu par empire_harnais.routines.rendre (docs/routines.md) : ne pas éditer.
+decision: ajouter
+nom: amadeus-briefing-soir
+schedule: 30 21 * * *
+script: amadeus/briefing-soir.py
+no_agent: true
+deliver: bot-chat
+failure_deliver: discord
+reprendre: true

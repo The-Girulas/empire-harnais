@@ -1,0 +1,27 @@
+# Valeurs par défaut du module dependances (paquet B6). empire.yaml les remplace clé par clé.
+# La racine de Hermes se lit au socle (chemins.hermes, docs/INTERFACES.md § 4).
+# Aucune valeur propre à une machine ici : les sources des plugins cales et les fournisseurs
+# de mémoire attendus se posent dans empire.yaml (voir docs/dependances.md).
+dependances:
+  # Plugins à vérifier ; liste vide : tous les plugins retenus de chaque foyer.
+  plugins: []
+  # Par nom de plugin : la racine du code qu'un plugin cale met sur sys.path.
+  sources: {}
+  # Par foyer (racine, ou un nom de profil) : le memory.provider attendu.
+  fournisseurs: {}
+  # Une alerte suffit-elle à refuser ?
+  strict: false
+  catalogue:
+    # null : un dossier neuf sous /tmp.
+    copies: null
+    # null : aucun correctif écrit.
+    correctifs: null
+    # Comme la mise à jour d'un plugin par Hermes.
+    delai_git_s: 60
+  essai:
+    # null : l'interpréteur de la génération sélectionnée (installs/*/facts.json).
+    python: null
+    # null : un cache neuf dans le dossier de sortie.
+    cache: null
+    # Comme PM (pm/environment.py, lock).
+    delai_uv_s: 1800

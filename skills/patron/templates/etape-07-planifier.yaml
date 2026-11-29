@@ -1,0 +1,51 @@
+# Gabarit de l'étape 7 · Planifier : le plan et ses cartes en brouillon.
+# À coller en frontmatter du fichier de sortie, entre deux lignes ---, puis à remplir.
+# Contrôle : empire patron controle-etape <fichier>
+etape: 7  # entier ; de 1 à 12 ; le numéro de l'étape
+niveau: null  # choix ; eclair | quete | operation | campagne ; le niveau fixé au classement
+sources: []  # sources ; les pièces sur lesquelles la sortie s'appuie, au moins une ; un chemin (avec un / ou une extension, relatif au dossier de la sortie) doit exister ; une URL garde son schéma
+lots:  # liste
+  - id: ""  # texte
+    proprietaire: ""  # texte ; un seul propriétaire par lot
+    tolerances: ""  # texte
+cartes:  # liste
+  - id: ""  # texte
+    lot: ""  # texte
+    titre: ""  # texte
+    proprietaire: ""  # texte
+    criteres: []  # liste
+    verification: ""  # texte ; la commande de vérification
+    depend_de: []  # facultatif ; liste ; vide permis
+    contrat_fin:  # objet ; le contrat de fin de la carte, en tête de son corps sous patron.fin
+      resultat: ""  # texte ; le résultat attendu
+      verification: []  # liste ; un critère d'acceptation par élément, un au moins
+      contraintes: []  # liste ; vide permis
+      perimetre: ""  # texte ; ce que la carte couvre et ne couvre pas
+      arret: ""  # texte ; quand s'arrêter
+jalons: []  # liste
+contrats_interface:  # liste ; vide permis
+  - entre: []  # liste
+    fourni: ""  # texte
+    forme: ""  # texte
+    garanties: ""  # texte
+risques:  # liste
+  - risque: ""  # texte
+    signal: ""  # texte
+    parade: ""  # texte
+    test: ""  # texte
+matrice_decisions:  # facultatif ; liste ; la matrice des décisions (EX-245), exigée à la porte réglée par patron.matrice_portes
+  - decision: ""  # texte
+    decideur: ""  # texte
+    indicateur: ""  # texte ; l'indicateur déclencheur
+    heure_limite: null  # date AAAA-MM-JJ ; l'heure au delà de laquelle la décision perd sa valeur
+    options: []  # liste
+    defaut: ""  # texte ; le choix par défaut, l'une des options de la ligne
+palier: null  # facultatif ; choix ; D0 | D1 | D2 | D3 | aucun ; le palier, s'il s'agit d'un choix
+regimes: []  # facultatif ; liste ; vide permis ; les régimes en jeu
+declencheurs: []  # facultatif ; liste ; vide permis ; les déclencheurs actifs
+mode_crise: null  # facultatif ; entier ; de 0 à 4 ; le mode de crise déclaré
+intensite_controle: null  # facultatif ; entier ; de 0 à 3 ; l'intensité de contrôle fixée au classement
+tour: null  # facultatif ; entier ; au moins 1 ; le tour de la boucle de retour à cette porte, 1 au premier passage ; exigé quand le niveau exige la porte de l'étape
+carte: ""  # facultatif ; texte ; l'identifiant de la carte qui porte l'étape
+outils: {}  # facultatif ; outil: trace ; chaque outil obligatoire au contexte, avec sa trace
+carte_brouillard: ""  # chemin de la carte du brouillard ; controle-carte doit passer à la porte P4

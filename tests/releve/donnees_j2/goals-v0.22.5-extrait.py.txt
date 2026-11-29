@@ -1,0 +1,55 @@
+"""Persistent session goals — the Ralph loop for Hermes.
+
+A goal is a free-form objective that stays active across turns; after each turn an auxiliary-model
+judge decides whether it is satisfied. The continuation prompt is a normal user message appended via
+``run_conversation`` (no system-prompt mutation or toolset swap — prompt caching stays intact). Judge
+failures are fail-OPEN (``continue``); the turn budget is the backstop.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import os
+import re
+import subprocess
+import threading
+import time
+from dataclasses import dataclass, field, asdict
+from datetime import datetime, timezone, UTC
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+from hermes_cli._subprocess_compat import noninteractive_git_env
+from hermes_time import safe_strftime
+
+logger = logging.getLogger(__name__)
+
+
+# ── Constants & defaults ──────────────────────────────────────────────
+
+DEFAULT_MAX_TURNS = 20
+DEFAULT_JUDGE_TIMEOUT = 30.0
+# Judge output budget. Reasoning models burn hidden-reasoning tokens before the visible one-line
+# JSON verdict; 200 (the original) reliably truncated it and tripped the auto-pause. 4096 covers
+# every model live-tested; override via auxiliary.goal_judge.max_tokens.
+DEFAULT_JUDGE_MAX_TOKENS = 4096
+# Cap how much of the last response we send to the judge.
+_JUDGE_RESPONSE_SNIPPET_CHARS = 4000
+# Consecutive judge *parse* failures (empty / non-JSON) before the loop auto-pauses and points at
+# the goal_judge config. API/transport errors do NOT count — those are tracked separately below.
+# Guards against small models that cannot follow the strict JSON contract burning the whole budget.
+DEFAULT_MAX_CONSECUTIVE_PARSE_FAILURES = 3
+# Consecutive transport failures (401, timeout, DNS) before auto-pause: a broken API key returns
+# 401 every call and must not spend every turn on an unreachable judge.
+DEFAULT_MAX_CONSECUTIVE_TRANSPORT_FAILURES = 5
+
+# Quality gates: deterministic shell commands that must pass before the judge may declare DONE. A
+# failed gate short-circuits the judge — its output IS the continuation prompt, so the agent works
+# on concrete evidence instead of a vibe check.
+DEFAULT_GATE_TIMEOUT_SECONDS = 300
+DEFAULT_GATE_MAX_RETRIES = 3
+# Longest a pid/session wait barrier may hold the loop before judging resumes. Timed barriers
+# (``waiting_until``) carry their own deadline and are exempt.
+_MAX_BARRIER_WAIT_S = 30 * 60

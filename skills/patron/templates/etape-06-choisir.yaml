@@ -1,0 +1,55 @@
+# Gabarit de l'étape 6 · Choisir : la fiche de décision et sa ligne au registre.
+# À coller en frontmatter du fichier de sortie, entre deux lignes ---, puis à remplir.
+# Contrôle : empire patron controle-etape <fichier>
+etape: 6  # entier ; de 1 à 12 ; le numéro de l'étape
+niveau: null  # choix ; eclair | quete | operation | campagne ; le niveau fixé au classement
+sources: []  # sources ; les pièces sur lesquelles la sortie s'appuie, au moins une ; un chemin (avec un / ou une extension, relatif au dossier de la sortie) doit exister ; une URL garde son schéma
+palier: null  # choix ; D0 | D1 | D2 | D3
+decideur: ""  # texte
+echeance: null  # date AAAA-MM-JJ
+options:  # liste
+  - nom: ""  # texte
+    description: ""  # texte
+    risques: []  # liste
+    archetype: ""  # facultatif ; texte ; l'archétype dont l'option vient, une valeur de decision.archetypes
+    generateur: ""  # facultatif ; texte ; le nom du générateur qui l'a produite ; exigé dès qu'un palier exige un minimum de générateurs
+    passe: null  # facultatif ; entier ; au moins 1 ; le rang, à partir de 1, de la passe de son générateur qui l'a produite ; exigé avec generateur
+choix: ""  # texte ; le nom de l'option retenue
+raison: ""  # texte
+conditions_bascule: []  # liste ; ce qui ferait changer d'avis
+registre: ""  # texte ; la ligne au registre des décisions, ou son chemin
+generateurs:  # liste ; qui a produit les options, et de quelle famille de modèles
+  - nom: ""  # texte
+    famille: ""  # texte ; la famille de modèles du générateur
+    sortie: ""  # facultatif ; texte ; le chemin de sa sortie brute, relatif au dossier de la fiche ou absolu ; exigé dès qu'un palier exige un minimum de générateurs
+    empreinte: ""  # facultatif ; texte ; le SHA-256 hexadécimal de ce fichier ; exigé avec sortie
+passes:  # facultatif ; liste ; les passes de génération, dans l'ordre ; exigées dès qu'un palier exige un minimum de générateurs
+  - origine: ""  # facultatif ; texte ; le stimulus de la passe
+    apport: null  # facultatif ; entier ; au moins 0 ; le nombre d'options apportées, égal au nombre d'options attribuées à cette passe
+    generateur: ""  # facultatif ; texte ; le nom du générateur qui l'a jouée
+    sortie: ""  # facultatif ; texte ; le chemin de la sortie brute de la passe, relatif au dossier de la fiche ou absolu
+    empreinte: ""  # facultatif ; texte ; le SHA-256 hexadécimal de ce fichier
+finalistes:  # facultatif ; liste ; les options retenues pour la table des conséquences
+  - nom: ""  # facultatif ; texte
+    generateur: ""  # facultatif ; texte ; le nom du générateur qui l'a produite ; exigé dès qu'un palier exige un minimum de générateurs
+archetypes_ecartes:  # liste ; vide permis ; chaque archétype qui ne donne aucune option, avec sa raison
+  - archetype: ""  # texte
+    raison: ""  # texte
+ponderation:  # facultatif ; objet ; la méthode de pondération des critères, jamais une importance de 1 à 10
+  methode: null  # choix ; echanges_equivalents | poids_amplitude
+premortem:  # facultatif ; objet ; exigé quand l'outil premortem l'est
+  soldats: []  # liste ; une réponse par soldat, chacun sans voir les autres
+version_reversible:  # objet ; la version réversible de la décision, cherchée avant de choisir
+  cherchee: ""  # texte ; la version réversible cherchée, ou pourquoi il n'y en a pas
+  retenue: null  # true ou false ; vrai si la version réversible est celle qu'on retient
+  palier_initial: null  # facultatif ; choix ; D0 | D1 | D2 | D3 ; le palier avant la descente, exigé si retenue est vrai
+arret:  # objet ; la règle qui dit quand cesser de chercher, et ce qui montre qu'elle est atteinte
+  regle: null  # choix ; valeur_information | cout_au_dela | saturation | temps_ecoule
+  constat: ""  # texte ; ce qui montre que la règle d'arrêt est atteinte
+regimes: []  # facultatif ; liste ; vide permis ; les régimes en jeu
+declencheurs: []  # facultatif ; liste ; vide permis ; les déclencheurs actifs
+mode_crise: null  # facultatif ; entier ; de 0 à 4 ; le mode de crise déclaré
+intensite_controle: null  # facultatif ; entier ; de 0 à 3 ; l'intensité de contrôle fixée au classement
+tour: null  # facultatif ; entier ; au moins 1 ; le tour de la boucle de retour à cette porte, 1 au premier passage ; exigé quand le niveau exige la porte de l'étape
+carte: ""  # facultatif ; texte ; l'identifiant de la carte qui porte l'étape
+outils: {}  # facultatif ; outil: trace ; chaque outil obligatoire au contexte, avec sa trace

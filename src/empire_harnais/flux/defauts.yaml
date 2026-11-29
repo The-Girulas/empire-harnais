@@ -1,0 +1,166 @@
+# Valeurs par défaut du module flux (paquet A3). empire.yaml les remplace clé par clé.
+# Les chemins (chemins.flux, chemins.empire, chemins.personnel, chemins.hermes) sont lus
+# sous la clé racine chemins: (docs/INTERFACES.md, § 4) et n'appartiennent pas à ce module.
+flux:
+  # Statut du flux selon le champ status du crochet post_tool_call de Hermes v0.22.5
+  # (website/docs/developer-guide/observer-hooks.md:187-197 ; model_tools.py:674-696).
+  statuts_outil:
+    ok: ok
+    error: erreur
+    blocked: bloque
+    cancelled: annule
+  # Statut du flux selon child_status du crochet subagent_stop
+  # (tools/delegate_tool_results.py:380-389), valeurs relevées dans le code installé :
+  # completed et failed (tools/delegate_tool_child_run.py:620, 629), interrupted (607 ;
+  # tools/delegate_tool_dispatch.py:141), error pour un enfant qui a levé
+  # (tools/delegate_tool.py:421 ; delegate_tool_dispatch.py:146 ; delegate_tool_child_run.py:1004)
+  # et timeout (delegate_tool_child_run.py:1004). Une tâche refusée par sa route
+  # (tools/delegate_tool_routes.py:51) ne passe pas par subagent_stop : son entrée est jointe
+  # aux résultats après _finalize_child_results (delegate_tool_dispatch.py:200, 209-210).
+  statuts_sous_agent:
+    completed: termine
+    interrupted: interrompu
+    failed: echoue
+    error: echoue
+    timeout: expire
+  # Ajouts de B5. Une ligne par appel de modèle de la boucle principale (post_api_request,
+  # agent/turn_response_intake.py:67-97) : modèle, tokens, durée ; jamais la réponse.
+  appels_modele: true
+  # Statut du flux selon choice de post_approval_response (hooks.md:1498-1499 ; observer-hooks.md:210-228).
+  # timeout, cancelled et notify_failed : la commande n'a pas tourné (approval.py:917-925).
+  statuts_approbation:
+    once: accorde
+    session: accorde
+    always: accorde
+    smart_approve: accorde
+    deny: bloque
+    timeout: bloque
+    cancelled: bloque
+    notify_failed: bloque
+    smart_deny: bloque
+  # Type de la ligne selon decided_by : absent pour une personne (tools/approval.py:916),
+  # aux_llm pour le juge automatique (tools/approval_smart.py:169).
+  types_approbation:
+    humain: approbation
+    aux_llm: approbation_juge
+    autre: approbation_autre
+  # L'outil tiré de pattern_key, quand il est sûr : execute_code (tools/approval.py:1231),
+  # computer_use (tools/computer_use/tool.py:393). Les autres clés sont partagées par plusieurs
+  # outils (ssh_config_write, protected_instruction_file : write_file et patch ;
+  # mcp_elicitation ; plugin_rule:*) ou sont une description du terminal : outil absent.
+  outils_approbation:
+    - {motif: execute_code, outil: execute_code}
+    - {motif: "cua:*", outil: computer_use}
+  # Ajoute modèle, tokens et coût aux fins de session et de sous-agent, lus dans
+  # <HERMES_HOME>/state.db, table sessions, en lecture seule (hermes_state_common.py:461-499).
+  enrichir_sessions: true
+  # W2 (R23) : la marque d'un refus d'approbation hors du terminal. Chaque gabarit de refus des
+  # portes d'approbation de Hermes s'ouvre par « BLOCKED » (tools/approval.py:618-620, 712-760,
+  # 788-793, 1139-1146, 1250 ; tools/file_tools_write_guards.py:273, 379), que computer_use,
+  # write_file, patch et execute_code rendent sous la clé error de leur résultat
+  # (tests/flux/test_refus_bloque.py le relève dans le code installé). Seul ce préfixe est
+  # comparé, rien n'est recopié. Une approbation en attente n'est pas un refus : elle reste
+  # « erreur » (son message ne porte pas la marque, tools/approval.py:567-600).
+  prefixes_refus: [BLOCKED]
+  # W2 (R23, R60, R62) : le lecteur de task_events et l'observateur tournent seuls, au tic du
+  # dispatcher de Hermes (crochet de plugin on_kanban_dispatch_tick, un appel par board et par
+  # tic, hors du verrou du dispatcher : hermes_cli/kanban_db_dispatch.py:2020-2037 ;
+  # hermes_cli/kanban_db.py:242-273). Aucun appel de modèle. Voir flux/tic.py.
+  tic:
+    actif: true
+    # La relecture de l'observateur (clôtures sans artefact, disjoncteur de « stale ») au même tic.
+    observateur: true
+    # Premier tic d'un board sans curseur de l'observateur : curseur en fin de table, rien rejoué.
+    observateur_initialise: true
+    # Le passage dans un fil à part : le dispatcher n'attend jamais le lecteur.
+    fond: true
+  # L'attente sur une base verrouillée (state.db, kanban.db) et les motifs refusés dans toute
+  # valeur du flux sont au socle : `bases.attente_verrou_ms` et `secrets.motifs`.
+  kanban:
+    # null : le board default (<chemins.hermes>/kanban.db) et chaque board de
+    # <chemins.hermes>/kanban/boards/<slug>/kanban.db (hermes_cli/kanban_db.py:400-414, 562-565).
+    boards: null
+    # null : $XDG_STATE_HOME/empire-harnais/flux (défaut ~/.local/state/empire-harnais/flux),
+    # hors du vault : ni dans git, ni dans Syncthing. Un curseur et un verrou par board.
+    curseurs: null
+    # Nombre d'événements lus par lot entre deux sauvegardes du curseur.
+    lot: 500
+    # Sorte d'événement de task_events -> statut du flux. Chaque sorte listée ici est un
+    # changement d'état de carte (website/docs/user-guide/features/kanban.md:1427-1465), sauf
+    # les deux refus de clôture, en fin de liste, gardés par décision du pilote.
+    # Les deux listes couvrent toutes les écritures de task_events du code installé
+    # (_append_event et INSERT à la main, relevés par AST : tests/flux/sortes_hermes.py,
+    # test_kanban.py::test_chaque_sorte_ecrite_par_hermes_est_classee). Une sorte présente
+    # dans les deux listes est écrite : etats l'emporte (kanban.py, _traiter_lot).
+    etats:
+      created: creee
+      promoted: prete
+      promoted_manual: prete
+      specified: specifiee
+      decomposed: decomposee
+      claimed: prise
+      completed: terminee
+      review_requested: en_revue
+      changes_requested: a_reprendre
+      review_reopened: rouverte
+      blocked: bloquee
+      dependency_wait: en_attente
+      block_loop_detected: boucle_de_blocage
+      unblocked: debloquee
+      scheduled: planifiee
+      archived: archivee
+      status: deplacee
+      reclaimed: reprise
+      reconciled: reconciliee
+      crashed: plantee
+      protocol_violation: hors_protocole
+      rate_limited: quota
+      timed_out: expiree
+      stale: figee
+      spawn_failed: lancement_echoue
+      gave_up: abandonnee
+      # claim_task remet la carte de ready à todo (parent pas fini) juste avant d'écrire
+      # claim_rejected (hermes_cli/kanban_db.py:2183-2191) : même état que dependency_wait.
+      claim_rejected: en_attente
+      # Import d'un board : chaque carte arrive dans ce board, et celles dont l'espace de
+      # travail est local passent en triage (hermes_cli/kanban_transfer.py:262-282).
+      imported: importee
+      # Clôture refusée par Hermes, sans toucher l'état de la carte : cartes fantômes
+      # (kanban_db.py:2758-2768) ou résultat vide (2799-2807). Pas un changement d'état au
+      # sens strict, mais au flux par décision du pilote : R02 et R60 doivent les voir.
+      completion_blocked_empty_result: cloture_refusee
+      completion_blocked_hallucination: cloture_refusee
+    # Sortes connues comptées, jamais écrites. Pour chacune, le relevé vérifie qu'aucun
+    # UPDATE tasks SET status ne la précède dans sa transaction, sauf si un événement d'état
+    # porte déjà ce changement (cas de descendant_invalidated, doublé par status, et de
+    # linked, précédé de dependency_wait : kanban_db.py:1570-1582). Une sorte absente des
+    # deux listes est écrite avec son nom brut et comptée comme inconnue.
+    ignores:
+      - heartbeat
+      - attached
+      - attachment_removed
+      - commented
+      - linked
+      - unlinked
+      - edited
+      - reprioritized
+      - assigned
+      - model_override_set
+      - reasoning_effort_set
+      - spawned
+      - worker_registered
+      - respawn_guarded
+      - skipped_nonspawnable
+      - claim_extended
+      - reclaim_deferred
+      - terminal_worker_reaped
+      - archive_worker_termination
+      - suspected_hallucinated_references
+      - tip_scratch_workspace
+      - workspace_cleanup_deferred_shared
+      - pr_acceptance
+      - owner_admitted
+      - worker_bound
+      - worker_result
+      # Doublé par l'événement status hérité écrit juste après (kanban_db.py:3706-3720).
+      - descendant_invalidated

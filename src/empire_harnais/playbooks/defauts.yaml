@@ -1,0 +1,27 @@
+# Valeurs par défaut du module playbooks (fusionnées sous empire.yaml ; l'utilisateur gagne).
+playbooks:
+  # Les boards de production (instancier y est refusé sans --production) se règlent par la
+  # clé unique `boards.production` du socle, partagée avec le garde (docs/INTERFACES.md, § 2).
+  # Dossier des playbooks ; null veut dire <chemins.empire>/Playbooks.
+  dossier: null
+  # --executer lance la commande du socle `commandes.hermes`, sous le profil du socle
+  # `profils.orchestrateur` (-p) : clés partagées (docs/INTERFACES.md, § 2).
+  # Auteur inscrit sur chaque carte (--created-by).
+  auteur: instancier-playbook
+  # Parties de la clé d'idempotence, dans l'ordre (les exigences § 3) ; les trois sont obligatoires.
+  cle_idempotence: [playbook, instance, carte]
+  # Préfixe de la clé : <prefixe>:<playbook>:<instance>:<carte>.
+  prefixe_cle: playbook
+  # Profils connus ; liste vide : lus dans <chemins.hermes>/profiles, comme le fait Hermes.
+  profils: []
+  # Étapes dont la carte est un acte irréversible : la porte du Monarque y est obligatoire.
+  etapes_irreversibles: [11]
+  # La porte de chaque étape du patron ; une étape absente (3, 4) n'a pas de porte.
+  portes_par_etape: {"1": P0, "2": P1, "5": P2, "6": P3, "7": P4, "8": P5, "9": P6, "10": P7, "11": P8, "12": P9}
+  # Délai maximal d'une commande Hermes, en secondes.
+  delai_commande_s: 120
+  # Dossier des verrous de --executer ; null veut dire le dossier temporaire du système.
+  # Le fichier de verrou est supprimé en sortie.
+  dossier_verrous: null
+  source: null                     # V2-8 : null, <racine du harnais>/playbooks
+  skill_index: playbooks           # V2-8 : le nom du skill d'index

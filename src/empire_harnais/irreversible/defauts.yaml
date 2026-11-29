@@ -1,0 +1,191 @@
+# Valeurs par défaut de l'irréversible (paquets B5 et B5b, R64 ; EX-089, EX-107). empire.yaml les remplace.
+#
+# La table des classes d'action du module : les outils natifs de Hermes v0.22.5. Chaque outil de
+# TOOLSETS (toolsets.py:251, BUILTIN_TOOL_NAMES) a ici une classe, ou figure dans outils_surs :
+# tests/irreversible/test_natifs.py le relit dans Hermes installé. Les outils des plugins de
+# l'instance (dépôts, envois) vont dans irreversible.classes_instance de empire.yaml ; une classe
+# de l'instance du même nom remplace celle du module.
+# approbateur : monarque (go explicite), natif (les approbations de Hermes la tiennent déjà,
+# le crochet laisse passer), aucun (auditée après coup : post_tool_call met l'outil au flux).
+# lecture : les arguments qui font d'un appel une lecture, hors de la classe (chaque argument
+# nommé a l'une de ses valeurs exactes ; null : argument absent). scripts : voir les classes de l'instance.
+# send_message n'est pas un outil d'agent (tools/send_message_tool.py:28-30) : absent d'ici.
+# Limite : les plugins livrés avec Hermes mais éteints par défaut (google_meet, spotify) ne sont
+# pas ici ; une instance qui en allume un le déclare dans classes_instance.
+irreversible:
+  classes:
+    # ---------------------------------------------------------------- les envois, le Monarque
+    - nom: message_agent
+      nature: externe
+      approbateur: monarque
+      outils: [message_agent]
+      description: un message à un autre agent, de cette installation ou d'une passerelle pair (tools/bot_mode_dm.py:39, 67-80)
+    - nom: a2a
+      nature: externe
+      approbateur: monarque
+      outils: [a2a_call, a2a_orchestrate]
+      description: un appel à un agent extérieur par le protocole A2A (plugins/platforms/a2a/tools.py:172, 302-317)
+    - nom: administration_discord
+      nature: irreversible
+      approbateur: monarque
+      outils: [discord_admin]
+      lecture: [{argument: action, valeurs: [list_guilds, server_info, list_channels, channel_info, list_roles, member_info, list_pins]}]
+      description: supprimer un message, épingler, donner ou retirer un rôle sur un serveur Discord ; les actions list_*, server_info, channel_info, member_info lisent (tools/discord_tool.py:394-410, 418-420)
+    - nom: discord
+      nature: externe
+      approbateur: monarque
+      outils: [discord]
+      lecture: [{argument: action, valeurs: [fetch_messages, search_members]}]
+      description: créer un fil public sur un serveur Discord ; fetch_messages et search_members lisent (tools/discord_tool.py:401-407, 418)
+    - nom: messagerie_yuanbao
+      nature: externe
+      approbateur: monarque
+      outils: [yb_send_dm, yb_send_sticker]
+      description: un message privé ou un autocollant envoyé sur Yuanbao (toolsets.py:47)
+    - nom: commentaire_feishu
+      nature: externe
+      approbateur: monarque
+      outils: [feishu_drive_add_comment, feishu_drive_reply_comment]
+      description: un commentaire publié dans un document Feishu (toolsets.py:43-46)
+    - nom: mcp
+      nature: externe
+      approbateur: monarque
+      motifs: ["mcp__*"]
+      description: tout outil d'un serveur MCP (mcp__<serveur>__<outil>, tools/mcp_tool_schema.py:153-173), sauf ceux que l'instance déclare en lecture
+    - nom: connecteur
+      nature: externe
+      approbateur: monarque
+      motifs: ["connectors__*"]
+      description: tout outil d'un connecteur distant (Gmail, Notion), connectors__<connecteur>__<outil> (tools/connectors/gateway/names.py:21), jugé avant l'envoi (model_tools.py:836-838, 941), aussi par tool_call (model_tools.py:902-923) et dans un lot (tools/connectors/dispatch.py:43-56) ; sauf ceux que l'instance déclare en lecture par un motif plus long
+    - nom: connexions
+      nature: externe
+      approbateur: monarque
+      outils: [manage_connections]
+      lecture: [{argument: action, valeurs: [status, display, null]}]
+      description: relier un compte à un connecteur, ou installer et activer un serveur MCP, qui part aussitôt là où aucune carte ne le montre au Monarque (routine, -q, messagerie) ; status et display lisent (tools/connectors/tool.py:79-85, 93-98)
+    - nom: navigateur
+      nature: externe
+      approbateur: monarque
+      outils: [browser_click, browser_type, browser_press, browser_dialog, browser_cdp, browser_exec]
+      description: agir dans une page (clic, saisie, touche, dialogue, commande CDP, script) ; le crochet ne voit qu'un repère d'élément, jamais ce qu'il fait, et ne distingue pas un lien d'un bouton qui envoie, dépose ou paie (toolsets.py:17-22)
+    - nom: script_navigateur
+      nature: externe
+      approbateur: monarque
+      outils: [browser_console]
+      lecture: [{argument: expression, valeurs: [null, ""]}]
+      description: un script JavaScript exécuté dans la page, qui peut tout faire de la page ; sans expression, la console se lit (tools/browser_tool.py:601-613)
+    - nom: routine
+      nature: externe
+      approbateur: monarque
+      outils: [cronjob_manage]
+      lecture: [{argument: action, valeurs: [list]}]
+      description: créer, modifier, relancer, suspendre ou supprimer une routine qui agira seule plus tard, sans personne, et livrera son résultat ; list lit (tools/cronjob_tools.py:1055-1071)
+    # ------------------------------------------------- tenus par les approbations natives
+    # Le crochet ne les double pas (contrat B5).
+    - nom: commande
+      nature: irreversible
+      approbateur: natif
+      outils: [terminal]
+      description: une commande du terminal ; les motifs dangereux passent par l'approbation (tools/approval.py:1095-1118)
+    - nom: script
+      nature: irreversible
+      approbateur: natif
+      outils: [execute_code]
+      description: un script Python, approuvé en entier (tools/approval.py:1216-1290)
+    - nom: ecran
+      nature: irreversible
+      approbateur: natif
+      outils: [computer_use]
+      description: une action destructrice à l'écran, soumise au garde (tools/computer_use/tool.py:338-342, 393)
+    - nom: paiement
+      nature: irreversible
+      approbateur: natif
+      outils: [browser_vault]
+      description: remplir une carte de paiement, après un consentement explicite (tools/browser_vault_tool.py:581)
+    # ----------------------------------------- audités après coup : la raison de chacun
+    - nom: generation
+      nature: externe
+      approbateur: aucun
+      outils: [image_generate, text_to_speech, video_generate, xai_video_edit, xai_video_extend]
+      description: un appel de service payant qui rend un fichier, livré dans la conversation en cours, jamais à un tiers (tools/tts_tool.py:643 ; toolsets.py:88-95) ; son coût est celui du budget, pas un acte à sens unique
+    - nom: lecture_web
+      nature: lire
+      approbateur: aucun
+      outils: [browser_navigate, browser_snapshot, browser_scroll, browser_back, browser_get_images, browser_vision, x_search, video_analyze]
+      description: ouvrir une page, la lire ou la regarder, chercher sur X (toolsets.py:17-20, 78-87) ; limite, une adresse peut porter un acte (lien de confirmation) et le crochet ne lit pas les adresses
+    - nom: lecture_plateformes
+      nature: lire
+      approbateur: aucun
+      outils: [feishu_doc_read, feishu_drive_list_comments, feishu_drive_list_comment_replies, yb_query_group_info, yb_query_group_members, yb_search_sticker, a2a_list, a2a_history]
+      description: lire un document ou des commentaires Feishu, un groupe Yuanbao, l'historique A2A (toolsets.py:43-47 ; plugins/platforms/a2a/tools.py:310-311)
+    - nom: poste_local
+      nature: reversible
+      approbateur: aucun
+      outils: [read_terminal, close_terminal, desktop_preview, drive_preview, annotate_preview, read_window_below, focus_pane, react_to_message, gui_tour, show_tip, set_theme, setup_beat, desktop_project, skill_manage]
+      description: l'interface du Desktop et les skills de l'agent, sur cette machine, sans rien envoyer dehors (toolsets.py:133-148, 16)
+    - nom: catalogue
+      nature: reversible
+      approbateur: aucun
+      outils: [manage_catalog]
+      description: installer un plugin ou une skill par la carte d'approbation du Desktop, que le Monarque valide lui-même, en séance du Desktop seulement (toolsets.py:149-153) ; le crochet ne la double pas
+  # null : l'instance n'a pas déclaré sa table ; les outils de ses plugins sont inconnus, et la
+  # porte se ferme : tout outil qu'aucune classe du module ne reconnaît est bloqué, sauf
+  # outils_surs. Une instance sans outil de plugin à garder écrit [] dans empire.yaml.
+  classes_instance: null
+  # Ce qui passe quand la table de l'instance est inconnue (empire.yaml illisible sans bon
+  # réglage en cache, ou classes_instance null) : des outils natifs de Hermes v0.22.5
+  # (toolsets.py:11-41) qui lisent, notent ou travaillent sur place, sans rien envoyer dehors.
+  outils_surs:
+    - read_file
+    - search_files
+    - write_file
+    - patch
+    - web_search
+    - web_extract
+    - vision_analyze
+    - skills_list
+    - skill_view
+    - todo_list
+    - memory
+    - session_search
+    - clarify
+    - delegate_task
+    - process_manage
+    - "kanban_*"
+  # Les outils qui lancent du code : un appel dont les arguments nomment un script d'une classe
+  # gardée (scripts d'une classe de l'instance, comme deposit_app) est jugé comme cette classe,
+  # sans l'exception d'un profil. process_manage écrit dans l'entrée d'un processus lancé
+  # (tools/process_registry.py:2685-2686) : il lance donc aussi.
+  lanceurs: [terminal, execute_code, process_manage]
+  # Le marqueur à mettre dans la raison d'un kanban_block kind=needs_input pour demander le go
+  # d'une classe ; le Monarque le donne en débloquant la carte (hermes kanban unblock).
+  marqueur_go: "[go:{classe}]"
+  # Un go par carte vaut ce temps après son déblocage ; null : tant que la carte n'est pas rebloquée.
+  validite_go: 24h
+  # Une autorisation irreversible:<classe> ne vaut que déposée hors de l'utilisateur des agents :
+  # fichier ordinaire, propriétaire autre que celui du processus du crochet, sans écriture du
+  # groupe ni des autres (sources.py). Le Monarque la dépose par sudo (docs : autorisations.py).
+  autorisation_hors_agents: true
+  # Les blocages qu'aucun agent ne lève (W3, R64) : ni kanban_unblock, ni `hermes kanban
+  # unblock|promote` au terminal, ni le code, ni HTTP (PATCH /api/plugins/kanban/tasks). Aucun
+  # agent ne les met en attente non plus (kanban_schedule, `hermes kanban schedule` : W3b), et
+  # une carte en attente reste réservée tant que rien ne l'a levée (attente.py). Le genre
+  # est le block_kind de Hermes (hermes_cli/kanban_db.py:110, 864-870) ; porte_initiale : une
+  # carte née bloquée sans type, la porte du Monarque d'un playbook (kanban_db.py:1304-1310).
+  # Seuls le Monarque (Desktop, son shell) ou une autorisation irreversible:deblocage les lèvent.
+  # needs_input est toujours réservé, même absent de cette liste (deblocage.py) : la liste ajoute
+  # les autres genres.
+  genres_du_monarque: [needs_input, porte_initiale]
+  # Ces outils n'écrivent jamais dans le dossier des autorisations du garde (garde.dossier_autorisations).
+  outils_ecriture: [write_file, patch, terminal, execute_code]
+  # La zone permise du profil orchestrateur (C2 ; décision du Monarque du 16/11, « Les petites
+  # tâches d'Amadeus et de la Forge »). write_file et patch n'y passent que sous l'un de ces
+  # dossiers : le vault du Monarque et un dossier de brouillons, hors du vault et de Syncthing.
+  # Restent toujours refusés, même dans la zone : le registre personnel, la partie cachée du
+  # banc, la racine de Hermes, le dossier des autorisations du garde, un registre déjà ancré, un
+  # dépôt de projet imbriqué, un nom caché (ecriture.py). Chaque dossier est absolu ou commence
+  # par ~ (la maison du processus). [] : rien ne passe.
+  zone_ecriture: [~/Carnet, ~/empire/Brouillons]
+  # null : $XDG_STATE_HOME/empire-harnais/irreversible/plafonds.lock (hors du vault).
+  verrou_plafonds: null
+  # L'attente sur un Tableau verrouillé est celle du socle, `bases.attente_verrou_ms`.

@@ -1,0 +1,22 @@
+# Le relevé figé des 15 routines de default, pour A2-8 (aucune routine ne tourne deux fois).
+# Quatre champs seulement : identifiant, nom, script, état. Aucun prompt, aucune cible.
+# Sources (campagne) : [source privée] (identifiant, nom, script ; le nom
+# y est écrit « tiret remplacé ») ; [source privée] (15 routines,
+# 11 actives, 4 en pause : a0c744c3f4c9, c8906722d3e0, 8a1799f6634f, 8dcf5749bfc7).
+# Un script nul : la routine n'en a pas (agent seul).
+routines:
+  - {id: a0c744c3f4c9, nom: reflow-solve, script: null, etat: pause}
+  - {id: c8906722d3e0, nom: janitor-graphique, script: null, etat: pause}
+  - {id: 5746af08dbf3, nom: "Relances + détecteurs de fuite (scan PROJETS Vie)", script: null, etat: actif}
+  - {id: f723721da313, nom: "Watchdog coûts IA (alerte si jour ou moyenne 7j > $8)", script: cost-watchdog.py, etat: actif}
+  - {id: 8a1799f6634f, nom: Veille chasseur GATE, script: veille_gate.sh, etat: pause}
+  - {id: 23bf07797eed, nom: Logger burn OpenRouter 15-min, script: cost-logger.py, etat: actif}
+  - {id: 76ae44ee7a4b, nom: Digest mails notables, script: mail_digest.py, etat: actif}
+  - {id: 40fa8d1f6b1f, nom: Archivage sessions bot 23h55, script: nightly-session-archiver.py, etat: actif}
+  - {id: 682ae95e647c, nom: Sentinelle backends desktop, script: serve-watch.py, etat: actif}
+  - {id: bd636de8d80c, nom: "Empire Pulse : matière première (0 token)", script: empire-pulse-report.py, etat: actif}
+  - {id: 3ef477654b2b, nom: board-pouls-refresh, script: board-refresh.py, etat: actif}
+  - {id: 3712ddc75394, nom: orion-veilleur, script: orion-watcher.py, etat: actif}
+  - {id: 58ed2947d6cd, nom: orion-cron-bridge, script: orion-cron-bridge.py, etat: actif}
+  - {id: 8dcf5749bfc7, nom: orion-qualificateur, script: null, etat: pause}
+  - {id: 6acb6062840b, nom: Session Vault (export sécurité conversations 48h), script: session-vault.py, etat: actif}

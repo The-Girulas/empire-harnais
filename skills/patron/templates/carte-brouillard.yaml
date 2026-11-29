@@ -1,0 +1,23 @@
+# Gabarit de la carte du brouillard. Contrôle : empire patron controle-carte <fichier>
+destination: ""  # texte
+facettes:  # chaque facette imposée : des nœuds, ou rien_a_voir avec sa raison
+  voie: {tickets: [], rien_a_voir: ""}
+  ciel: {tickets: [], rien_a_voir: ""}
+  terre: {tickets: [], rien_a_voir: ""}
+  commandement: {tickets: [], rien_a_voir: ""}
+  discipline: {tickets: [], rien_a_voir: ""}
+facettes_arme: []  # la liste de facettes de la fiche d'arme
+noeuds:
+  - id: ""
+    type: null  # decision | recherche | tache | prototype
+    question: ""
+    proprietaire: ""
+    depend_de: []
+    etat: ouvert  # ouvert | resolu_source | decide | risque_accepte | hors_perimetre
+    source: ""  # exigé si resolu_source
+    accepte_par: ""  # exigé si risque_accepte
+    questions_nouvelles: []  # exigé sur un nœud fermé
+brouillard:
+  elements: []  # ce qui reste flou
+  accepte_par: ""  # exigé si elements
+passes: []  # une entrée par passe : {questions_nouvelles: N}

@@ -1,0 +1,17 @@
+name: empire
+version: 0.4.0
+description: "Portes de l'Empire : aucune carte du patron ne se clôt sans l'artefact de son étape ; assignations, Tableau et registres gardés ; action irréversible sans go bloquée ; clôtures revérifiées après coup ; revue adverse avant le go d'une carte sensible ; avertissement de budget de carte ; revue adverse pour un profil sans terminal (outil empire_adverse)."
+author: Empire (harnais empire-harnais)
+kind: standalone
+provides_tools:
+  - empire_adverse
+provides_hooks:
+  - pre_tool_call
+  - kanban_task_completed
+  - transform_tool_result
+  - post_api_request
+  - post_tool_call
+  - post_auxiliary_call
+  - post_gateway_admission
+  - post_compaction
+  - pre_llm_call

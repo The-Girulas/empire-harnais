@@ -1,0 +1,38 @@
+# Le relevé figé des événements du Tableau, board default, pour A2-3 et A2-4. Les sortes et la
+# forme des charges sont celles de Hermes v0.22.5 (website/docs/user-guide/features/kanban.md:1422-1463).
+# `decalage` : secondes après la naissance des cartes (le 1er novembre 2026 à midi, UTC).
+# `abonnee` : la carte a une ligne dans kanban_notify_subs (hermes_cli/kanban_db.py:952-971).
+# Le créateur `instancier-playbook` est celui de playbooks.auteur
+# (src/empire_harnais/playbooks/defauts.yaml:10).
+
+# A2-4 : une carte d'instancier-playbook, une carte sans abonnement d'un autre créateur et une
+# carte abonnée, chacune avec `created` puis `completed`.
+naissances:
+  cartes:
+    - {id: t_playbook, statut: done, cree_par: instancier-playbook, abonnee: false}
+    - {id: t_script, statut: done, cree_par: orion-veilleur, abonnee: false}
+    - {id: t_abonnee, statut: done, cree_par: default, abonnee: true}
+  evenements:
+    - {carte: t_playbook, sorte: created, decalage: 0, charge: {assignee: default, status: ready, parents: [], tenant: null}}
+    - {carte: t_script, sorte: created, decalage: 10, charge: {assignee: default, status: ready, parents: [], tenant: null}}
+    - {carte: t_abonnee, sorte: created, decalage: 20, charge: {assignee: default, status: ready, parents: [], tenant: null}}
+    - {carte: t_playbook, sorte: completed, decalage: 600, charge: {result_len: 9}}
+    - {carte: t_script, sorte: completed, decalage: 610, charge: {result_len: 9}}
+    - {carte: t_abonnee, sorte: completed, decalage: 620, charge: {result_len: 9}}
+
+# A2-3 : une chaîne repérable dans chaque champ de charge (summary, reason, error,
+# worker_output). Aucune ne doit atteindre la boîte de la Vigie, le flux ni une sortie.
+charges:
+  cartes:
+    - {id: t_charge_fin, statut: done, cree_par: default, abonnee: true}
+    - {id: t_charge_bloc, statut: blocked, cree_par: orion-veilleur, abonnee: false}
+    - {id: t_charge_panne, statut: ready, cree_par: orion-veilleur, abonnee: false}
+    - {id: t_charge_boucle, statut: triage, cree_par: default, abonnee: true}
+  evenements:
+    - {carte: t_charge_fin, sorte: completed, decalage: 100, charge: {result_len: 21, summary: REPERE-CHARGE-SUMMARY}}
+    - {carte: t_charge_bloc, sorte: created, decalage: 110, charge: {assignee: default, status: ready, parents: [], tenant: null}}
+    - {carte: t_charge_bloc, sorte: blocked, decalage: 120, charge: {reason: REPERE-CHARGE-REASON, kind: needs_input, recurrences: 0}}
+    - {carte: t_charge_panne, sorte: crashed, decalage: 130, charge: {pid: 4242, claimer: essai, exit_kind: signal, exit_code: 1, worker_output: REPERE-CHARGE-WORKER-OUTPUT}}
+    - {carte: t_charge_panne, sorte: gave_up, decalage: 140, charge: {failures: 3, effective_limit: 3, limit_source: default, error: REPERE-CHARGE-ERROR}}
+    - {carte: t_charge_panne, sorte: timed_out, decalage: 150, charge: {pid: 4243, elapsed_seconds: 900, limit_seconds: 600, sigkill: false}}
+    - {carte: t_charge_boucle, sorte: block_loop_detected, decalage: 160, charge: {reason: REPERE-CHARGE-LOOP-REASON, kind: needs_input, recurrences: 2, limit: 2}}

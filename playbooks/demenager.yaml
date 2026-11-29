@@ -1,0 +1,170 @@
+# Le déménagement d'une organisation : du choix des locaux aux résiliations.
+# Format : le format des playbooks (architecture, section XX), validé par `empire playbooks valider`.
+# Ce fichier est celui du harnais, publiable : il ne nomme ni l'instance ni son principal. Le principal
+# s'écrit {{appel}}, rendu à l'instanciation par l'appel de l'assignee de la carte. Les profils de
+# l'orchestrateur et du Contrôleur s'écrivent par leur rôle, @orchestrateur et @controleur, lus dans
+# profils.orchestrateur et profils.controleur.
+# Le cas de référence : la table des cinq cas du classement, ligne « un déménagement » (terrain
+# compliqué, niveau campagne, lots parallèles, contrôle 2 et 3 sur les signatures, plusieurs généraux).
+# Le propriétaire est l'orchestrateur, pilote du playbook ; les généraux sont ses contributeurs.
+# Instanciation par script, jamais à la main :
+#   empire playbooks instancier demenager --instance <id> --board <board>
+#     --param date_demenagement=<date> [--param preavis=<durée>]
+playbook: demenager
+version: 1                      # monte à chaque patch issu d'un débrief ; l'ancienne reste archivée
+declencheur: "un déménagement des locaux : nouveau bail à signer, ancien bail et contrats à résilier, adresses à changer"
+niveau: campagne
+pilote: "@orchestrateur"
+generaux: [juriste, tresorier, poste]
+intensite_controle: 2           # 3 sur les signatures : la signature du bail et les résiliations ne se reprennent pas
+parametres:                     # ce que l'orchestrateur remplit à l'instanciation ; rien d'autre ne varie
+  date_demenagement: { requis: true, description: "la date de remise des clés ou du transfert effectif" }
+  preavis: { requis: false, defaut: "celui que fixe l'ancien bail", description: "la durée de préavis de résiliation" }
+tolerances: { delai: "la date de déménagement moins trois semaines pour toute signature", appetit: "fixé au classement", perimetre: "les locaux, les contrats rattachés et les adresses", qualite: "aucune résiliation avant la signature du nouveau bail" }
+cartes:
+  - id: classement
+    etape: 1
+    titre: "Classer le déménagement du {date_demenagement}"
+    assignee: "@orchestrateur"
+    porte: P0
+    criteres:
+      - "La fiche de classement est dans la carte : terrain compliqué, niveau campagne, propriétaire, actes irréversibles (la signature du bail, les résiliations), intensité de contrôle 2 et 3 sur les signatures."
+  - id: cadrage
+    etape: 2
+    titre: "Cadrer le déménagement du {date_demenagement}"
+    assignee: "@orchestrateur"
+    parents: [classement]
+    porte: P1
+    criteres:
+      - "L'intention, les besoins en surface et en lieu, le budget visé et ce qui est exclu sont écrits."
+      - "Les lots indépendants sont nommés : budget, adresses, transfert du matériel, pièces du bail."
+  - id: accord-cadrage
+    etape: 2
+    titre: "Faire valider par {{appel}} le cadrage du déménagement"
+    assignee: "@orchestrateur"
+    parents: [cadrage]
+    porte: P1
+    monarque: true              # le cadrage passe par le principal
+    criteres:
+      - "La carte reste bloquée jusqu'à ce que {{appel}} ait validé l'intention, le budget et le périmètre."
+      - "Sa décision est recopiée mot pour mot dans le cadrage, avec sa date."
+  - id: inventaire
+    etape: 3                    # l'étape 3 n'a pas de porte dans le patron
+    titre: "Inventorier les contrats et les clauses liés aux locaux actuels"
+    assignee: juriste
+    parents: [accord-cadrage]
+    criteres:
+      - "Chaque contrat rattaché aux locaux est listé avec sa date d'échéance et son préavis de résiliation."
+      - "Les clauses du bail actuel qui touchent le départ sont citées : préavis, remise en état, pénalités."
+  - id: reconnaissance
+    etape: 4                    # l'étape 4 n'a pas de porte dans le patron
+    titre: "Reconnaître les locaux possibles pour le déménagement du {date_demenagement}"
+    assignee: "@orchestrateur"
+    parents: [accord-cadrage]
+    criteres:
+      - "Trois locaux au moins sont comparés, chacun avec sa source, son loyer, ses charges et sa date de disponibilité."
+      - "Ce qu'on croit sans preuve devient une question ouverte."
+  - id: manques
+    etape: 5
+    titre: "Dresser le registre des manques du déménagement"
+    assignee: "@orchestrateur"
+    parents: [inventaire, reconnaissance]
+    porte: P2
+    criteres:
+      - "Chaque information manquante a un sort : obtenue, demandée à quelqu'un de nommé, ou risque accepté."
+  - id: choix-local
+    etape: 6
+    titre: "Faire choisir par {{appel}} le nouveau local"
+    assignee: "@orchestrateur"
+    parents: [manques]
+    porte: P3
+    monarque: true              # le choix des locaux passe par le principal
+    criteres:
+      - "Deux options au moins sont comparées, chacune avec son coût, son risque et son calendrier."
+      - "Une fiche de décision est jointe, qui passe controle-etape : palier, décideur et échéance sont renseignés."
+      - "La carte reste bloquée jusqu'à la décision de {{appel}}, recopiée mot pour mot avec sa date."
+  - id: plan
+    etape: 7
+    titre: "Planifier les lots du déménagement du {date_demenagement}"
+    assignee: "@orchestrateur"
+    parents: [choix-local]
+    porte: P4
+    criteres:
+      - "Chaque lot est une carte du plan, avec son assignee, sa preuve de fin et son échéance."
+      - "Les lots indépendants ne se bloquent pas entre eux : aucun parent d'un lot n'est un autre lot."
+  - id: preparation
+    etape: 8
+    titre: "Préparer les modèles et le budget du déménagement"
+    assignee: tresorier
+    parents: [plan]
+    porte: P5
+    criteres:
+      - "Le budget par poste est prêt, chaque ligne rattachée à un devis ou à un contrat."
+      - "Les modèles de courrier d'adresse et de résiliation sont prêts."
+  - id: lot-budget
+    etape: 9
+    titre: "Tenir le budget du déménagement"
+    assignee: tresorier
+    parents: [preparation]
+    porte: P6
+    criteres:
+      - "Chaque dépense engagée renvoie à un devis ; l'écart au budget est écrit."
+  - id: lot-adresses
+    etape: 9
+    titre: "Changer l'adresse chez les fournisseurs et les clients"
+    assignee: poste
+    parents: [preparation]
+    porte: P6
+    criteres:
+      - "Chaque correspondant de la liste est prévenu ou marqué sans réponse ; aucune réponse envoyée à sa place."
+  - id: lot-pieces
+    etape: 9
+    titre: "Préparer les pièces du nouveau bail et des résiliations"
+    assignee: juriste
+    parents: [preparation]
+    porte: P6
+    criteres:
+      - "Le projet de bail est relu clause par clause face au cadrage ; chaque écart est nommé."
+      - "Chaque lettre de résiliation cite le contrat, son préavis ({preavis}) et sa date d'effet."
+  - id: verification
+    etape: 10
+    titre: "Vérifier les lots du déménagement avant les signatures"
+    assignee: "@controleur"
+    parents: [lot-budget, lot-adresses, lot-pieces]
+    porte: P7
+    criteres:
+      - "Chaque lot est vérifié contre sa preuve de fin, rejouée et non crue."
+      - "Les pièces des signatures sont vérifiées à l'intensité 3 : chaque clause du bail et chaque date de résiliation."
+  - id: signature-bail
+    etape: 11
+    titre: "Faire signer par {{appel}} le nouveau bail"
+    assignee: juriste
+    parents: [verification]
+    porte: P8
+    monarque: true              # la signature du bail passe par le principal
+    irreversible: true
+    criteres:
+      - "La carte reste bloquée jusqu'à ce que {{appel}} donne son accord à la signature : un bail signé ne se reprend pas."
+      - "L'accord de {{appel}} est recopié mot pour mot, avec sa date ; le bail signé est joint."
+  - id: resiliations
+    etape: 11
+    titre: "Faire résilier par {{appel}} l'ancien bail et les contrats liés"
+    assignee: juriste
+    parents: [signature-bail]
+    porte: P8
+    monarque: true              # les résiliations passent par le principal
+    irreversible: true
+    criteres:
+      - "La carte reste bloquée jusqu'à ce que {{appel}} donne son accord aux résiliations, et le nouveau bail est signé."
+      - "L'accord de {{appel}} est recopié mot pour mot, avec sa date ; chaque résiliation envoyée est jointe avec sa preuve d'envoi."
+  - id: cloture
+    etape: 12
+    titre: "Clore le déménagement du {date_demenagement}"
+    assignee: "@orchestrateur"
+    parents: [resiliations, lot-budget, lot-adresses]
+    porte: P9
+    criteres:
+      - "Le budget réalisé est comparé au budget visé ; les écarts sont expliqués."
+      - "Les baux, les résiliations et les preuves sont archivés ensemble."
+      - "Au plus une leçon, avec sa preuve, ou « pas de leçon »."
+pieges_connus: []               # remplis par les débriefs

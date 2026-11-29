@@ -1,0 +1,7 @@
+# Rendu par empire_harnais.routines.rendre (docs/routines.md) : ne pas éditer.
+id: f723721da313
+decision: modifier
+changements:
+  script: amadeus/relais-cost-watchdog.py
+  deliver: local
+  failure_deliver: discord

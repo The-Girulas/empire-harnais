@@ -1,0 +1,9 @@
+# Les réglages du profil controleur (A3-11), posés par B1 : hermes -p controleur config set.
+# Décision du principal du 18/11 (« les terminaux des généraux ») : le Contrôleur rejoue lui-même
+# chaque preuve, dans un terminal Docker, ses pièces montées en lecture seule. Il garde donc
+# terminal et file : son terminal vient de generaux.controleur.terminal, posé dans config.yaml par
+# la relève ou la création (releve/terminal.py), qui refuse pour lui tout montage en écriture ; ses
+# outils de fichier tournent dans le conteneur (tools/file_tools.py:270-372 de Hermes v0.22.5).
+# Restent coupés : l'exécution de code et le navigateur (F-A1, F-A4). Aucun modèle ni effort ici :
+# le choix est reporté, le modèle d'essai se pose au contrat de B1 (F-A8).
+agent.disabled_toolsets: [code_execution, browser]

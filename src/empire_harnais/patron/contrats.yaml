@@ -1,0 +1,999 @@
+# Le patron universel, en données : la source unique des 12 contrats d'étape,
+# des 10 portes, des quatre niveaux et de la boîte à outils.
+# Le skill `patron` et ses gabarits sont générés depuis ce fichier
+# (`empire patron generer-skill`). Aucun mot de domaine ici : une étape change
+# de contenu selon le domaine, jamais de nature.
+version: "1.0.0"
+
+mouvements:
+  - {id: comprendre, nom: Comprendre, etapes: [1, 2, 3, 4]}
+  - {id: decider, nom: Décider, etapes: [5, 6]}
+  - {id: organiser, nom: Organiser, etapes: [7, 8]}
+  - {id: conduire, nom: Conduire, etapes: [9, 10]}
+  - {id: conclure, nom: Conclure, etapes: [11, 12]}
+
+activites_continues:
+  - {id: suivre, nom: Suivre, texte: "Chaque exécutant tient son estimation courante ; l'orchestrateur la lit à heure fixe sans la redemander."}
+  - {id: registres, nom: Tenir les registres, texte: "Questions, manques, risques, décisions, changements, problèmes, leçons ; un seul rédacteur par registre."}
+  - {id: changements, nom: Gérer les changements, texte: "Toute demande qui touche le périmètre est notée, puis tranchée. Rien ne change en passant."}
+  - {id: exception, nom: Escalader par exception, texte: "Chacun travaille dans ses tolérances et ne remonte que ce qui va en sortir, par les alertes N1 à N5."}
+  - {id: source, nom: Remonter à la source, texte: "Chaque écart ouvre une fiche de problème, close seulement à la cause traitée."}
+
+roles:
+  orchestrateur: {nom: "l'orchestrateur", reglage: profils.orchestrateur}
+  monarque: {nom: "le Monarque", reglage: monarque}
+  controleur: {nom: "le Contrôleur", reglage: profils.controleur}
+  general_pilote: {nom: "le général pilote"}
+  script: {nom: "un script"}
+
+# L'échelle de forçage, du plus faible au plus fort.
+barreaux: [consigne, juge, crochet, second_avis, monarque]
+
+# Ce qui tient une porte de P1 à P9 (`tenue_par` de chaque porte). Le juge du goal mode n'y est
+# jamais : il laisse passer la clôture quand il est injoignable (Hermes v0.22.5,
+# website/docs/user-guide/features/kanban.md:730). Il reste en appui, compté pour aucune porte.
+tenues:
+  crochet: "crochet (`pre_tool_call` du plugin `empire`)"
+  second_avis: "second avis du Contrôleur"
+
+champs_communs:
+  etape: {type: entier, min: 1, max: 12, aide: "le numéro de l'étape"}
+  niveau: {type: choix, valeurs: [eclair, quete, operation, campagne], aide: "le niveau fixé au classement"}
+  sources: {type: sources, aide: "les pièces sur lesquelles la sortie s'appuie, au moins une ; un chemin (avec un / ou une extension, relatif au dossier de la sortie) doit exister ; une URL garde son schéma"}
+
+# Champs facultatifs qui règlent les seuils de la boîte à outils.
+contexte:
+  palier: {type: choix, valeurs: [D0, D1, D2, D3, aucun], facultatif: true, aide: "le palier, s'il s'agit d'un choix"}
+  regimes:
+    type: liste
+    vide_permis: true
+    facultatif: true
+    element: {type: choix, valeurs: [routine, decision, recherche, crise, long_cours, vie]}
+    aide: "les régimes en jeu"
+  declencheurs:
+    type: liste
+    vide_permis: true
+    facultatif: true
+    element: {type: choix, valeurs: [reprise, ecart, jalon, revue, changement_doctrine, panne_connue, livrable_versionne]}
+    aide: "les déclencheurs actifs"
+  mode_crise: {type: entier, min: 0, max: 4, facultatif: true, aide: "le mode de crise déclaré"}
+  intensite_controle: {type: entier, min: 0, max: 3, facultatif: true, aide: "l'intensité de contrôle fixée au classement"}
+  # exige_si_porte : exigé quand le niveau exige la porte de l'étape (EX-058 : la borne
+  # ne s'applique qu'à un tour déclaré ; le compteur tenu hors de l'exécutant vient en vague 2).
+  tour: {type: entier, min: 1, facultatif: true, exige_si_porte: true, aide: "le tour de la boucle de retour à cette porte, 1 au premier passage ; exigé quand le niveau exige la porte de l'étape"}
+  carte: {type: texte, facultatif: true, aide: "l'identifiant de la carte qui porte l'étape"}
+  outils: {type: outils, facultatif: true, aide: "chaque outil obligatoire au contexte, avec sa trace"}
+
+# La sortie « impossible, voici pourquoi » : acceptée à toute étape, avec les champs communs et
+# sans les champs de l'étape ni ses outils ; la porte de clôture ne la pénalise pas.
+impossible:
+  type: objet
+  aide: "pourquoi l'étape ne peut pas rendre sa sortie, et ce qui le prouve"
+  champs:
+    raison: {type: texte, aide: "pourquoi c'est impossible"}
+    preuve: {type: texte, aide: "le fichier cité, ou la commande qui reproduit"}
+
+# La passation (V21-2) : exigée à chaque étape de patron.fin.etapes, quand le niveau est dans
+# patron.fin.niveaux ; les étapes 9 et 12 la portent dans leur contrat, une autre étape réglée
+# la reçoit au contrôle (controle_etape).
+passation: &passation
+  type: objet
+  facultatif: true
+  aide: "exigé aux étapes de patron.fin.etapes, quand le niveau est dans patron.fin.niveaux : de quoi reprendre la carte sans la relire"
+  champs:
+    etat: {type: choix, valeurs: [termine, budget, bloque], aide: "termine ; budget, le budget est atteint ; bloque. L'impossible prend la forme impossible: {raison, preuve}"}
+    resume: {type: texte, aide: "ce qui a changé"}
+    fichiers_changes: {type: liste, vide_permis: true, element: {type: texte}, aide: "les fichiers changés"}
+    verification: {type: texte, aide: "comment c'est vérifié"}
+    dependances: {type: liste, vide_permis: true, element: {type: texte}}
+    notes_reprise: {type: texte, aide: "comment reprendre"}
+    risque_residuel: {type: texte, aide: "quel risque reste ouvert"}
+    raison_blocage: {type: texte, facultatif: true, aide: "exigée si etat = bloque"}
+    budget_atteint: {type: texte, facultatif: true, aide: "exigé si etat = budget"}
+  conditions:
+    - {si: {etat: bloque}, exige: [raison_blocage]}
+    - {si: {etat: budget}, exige: [budget_atteint]}
+
+niveaux:
+  eclair:
+    nom: Éclair
+    etapes: [9, 10, 12]
+    en_une_ligne: [12]
+    portes: [P6]
+    moyens: "un général, sans carte racine"
+    texte: "Exécuter et vérifier d'une traite, clore en une ligne."
+  quete:
+    nom: Quête
+    etapes: [1, 2, 4, 9, 10, 11, 12]
+    en_une_ligne: [3, 5]
+    portes: [P1, P6, P7, P8]
+    moyens: "un général et le Contrôleur"
+    texte: "L'essentiel ; les étapes 3 et 5 en une ligne."
+  operation:
+    nom: Opération
+    etapes: all
+    allegees: [6]
+    portes: all
+    moyens: "un ou deux généraux, des soldats"
+    texte: "Les douze étapes, la sixième allégée."
+  campagne:
+    nom: Campagne
+    etapes: all
+    portes: all
+    portes_monarque: [P1, P3, P8]
+    rejouee_a_chaque_jalon: true
+    moyens: "plusieurs généraux, une carte racine, un dossier complet"
+    texte: "Les douze étapes, rejouées à chaque jalon ; P1, P3 et P8 tenues par le Monarque."
+
+portes:
+  - id: P0
+    nom: Aiguillage
+    etape: 1
+    condition: "Niveau, terrain, propriétaire, playbook éventuel et réversibilité sont écrits dans la carte racine."
+    gardiens: [{role: orchestrateur}]
+    mecanisme: "Un crochet pre_tool_call refuse une carte racine sans fiche de classement (controle-etape, étape 1)."
+    barreau: crochet
+    test_butee: "test_porte_bute[P0]"
+  - id: P1
+    nom: Mission comprise
+    etape: 2
+    condition: "L'exécutant a redit l'intention, les critères et le hors périmètre ; l'écart est corrigé avant d'agir."
+    gardiens: [{role: orchestrateur}, {role: monarque, quand: en campagne, jeton: monarque_en_campagne}]
+    mecanisme: "La suite a pour parent la carte de cadrage ; un crochet refuse sa clôture sans ordre de mission complet (controle-etape, étape 2)."
+    barreau: crochet
+    test_butee: "test_porte_bute[P1]"
+    tenue_par: [crochet]
+    test_crochet: "tests/portes/test_j2_tableau_portes.py::test_porte_bute_par_le_crochet[P1]"
+  - id: P2
+    nom: Besoins arbitrés
+    etape: 5
+    condition: "Le contrôle de complétude de la carte du brouillard passe ; chaque manque a un sort : obtenu, demandé à quelqu'un de nommé, ou risque accepté."
+    gardiens: [{role: orchestrateur}, {role: monarque, quand: "si cela engage de l'argent ou ouvre un accès sensible", jeton: monarque_si_cout}]
+    mecanisme: "controle-carte et controle-etape (étape 5) doivent passer ; la carte reste en needs_input tant que la liste n'est pas tranchée."
+    barreau: crochet
+    test_butee: "test_porte_bute[P2]"
+    tenue_par: [crochet]
+    test_crochet: "tests/portes/test_j2_tableau_portes.py::test_porte_bute_par_le_crochet[P2]"
+  - id: P3
+    nom: Option retenue
+    etape: 6
+    condition: "Au moins deux options comparées et éprouvées ; le choix et sa raison au registre des décisions."
+    gardiens: [{role: orchestrateur}, {role: monarque, quand: "en campagne et pour tout ce qui est sans retour", jeton: monarque_en_campagne}]
+    mecanisme: "La carte de plan a pour parent la carte d'options ; un crochet refuse une fiche de décision incomplète (controle-etape, étape 6)."
+    barreau: crochet
+    test_butee: "test_porte_bute[P3]"
+    tenue_par: [crochet]
+    test_crochet: "tests/portes/test_j2_tableau_portes.py::test_porte_bute_par_le_crochet[P3]"
+  - id: P4
+    nom: Plan vérifié
+    etape: 7
+    condition: "Règle des 100 % ; contrats d'interface écrits ; chaque carte a un propriétaire, des critères, sa commande de vérification ; tolérances fixées ; aucune mention « à préciser »."
+    gardiens: [{role: controleur}]
+    mecanisme: "kanban_request_review(reviewer=controleur), trois tours au plus, puis escalade ; controle-etape (étape 7) et controle-carte doivent passer."
+    barreau: second_avis
+    test_butee: "test_porte_bute[P4]"
+    tenue_par: [crochet, second_avis]
+    test_crochet: "tests/portes/test_j2_tableau_portes.py::test_porte_bute_par_le_crochet[P4]"
+  - id: P5
+    nom: Prêt
+    etape: 8
+    condition: "Ressources en place, accès testés, tests écrits et vus rouges, répétition faite."
+    gardiens: [{role: general_pilote}, {role: orchestrateur, quand: qui vérifie la liste, jeton: orchestrateur_verifie_liste}]
+    mecanisme: "Les cartes d'exécution ont pour parent la carte de préparation ; un crochet refuse une liste de lancement incomplète (controle-etape, étape 8)."
+    barreau: crochet
+    test_butee: "test_porte_bute[P5]"
+    tenue_par: [crochet]
+    test_crochet: "tests/portes/test_j2_tableau_portes.py::test_porte_bute_par_le_crochet[P5]"
+  - id: P6
+    nom: Preuve
+    etape: 9
+    condition: "La preuve est jointe : commande vue rouge puis verte, sortie, source, capture ; sur la carte d'assemblage, la preuve d'ensemble."
+    gardiens: [{role: script}]
+    mecanisme: "Un crochet refuse la clôture sans artefact (controle-etape, étape 9) ; pre_verify et le goal mode en appui."
+    barreau: crochet
+    test_butee: "test_porte_bute[P6]"
+    tenue_par: [crochet]
+    test_crochet: "tests/portes/test_j2_tableau_portes.py::test_porte_bute_par_le_crochet[P6]"
+  - id: P7
+    nom: Revue
+    etape: 10
+    condition: "Conforme au contrat, preuves rejouées, cas limites, et la bonne question a reçu sa réponse."
+    gardiens: [{role: controleur, quand: sur une autre famille de modèles}]
+    mecanisme: "Seul le Contrôleur clôt une carte en revue ; un crochet refuse la clôture sans verdict (controle-etape, étape 10)."
+    barreau: second_avis
+    test_butee: "test_porte_bute[P7]"
+    tenue_par: [crochet, second_avis]
+    test_crochet: "tests/portes/test_j2_tableau_portes.py::test_porte_bute_par_le_crochet[P7]"
+  - id: P8
+    nom: Acceptation
+    etape: 11
+    condition: "Le Monarque a accepté le livrable ; celui qui l'entretient est désigné."
+    gardiens: [{role: monarque}]
+    mecanisme: "La carte de livraison reste en needs_input jusqu'à son accord ; un crochet refuse un procès-verbal sans son accord (controle-etape, étape 11)."
+    barreau: monarque
+    test_butee: "test_porte_bute[P8]"
+    tenue_par: [crochet]
+    test_crochet: "tests/portes/test_j2_tableau_portes.py::test_porte_bute_par_le_crochet[P8]"
+  - id: P9
+    nom: Clôture
+    etape: 12
+    condition: "Accès révoqués, cartes closes, dossier archivé, débrief fait, leçons gravées, problèmes ouverts transférés."
+    gardiens: [{role: orchestrateur}]
+    mecanisme: "La racine ne se ferme qu'après la carte de clôture ; un crochet refuse un débrief incomplet (controle-etape, étape 12)."
+    barreau: crochet
+    test_butee: "test_porte_bute[P9]"
+    tenue_par: [crochet]
+    test_crochet: "tests/portes/test_j2_tableau_portes.py::test_porte_bute_par_le_crochet[P9]"
+
+etapes:
+  - numero: 1
+    nom: Classer
+    mouvement: comprendre
+    entree: une demande
+    questions:
+      - "Un dommage est-il en cours ou imminent ? Si oui, contenir d'abord, classer ensuite."
+      - "Un playbook couvre-t-il ce cas ?"
+      - "Quel terrain : clair, compliqué, complexe ou chaotique ?"
+      - "Qu'est-ce qui ne se rattrape pas ? Chaque acte sans retour devient une porte du Monarque."
+      - "Quelle ampleur : Éclair, Quête, Opération ou Campagne ; et pour un choix, quel palier, de D0 à D3 ?"
+      - "Qui possède le résultat ? Un seul nom."
+      - "Quelles tolérances (délai, appétit, périmètre, qualité) et quelle intensité de contrôle, de 0 à 3 ?"
+      - "Quelle échéance ?"
+    sortie:
+      nom: la fiche de classement
+      fichier: classement.md
+      champs:
+        titre: {type: texte}
+        urgence: {type: booleen, aide: "vrai si un dommage est en cours ou imminent"}
+        playbook: {type: texte, aide: "son nom, ou « aucun »"}
+        terrain: {type: choix, valeurs: [clair, complique, complexe, chaotique], reglage_valeurs: patron.classement.terrains}
+        proprietaire: {type: texte, aide: "un seul nom"}
+        contributeurs: {type: liste, vide_permis: true, element: {type: texte}}
+        irreversibles: {type: liste, vide_permis: true, element: {type: texte}, aide: "chaque acte sans retour"}
+        tolerances:
+          type: objet
+          champs:
+            delai: {type: texte}
+            appetit: {type: texte}
+            perimetre: {type: texte}
+            qualite: {type: texte}
+        intensite_controle: {type: entier, min: 0, max: 3}
+        echeance: {type: date}
+        confiance: {type: nombre, min: 0, max: 1}
+        tranche_par: {type: texte, facultatif: true, aide: "qui a tranché si la confiance est sous le seuil, ou s'il n'y a pas encore de seuil mesuré"}
+        forme: {type: choix, valeurs: [parallele, sequentielle], aide: "la forme du travail : des soldats en parallèle sur des brouillons isolés, ou l'un après l'autre"}
+        moteur: {type: choix, valeurs: [playbook, expert, essais, stabiliser], aide: "ce qui conduit le travail selon le terrain"}
+        portes: {type: liste, element: {type: choix, valeurs: [P0, P1, P2, P3, P4, P5, P6, P7, P8, P9]}, aide: "les portes du chemin, chacune que le niveau exige au moins"}
+        roles_decision:
+          type: objet
+          aide: "qui recommande, qui consent, qui décide, dès le classement"
+          champs:
+            recommande: {type: texte, aide: "qui recommande"}
+            consent: {type: liste, vide_permis: true, element: {type: texte}, aide: "qui doit consentir, vide s'il n'y a personne"}
+            decide: {type: texte, aide: "qui décide"}
+        confinement:
+          type: objet
+          facultatif: true
+          aide: "exigé quand l'urgence est vraie : la mesure qui contient le dommage et l'alerte levée"
+          champs:
+            mesure: {type: texte, aide: "la mesure de confinement prise"}
+            alerte: {type: choix, valeurs: [N1, N2]}
+      conditions:
+        - {si: {urgence: true}, exige: [confinement]}
+      regles:
+        - {type: sous_seuil_exige, champ: confiance, reglage: patron.classement.seuil_confiance, exige: tranche_par, sans_seuil: exige}
+        - {type: portes_du_niveau, champ: portes}
+    test_sortie: "Tous les champs remplis, la confiance notée ; sous le seuil de confiance, ou tant qu'aucun seuil n'est mesuré, l'orchestrateur a tranché (champ tranche_par) ; la forme, le moteur, les portes du niveau et les rôles de décision écrits ; en urgence, le confinement et son alerte."
+    porte: P0
+    lectures:
+      - {fichier: decision-cadre-et-options.md, quand: "à l'étape 1 de toute carte qui ouvre un projet : le réflexe en dix questions et les modificateurs du palier"}
+
+  - numero: 2
+    nom: Cadrer
+    mouvement: comprendre
+    entree: la fiche de classement
+    questions:
+      - "L'énoncé : obtenir X, d'ici telle date, pour Y. Un « oui ou non » devient un « lequel parmi »."
+      - "L'intention en trois lignes : le but, l'état final, ce qu'on ne fait pas."
+      - "La destination, et les critères de réussite, chacun vérifiable par une commande, une pièce ou le Monarque."
+      - "Les contraintes, l'appétit, le hors périmètre, l'échéance."
+      - "L'interrogatoire, jusqu'à ce qu'aucune question utile ne reste."
+      - "Le rétro-briefing : celui qui exécutera redit la mission avec ses mots ; l'écart se corrige avant d'agir."
+    sortie:
+      nom: l'ordre de mission
+      fichier: mission.md
+      champs:
+        enonce: {type: texte, aide: "obtenir X, d'ici telle date, pour Y"}
+        intention:
+          type: objet
+          champs:
+            but: {type: texte}
+            etat_final: {type: texte}
+            exclusions: {type: texte, aide: "ce qu'on ne fait pas"}
+        destination: {type: texte}
+        criteres_reussite:
+          type: liste
+          element:
+            type: objet
+            champs:
+              critere: {type: texte}
+              verifie_par: {type: choix, valeurs: [commande, piece, monarque]}
+              verification: {type: texte, aide: "la commande, la pièce ou la question posée"}
+        contraintes: {type: liste, vide_permis: true, element: {type: texte}}
+        appetit: {type: texte}
+        hors_perimetre: {type: liste, element: {type: texte}}
+        echeance: {type: date}
+        backbrief:
+          type: objet
+          champs:
+            redit_par: {type: texte}
+            ecart: {type: choix, valeurs: [aucun, corrige]}
+      regles:
+        - {type: lignes_max, champ: intention, reglage: patron.bloc_intention_lignes, nom: "le bloc d'intention"}
+    test_sortie: "L'exécutant a redit la mission sans écart restant ; chaque critère se vérifie par une commande, une pièce ou le Monarque."
+    porte: P1
+    lectures:
+      - {fichier: decision-cadre-et-options.md, quand: "aux étapes 2 à 4 de toute décision de palier D1 ou plus : le cadrage, les objectifs en cinq passes, les critères de processus"}
+
+  - numero: 3
+    nom: Inventorier
+    mouvement: comprendre
+    entree: l'ordre de mission
+    questions:
+      - "Qu'a-t-on déjà : savoir, documents, accès, outils, agents, temps, argent ; et dans quel état ?"
+      - "Chaque besoin de l'ordre a-t-il une ressource en face ? Sinon, une ligne « manque »."
+      - "Pour une reprise, la prise de poste d'abord : lire le journal et les registres, vérifier l'état."
+    sortie:
+      nom: l'état des ressources
+      fichier: ressources.md
+      champs:
+        ressources:
+          type: liste
+          vide_permis: true
+          element:
+            type: objet
+            champs:
+              nom: {type: texte}
+              categorie: {type: choix, valeurs: [savoir, documents, acces, outils, agents, temps, argent]}
+              etat: {type: texte}
+        besoins:
+          type: liste
+          element:
+            type: objet
+            champs:
+              besoin: {type: texte}
+              couverture: {type: texte, aide: "le nom d'une ressource, ou « manque »"}
+      regles:
+        - {type: reference, champ: "besoins[].couverture", cible: "ressources[].nom", aussi: [manque]}
+    test_sortie: "Chaque besoin de l'ordre a une ressource en face, ou une ligne « manque »."
+    porte: null
+    lectures:
+      - {fichier: decision-cadre-et-options.md, quand: "quand une décision repose sur quelques sources clés : la qualité de l'information"}
+
+  - numero: 4
+    nom: Reconnaître
+    mouvement: comprendre
+    entree: "l'ordre de mission, l'état des ressources, la liste des facettes"
+    questions:
+      - "Que sait-on (sourcé), qu'ignore-t-on (questions), que croit-on sans preuve ?"
+      - "Le premier éventail part des facettes imposées ; chacune reçoit une question, ou « rien à voir ici » avec sa raison."
+      - "À chaque réponse : quelles questions nouvelles ouvre-t-elle ?"
+      - "Chaque nœud se ferme dans un état nommé ; on s'arrête après deux passes stériles."
+      - "Quelles questions manquent ? Un autre, sur une autre famille de modèles, le demande avant la porte P2."
+    sortie:
+      nom: la carte du brouillard et les fiches sourcées
+      fichier: reconnaissance.md
+      champs:
+        carte_brouillard: {type: carte_brouillard, aide: "le chemin de la carte du brouillard"}
+        fiches: {type: sources, aide: "les fiches sourcées"}
+        questions_manquantes:
+          type: objet
+          facultatif: true
+          aide: "exigé quand le niveau exige une porte de patron.questions_manquantes_portes : les questions que le Contrôleur a demandées, avant la porte"
+          champs:
+            par: {type: texte, aide: "qui a demandé quelles questions manquent : le Contrôleur"}
+            reponses:
+              type: liste
+              vide_permis: true
+              aide: "chaque question demandée et son sort ; vide si rien ne manque"
+              element:
+                type: objet
+                champs:
+                  question: {type: texte}
+                  sort: {type: choix, valeurs: [ticket, refus]}
+                  ticket: {type: texte, facultatif: true, aide: "le ticket ouvert, exigé si sort = ticket"}
+                  raison: {type: texte, facultatif: true, aide: "la raison du refus, exigée si sort = refus"}
+                conditions:
+                  - {si: {sort: ticket}, exige: [ticket]}
+                  - {si: {sort: refus}, exige: [raison]}
+      regles:
+        - {type: exige_si_porte_reglee, champ: questions_manquantes, reglage: patron.questions_manquantes_portes}
+        - {type: egal_reglage_si_pose, champ: questions_manquantes.par, reglage: profils.controleur}
+    test_sortie: "controle-carte passe sur la carte du brouillard ; dès l'Opération, le Contrôleur a demandé quelles questions manquent, chacune au sort nommé."
+    porte: null
+    lectures:
+      - {fichier: decision-cadre-et-options.md, quand: "aux étapes 2 à 4 de toute décision de palier D1 ou plus : l'idéal d'abord, le pré-défilé, l'arbre MECE"}
+
+  - numero: 5
+    nom: Arbitrer
+    mouvement: decider
+    entree: "les manques, les questions ouvertes"
+    questions:
+      - "Pour chaque manque, un sort et un seul : obtenu ; demandé à quelqu'un de nommé, avec une date ; risque accepté, et par qui."
+      - "Une information vaut d'être obtenue seulement si elle peut changer le choix et coûte moins que l'erreur évitée."
+      - "Cela engage-t-il de l'argent ou ouvre-t-il un accès sensible ? Alors le Monarque tranche."
+    sortie:
+      nom: le registre des manques
+      fichier: manques.md
+      champs:
+        manques:
+          type: liste
+          vide_permis: true
+          element:
+            type: objet
+            champs:
+              manque: {type: texte}
+              sort: {type: choix, valeurs: [obtenu, demande, risque_accepte]}
+              preuve: {type: texte, facultatif: true}
+              a_qui: {type: texte, facultatif: true}
+              date: {type: date, facultatif: true}
+              accepte_par: {type: texte, facultatif: true}
+              engage_argent: {type: booleen, facultatif: true}
+              acces_sensible: {type: booleen, facultatif: true}
+              accord_monarque: {type: texte, facultatif: true}
+            conditions:
+              - {si: {sort: obtenu}, exige: [preuve]}
+              - {si: {sort: demande}, exige: [a_qui, date]}
+              - {si: {sort: risque_accepte}, exige: [accepte_par]}
+              - {si: {engage_argent: true}, exige: [accord_monarque]}
+              - {si: {acces_sensible: true}, exige: [accord_monarque]}
+    test_sortie: "Aucun manque sans sort ; l'accord du Monarque quand cela coûte ; controle-carte passe."
+    porte: P2
+
+  - numero: 6
+    nom: Choisir
+    mouvement: decider
+    entree: "la carte, les manques arbitrés"
+    questions:
+      - "Le palier, le décideur, l'échéance ; une version réversible de la décision a-t-elle été cherchée ?"
+      - "Quelles options, issues du protocole de couverture ? Deux réelles au moins, trois dès D1."
+      - "Quels risques pour chacune ? Pré-mortem, cas limites, variables poussées à bout."
+      - "Quel choix, pourquoi, et qu'est-ce qui ferait changer d'avis ?"
+    sortie:
+      nom: la fiche de décision et sa ligne au registre
+      fichier: decision.md
+      champs:
+        palier: {type: choix, valeurs: [D0, D1, D2, D3]}
+        decideur: {type: texte}
+        echeance: {type: date}
+        options:
+          type: liste
+          min_elements: 2
+          element:
+            type: objet
+            champs:
+              nom: {type: texte}
+              description: {type: texte}
+              risques: {type: liste, element: {type: texte}}
+              archetype: {type: texte, facultatif: true, aide: "l'archétype dont l'option vient, une valeur de decision.archetypes"}
+              generateur: {type: texte, facultatif: true, aide: "le nom du générateur qui l'a produite ; exigé dès qu'un palier exige un minimum de générateurs"}
+              passe: {type: entier, min: 1, facultatif: true, aide: "le rang, à partir de 1, de la passe de son générateur qui l'a produite ; exigé avec generateur"}
+        choix: {type: texte, aide: "le nom de l'option retenue"}
+        raison: {type: texte}
+        conditions_bascule: {type: liste, element: {type: texte}, aide: "ce qui ferait changer d'avis"}
+        registre: {type: texte, aide: "la ligne au registre des décisions, ou son chemin"}
+        generateurs:
+          type: liste
+          aide: "qui a produit les options, et de quelle famille de modèles"
+          element:
+            type: objet
+            champs:
+              nom: {type: texte}
+              famille: {type: texte, aide: "la famille de modèles du générateur"}
+              sortie: {type: texte, facultatif: true, aide: "le chemin de sa sortie brute, relatif au dossier de la fiche ou absolu ; exigé dès qu'un palier exige un minimum de générateurs"}
+              empreinte: {type: texte, facultatif: true, aide: "le SHA-256 hexadécimal de ce fichier ; exigé avec sortie"}
+        passes:
+          type: liste
+          facultatif: true
+          aide: "les passes de génération, dans l'ordre ; exigées dès qu'un palier exige un minimum de générateurs"
+          element:
+            type: objet
+            champs:
+              origine: {type: texte, facultatif: true, aide: "le stimulus de la passe"}
+              apport: {type: entier, min: 0, facultatif: true, aide: "le nombre d'options apportées, égal au nombre d'options attribuées à cette passe"}
+              generateur: {type: texte, facultatif: true, aide: "le nom du générateur qui l'a jouée"}
+              sortie: {type: texte, facultatif: true, aide: "le chemin de la sortie brute de la passe, relatif au dossier de la fiche ou absolu"}
+              empreinte: {type: texte, facultatif: true, aide: "le SHA-256 hexadécimal de ce fichier"}
+        finalistes:
+          type: liste
+          facultatif: true
+          aide: "les options retenues pour la table des conséquences"
+          element:
+            type: objet
+            champs:
+              nom: {type: texte, facultatif: true}
+              generateur: {type: texte, facultatif: true, aide: "le nom du générateur qui l'a produite ; exigé dès qu'un palier exige un minimum de générateurs"}
+        archetypes_ecartes:
+          type: liste
+          vide_permis: true
+          aide: "chaque archétype qui ne donne aucune option, avec sa raison"
+          element:
+            type: objet
+            champs:
+              archetype: {type: texte}
+              raison: {type: texte}
+        ponderation:
+          type: objet
+          facultatif: true
+          aide: "la méthode de pondération des critères, jamais une importance de 1 à 10"
+          champs:
+            methode: {type: choix, valeurs: [echanges_equivalents, poids_amplitude]}
+        premortem:
+          type: objet
+          facultatif: true
+          aide: "exigé quand l'outil premortem l'est"
+          champs:
+            soldats: {type: liste, element: {type: texte}, aide: "une réponse par soldat, chacun sans voir les autres"}
+        version_reversible:
+          type: objet
+          aide: "la version réversible de la décision, cherchée avant de choisir"
+          champs:
+            cherchee: {type: texte, aide: "la version réversible cherchée, ou pourquoi il n'y en a pas"}
+            retenue: {type: booleen, aide: "vrai si la version réversible est celle qu'on retient"}
+            palier_initial: {type: choix, valeurs: [D0, D1, D2, D3], facultatif: true, aide: "le palier avant la descente, exigé si retenue est vrai"}
+          conditions:
+            - {si: {retenue: true}, exige: [palier_initial]}
+        arret:
+          type: objet
+          aide: "la règle qui dit quand cesser de chercher, et ce qui montre qu'elle est atteinte"
+          champs:
+            regle: {type: choix, valeurs: [valeur_information, cout_au_dela, saturation, temps_ecoule]}
+            constat: {type: texte, aide: "ce qui montre que la règle d'arrêt est atteinte"}
+      regles:
+        - {type: descente_reversible}
+        - {type: reference, champ: choix, cible: "options[].nom"}
+        - {type: min_selon_palier, champ: options, reglage: decision.options_min, cle: options, defauts: {D1: 3, D2: 5}}
+        - {type: min_selon_palier, champ: generateurs, reglage: decision.options_min, cle: generateurs}
+        - {type: generateurs_relies, reglage: decision.options_min, cle: generateurs}
+        - {type: familles_selon_palier, champ: "generateurs[].famille", reglage: modeles.generateurs_familles}
+        - {type: couvre_reglage, champ: "options[].archetype", ecartes: archetypes_ecartes, cle: archetype, raison: raison, reglage: decision.archetypes, si_outil: archetypes}
+        - {type: jamais, champ: ponderation.methode, valeur: importance_1_10, texte: "aucune importance de 1 à 10 (EX-122)"}
+        - {type: liste_min_reglage, champ: premortem.soldats, reglage: patron.premortem_soldats, si_outil: premortem}
+    test_sortie: "Deux options réelles au moins, trois dès D1, cinq dès D2 ; le choix est l'une d'elles ; sa raison et sa ligne au registre sont écrites. Les générateurs et leurs familles au minimum du palier ; à ce palier, chaque option, finaliste et passe relié à la sortie de son générateur, qui en porte au moins une ; chaque archétype porté par une option ou écarté avec sa raison ; jamais d'importance de 1 à 10."
+    porte: P3
+    lectures:
+      - {fichier: decision-pieges-et-mythes.md, quand: "à l'étape 6, avant la porte P3 : les pièges de chaque outil, les cotes de preuve, les mythes"}
+
+  - numero: 7
+    nom: Planifier
+    mouvement: organiser
+    entree: l'option retenue
+    questions:
+      - "Quels lots et quelles cartes, selon la règle des 100 % : les enfants couvrent tout le parent, et rien de plus ?"
+      - "Pour chaque carte : une seule chose, son propriétaire, ses critères, sa commande de vérification."
+      - "Quels contrats d'interface entre les lots qui se touchent ?"
+      - "Quelles dépendances, quels jalons, quelles tolérances par lot ?"
+      - "Quels risques, chacun avec son signal, sa parade et son test ?"
+    sortie:
+      nom: le plan et ses cartes en brouillon
+      fichier: plan.md
+      champs:
+        lots:
+          type: liste
+          element:
+            type: objet
+            champs:
+              id: {type: texte}
+              proprietaire: {type: texte, aide: "un seul propriétaire par lot"}
+              tolerances: {type: texte}
+        cartes:
+          type: liste
+          element:
+            type: objet
+            champs:
+              id: {type: texte}
+              lot: {type: texte}
+              titre: {type: texte}
+              proprietaire: {type: texte}
+              criteres: {type: liste, element: {type: texte}}
+              verification: {type: texte, aide: "la commande de vérification"}
+              depend_de: {type: liste, vide_permis: true, facultatif: true, element: {type: texte}}
+              contrat_fin:
+                type: objet
+                aide: "le contrat de fin de la carte, en tête de son corps sous patron.fin"
+                champs:
+                  resultat: {type: texte, aide: "le résultat attendu"}
+                  verification: {type: liste, element: {type: texte}, aide: "un critère d'acceptation par élément, un au moins"}
+                  contraintes: {type: liste, vide_permis: true, element: {type: texte}}
+                  perimetre: {type: texte, aide: "ce que la carte couvre et ne couvre pas"}
+                  arret: {type: texte, aide: "quand s'arrêter"}
+        jalons: {type: liste, element: {type: texte}}
+        contrats_interface:
+          type: liste
+          vide_permis: true
+          element:
+            type: objet
+            champs:
+              entre: {type: liste, min_elements: 2, element: {type: texte}}
+              fourni: {type: texte}
+              forme: {type: texte}
+              garanties: {type: texte}
+        risques:
+          type: liste
+          element:
+            type: objet
+            champs:
+              risque: {type: texte}
+              signal: {type: texte}
+              parade: {type: texte}
+              test: {type: texte}
+        matrice_decisions:
+          type: liste
+          facultatif: true
+          aide: "la matrice des décisions (EX-245), exigée à la porte réglée par patron.matrice_portes"
+          element:
+            type: objet
+            champs:
+              decision: {type: texte}
+              decideur: {type: texte}
+              indicateur: {type: texte, aide: "l'indicateur déclencheur"}
+              heure_limite: {type: date, aide: "l'heure au delà de laquelle la décision perd sa valeur"}
+              options: {type: liste, min_elements: 2, element: {type: texte}}
+              defaut: {type: texte, aide: "le choix par défaut, l'une des options de la ligne"}
+      regles:
+        - {type: uniques, champ: "lots[].id"}
+        - {type: uniques, champ: "cartes[].id"}
+        - {type: reference, champ: "cartes[].lot", cible: "lots[].id"}
+        - {type: reference, champ: "cartes[].depend_de[]", cible: "cartes[].id"}
+        - {type: chaque_cible_servie, champ: "cartes[].lot", cible: "lots[].id"}
+        - {type: sans_cycle, noeuds: cartes, cle: id, aretes: depend_de}
+        - {type: reference, champ: "contrats_interface[].entre[]", cible: "lots[].id"}
+    test_sortie: "Règle des 100 % (chaque lot a ses cartes, chaque carte son lot) ; un propriétaire par lot ; par carte des critères et une commande de vérification ; aucune dépendance dans le vide ni cycle ; aucune mention « à préciser » ; revue du Contrôleur."
+    porte: P4
+
+  - numero: 8
+    nom: Préparer
+    mouvement: organiser
+    entree: le plan vérifié
+    questions:
+      - "Les ressources sont-elles en place et les accès testés ?"
+      - "Les tests sont-ils écrits d'avance et vus échouer ?"
+      - "La répétition sur un brouillon est-elle faite ? Le point de restauration est-il prévu ?"
+      - "Chaque action est-elle rangée dans sa classe (lire, réversible, irréversible, externe), avec qui l'approuve ?"
+    sortie:
+      nom: la liste de lancement
+      fichier: lancement.md
+      champs:
+        lignes:
+          type: liste
+          element:
+            type: objet
+            champs:
+              nature: {type: choix, valeurs: [ressources, acces, tests, repetition, restauration, hypotheses, autre]}
+              controle: {type: texte}
+              statut: {type: choix, valeurs: [coche]}
+              preuve: {type: texte}
+        point_restauration: {type: texte}
+        decision: {type: choix, valeurs: [go]}
+      regles:
+        - {type: couvre, champ: "lignes[].nature", valeurs: [ressources, acces, tests, repetition]}
+    test_sortie: "Chaque ligne cochée avec sa preuve ; ressources, accès, tests et répétition couverts ; décision go."
+    porte: P5
+    lectures:
+      - {fichier: decision-pieges-et-mythes.md, quand: "à l'étape 8, après une revue adverse qui n'a pas convaincu : être en désaccord et s'engager"}
+
+  - numero: 9
+    nom: Exécuter
+    mouvement: conduire
+    entree: les cartes prêtes
+    questions:
+      - "À chaque reprise, la prise de poste : lire la carte, le carnet de marche et les registres, puis agir."
+      - "Une seule chose à la fois, en incréments courts vérifiés un par un."
+      - "Tout changement de périmètre s'écrit et repasse par l'orchestrateur."
+      - "« Impossible, voici pourquoi » vaut mieux qu'une règle tordue en silence."
+      - "L'assemblage : l'ensemble marche-t-il contre les contrats d'interface, sans faille aux jointures ?"
+    sortie:
+      nom: les livrables et leurs preuves
+      fichier: preuves.md
+      champs:
+        livrables:
+          type: liste
+          element:
+            type: objet
+            champs:
+              nom: {type: texte}
+              chemin: {type: chemin, aide: "un chemin absolu doit exister"}
+        preuves:
+          type: liste
+          element:
+            type: objet
+            champs:
+              nature: {type: choix, valeurs: [commande, sortie, source, capture]}
+              reference: {type: texte}
+              vue_rouge: {type: texte, facultatif: true}
+              vue_verte: {type: texte, facultatif: true}
+            conditions:
+              - {si: {nature: commande}, exige: [vue_rouge, vue_verte]}
+        estimation_courante: {type: texte}
+        estimation:
+          type: objet
+          facultatif: true
+          aide: "exigée à l'étape 9 aux niveaux de patron.fin.niveaux : l'estimation courante lisible par machine ; estimation_courante reste le texte que lisent les briefings"
+          champs:
+            conclusions: {type: liste, element: {type: texte}, aide: "en tête : ce qu'on conclut"}
+            recommandations: {type: liste, element: {type: texte}, aide: "en tête : ce qu'on recommande"}
+            faits:
+              type: liste
+              vide_permis: true
+              aide: "un fait porte sa preuve, sinon il reste une hypothèse"
+              element:
+                type: objet
+                champs:
+                  enonce: {type: texte}
+                  preuve: {type: texte}
+            hypotheses:
+              type: liste
+              vide_permis: true
+              element:
+                type: objet
+                champs:
+                  enonce: {type: texte}
+                  proprietaire: {type: texte}
+                  expire_le: {type: date}
+                  origine: {type: texte}
+            etat_reference:
+              type: objet
+              champs:
+                reference: {type: texte, aide: "ce contre quoi on se compare"}
+                ecart: {type: choix, valeurs: [en_avance, conforme, en_retard, hors_tolerance]}
+                detail: {type: texte}
+            risques: {type: liste, vide_permis: true, element: {type: texte}}
+            mise_a_jour:
+              type: objet
+              champs:
+                le: {type: date}
+                motif: {type: choix, valeurs: [heure_fixe, porte, surprise, seuil]}
+        passation: *passation
+        changements_perimetre: {type: liste, vide_permis: true, element: {type: texte}}
+        carte_assemblage: {type: booleen, facultatif: true}
+        assemblage:
+          type: objet
+          facultatif: true
+          champs:
+            scenario: {type: texte, aide: "le scénario de bout en bout joué"}
+            tests_integration: {type: texte}
+            relecture_croisee: {type: texte}
+      conditions:
+        - {si: {carte_assemblage: true}, exige: [assemblage]}
+      regles:
+        - {type: exige_en_fin, champ: passation, etape: 9, reglage: patron.fin.niveaux, reglage_etapes: patron.fin.etapes}
+        - {type: exige_en_fin, champ: estimation, etape: 9, reglage: patron.fin.niveaux}
+        - {type: hypotheses_non_expirees}
+    test_sortie: "Les livrables et leurs preuves jointes ; toute commande vue rouge puis verte ; sur la carte d'assemblage, la preuve d'ensemble ; au niveau réglé, la passation et l'estimation lisible par machine, chaque fait avec sa preuve."
+    porte: P6
+    lectures:
+      - {fichier: decision-pieges-et-mythes.md, quand: "à l'écriture d'un brief de soldat : le débiaisage des consignes et les mythes à ne pas encoder"}
+      - {fichier: templates/brief-soldat.yaml, quand: "pour confier un travail à un soldat : le gabarit du brief (objectif, format de sortie, outils, limites, angle, brouillon)"}
+    rappels:
+      - "Un brief de soldat suit `templates/brief-soldat.yaml` : le format de sortie est un schéma JSON d'objet, que Hermes vérifie ; chaque soldat d'un travail en parallèle a son brouillon isolé et son angle propre."
+      - "L'état de fin se dit dans `passation.etat` : `termine`, `budget` ou `bloque`. Dire `termine` sans action exécutée est refusé ; l'impossible prend la forme `impossible: {raison, preuve}`."
+
+  - numero: 10
+    nom: Vérifier
+    mouvement: conduire
+    entree: le livrable assemblé
+    questions:
+      - "Est-ce conforme au contrat ? Les preuves sont-elles rejouées, et non crues ?"
+      - "Les cas limites et adverses ont-ils été essayés ?"
+      - "A-t-on répondu à la bonne question ? Le gabarit ou l'outil fourni a-t-il réellement servi ?"
+    sortie:
+      nom: le verdict
+      fichier: verdict.md
+      champs:
+        auteur: {type: texte}
+        verificateur: {type: texte, aide: "un autre que l'auteur"}
+        verdict: {type: choix, valeurs: [accepte, refuse, bloque], aide: "bloque : la vérification ne peut pas tourner"}
+        raison_blocage: {type: texte, facultatif: true, aide: "exigée si verdict = bloque : pourquoi la vérification ne peut pas tourner"}
+        intensite_controle: {type: entier, min: 0, max: 3}
+        intensite_appliquee: {type: entier, min: 0, max: 3}
+        preuves_rejouees: {type: liste, element: {type: texte}}
+        rejeux:
+          type: liste
+          facultatif: true
+          aide: "ce que le Contrôleur a rejoué, en lecture seule : la commande, son entier de retour et sa sortie ; la porte P7 les juge pour un verdict accepte ou refuse, et un rejeu sans commande, ou sans entier de retour, ne tient pas lieu de preuve"
+          element:
+            type: objet
+            champs:
+              commande: {type: texte, facultatif: true}
+              sortie: {type: texte, facultatif: true}
+        cas_limites: {type: liste, element: {type: texte}}
+        bonne_question: {type: texte, aide: "la question posée, et pourquoi la réponse y répond"}
+        constats:
+          type: liste
+          vide_permis: true
+          element:
+            type: objet
+            champs:
+              constat: {type: texte}
+              gravite: {type: choix, valeurs: [bloquant, majeur, mineur]}
+              preuve: {type: texte}
+      conditions:
+        - {si: {verdict: bloque}, exige: [raison_blocage]}
+      regles:
+        - {type: different, champs: [auteur, verificateur]}
+        - {type: different_reglage, champ: verificateur, reglage: profils.orchestrateur}
+        - {type: au_moins, champ: intensite_appliquee, reference: intensite_controle}
+        - {type: interdit_si, si: {verdict: accepte}, champ: "constats[].gravite", interdit: bloquant}
+    test_sortie: "Un verdict rendu par un autre que l'auteur, à l'intensité fixée au classement au moins ; preuves rejouées, cas limites, bonne question vérifiée ; aucun constat bloquant dans un verdict accepté."
+    porte: P7
+
+  - numero: 11
+    nom: Livrer
+    mouvement: conclure
+    entree: un verdict favorable
+    questions:
+      - "La remise est-elle faite, et acceptée contre le registre de recette ?"
+      - "La mise en service est-elle faite ? Qui entretient ensuite ?"
+      - "Chaque problème encore ouvert est-il transféré à un responsable nommé ?"
+    sortie:
+      nom: le procès-verbal de livraison
+      fichier: livraison.md
+      champs:
+        remise: {type: texte}
+        acceptation:
+          type: objet
+          champs:
+            par: {type: texte, aide: "le Monarque"}
+            date: {type: date}
+            contre: {type: texte, aide: "le registre de recette ou les critères de réussite"}
+        mise_en_service: {type: texte}
+        responsable_entretien: {type: texte}
+        problemes_transferes:
+          type: liste
+          vide_permis: true
+          element:
+            type: objet
+            champs:
+              probleme: {type: texte}
+              responsable: {type: texte}
+      regles:
+        - {type: egal_reglage, champ: acceptation.par, reglage: monarque}
+    test_sortie: "L'accord écrit du Monarque ; un responsable de l'entretien nommé ; chaque problème ouvert transféré à un responsable nommé."
+    porte: P8
+
+  - numero: 12
+    nom: Clore
+    mouvement: conclure
+    entree: la livraison acceptée
+    questions:
+      - "Les accès sont-ils révoqués, les cartes closes, le dossier archivé ?"
+      - "Le débrief en quatre questions : que devait-il se passer, que s'est-il passé, pourquoi l'écart, que fait-on autrement ?"
+      - "Quelle règle change ? Une leçon qui ne modifie aucun fichier n'est pas apprise."
+      - "Ce cas est-il la deuxième fois ? Alors un playbook (règle de la Maréchale)."
+    sortie:
+      nom: le débrief et les leçons gravées
+      fichier: debrief.md
+      champs:
+        demobilisation:
+          type: objet
+          champs:
+            acces_revoques: {type: booleen, valeurs: [true]}
+            cartes_closes: {type: booleen, valeurs: [true]}
+            archive: {type: texte}
+        debrief:
+          type: objet
+          champs:
+            prevu: {type: texte, aide: "que devait-il se passer ?"}
+            constate: {type: texte, aide: "que s'est-il passé ?"}
+            ecart: {type: texte, aide: "pourquoi l'écart ?"}
+            autrement: {type: texte, aide: "que fait-on autrement ?"}
+        lecons:
+          type: liste
+          vide_permis: true
+          element:
+            type: objet
+            champs:
+              lecon: {type: texte}
+              fichier: {type: texte, aide: "le fichier qui change"}
+              commit: {type: texte, aide: "le commit qui la grave"}
+        sans_lecon: {type: texte, facultatif: true, aide: "la raison, si aucune leçon"}
+        playbook: {type: texte, aide: "écrit, corrigé, ou « aucun » avec sa raison"}
+        problemes_transferes:
+          type: liste
+          vide_permis: true
+          element:
+            type: objet
+            champs:
+              probleme: {type: texte}
+              responsable: {type: texte}
+        passation: *passation
+      regles:
+        - {type: si_vide_exige, champ: lecons, exige: sans_lecon}
+        - {type: exige_en_fin, champ: passation, etape: 12, reglage: patron.fin.niveaux, reglage_etapes: patron.fin.etapes}
+    test_sortie: "Accès révoqués, cartes closes, archive faite ; débrief en quatre questions ; chaque leçon gravée dans un fichier par un commit, ou « pas de leçon » avec sa raison ; problèmes ouverts transférés ; au niveau réglé, la passation."
+    porte: P9
+    lectures:
+      - {fichier: decision-pieges-et-mythes.md, quand: "à l'étape 12, pour la revue de la décision et la mise à jour des bibliothèques"}
+    rappels:
+      - "Une carte finie ne se rouvre jamais. La suite est une carte fille, liée à la carte finie par `parents`, dont l'en-tête porte `resume_parent` et `passation_parent`."
+
+# Les mentions qui bloquent toute sortie (EX-049) ; le réglage patron.mentions_interdites les remplace.
+mentions_interdites: ["à préciser", "[NEEDS CLARIFICATION]"]
+
+# La carte du brouillard (étape 4) : ce qui ne se règle pas.
+carte_brouillard:
+  types_noeud: [decision, recherche, tache, prototype]
+  etat_ouvert: ouvert
+  fichier: map.md
+
+# La boîte à outils : chaque outil a son étape et son lieu de détail ;
+# son seuil d'obligation est un réglage (patron.outils_obligatoires_des).
+# Un outil sans étape numérotée court tout du long, dans son régime.
+outils:
+  - {id: classement, nom: "La procédure de classement en huit questions", etapes: [1], ou: III}
+  - {id: cynefin, nom: "Cynefin : le terrain choisit le moteur", etapes: [1], ou: III}
+  - {id: paliers_decision, nom: "Les paliers D0 à D3 : enjeu et réversibilité", etapes: [1], ou: VII}
+  - {id: regle_descente, nom: "La règle de descente : la version réversible d'abord", etapes: [1, 6], ou: VII}
+  - {id: interrogatoire, nom: "L'interrogatoire : la frontière de questions, chacune avec sa recommandation", etapes: [2], ou: V}
+  - {id: backbrief, nom: "Le rétro-briefing : la mission redite", etapes: [2], ou: V}
+  - {id: intention, nom: "L'intention en trois lignes : but, état final, ce qu'on ne fait pas", etapes: [2], ou: XVIII}
+  - {id: objectifs_cinq_passes, nom: "Les objectifs en cinq passes", etapes: [2], ou: VII}
+  - {id: heilmeier, nom: "Les huit questions de Heilmeier", etapes: [2], regime: recherche, ou: VI}
+  - {id: rendez_vous_c0, nom: "Le rendez-vous C0", etapes: [2], ou: XVIII}
+  - {id: etat_ressources, nom: "L'état des ressources", etapes: [3], ou: III}
+  - {id: prise_de_poste, nom: "La prise de poste : lire avant d'agir", etapes: [3, 9], ou: XVII}
+  - {id: wayfinder, nom: "Wayfinder et son harnais : carte du brouillard, états de fermeture, controle-carte", etapes: [4], ou: IV}
+  - {id: facettes, nom: "Les facettes imposées : les cinq facteurs et la liste de la fiche d'arme", etapes: [4], ou: IV}
+  - {id: inconnu_inconnu, nom: "La chasse à l'inconnu inconnu : quelles questions manquent ?", etapes: [4], ou: IV}
+  - {id: vue_de_dehors, nom: "La vue de dehors : taux de base, cas comparables", etapes: [4, 6], ou: VII}
+  - {id: valeur_information, nom: "La valeur de l'information : une réponse pourrait-elle changer le choix ?", etapes: [5], ou: VII}
+  - {id: registre_manques, nom: "Le registre des manques : un sort par manque", etapes: [5], ou: III}
+  - {id: couverture, nom: "Le protocole de couverture, jusqu'à saturation", etapes: [6], ou: VII}
+  - {id: ideal_d_abord, nom: "L'idéal d'abord", etapes: [6], ou: VII}
+  - {id: archetypes, nom: "Les archétypes d'options : statu quo, attendre, essai, A et B, se couvrir, abandonner, déléguer, l'inverse", etapes: [6], ou: VII}
+  - {id: table_consequences, nom: "La table des conséquences, échelles fixées avant de noter", etapes: [6], ou: VII}
+  - {id: echanges_equivalents, nom: "Les échanges équivalents", etapes: [6], ou: VII}
+  - {id: test_ruine, nom: "Le test de ruine : le pire cas", etapes: [6], ou: VII}
+  - {id: scenarios_moindre_regret, nom: "Les scénarios et le moindre regret, sans probabilités crédibles", etapes: [6], ou: VII}
+  - {id: premortem, nom: "Le pré-mortem", etapes: [6], ou: "V ; VII"}
+  - {id: dissidence, nom: "Le mémoire de dissidence, d'une autre famille de modèles", etapes: [6], ou: VII}
+  - {id: audit_douze_biais, nom: "L'audit des douze biais", etapes: [6], ou: VII}
+  - {id: fiche_decision, nom: "La fiche de décision, écrite avant le résultat", etapes: [6], ou: VII}
+  - {id: regle_100, nom: "La règle des 100 %", etapes: [7], ou: "III ; IV"}
+  - {id: contrats_interface, nom: "Les contrats d'interface", etapes: [7], ou: II}
+  - {id: registre_risques, nom: "Le registre des risques et les « si… alors… »", etapes: [7], ou: "V ; VII"}
+  - {id: registre_recette, nom: "Le registre de recette : chaque exigence part « en échec »", etapes: [7, 11], ou: XVIII}
+  - {id: go_no_go, nom: "La liste de lancement et la répétition à blanc", etapes: [8], ou: V}
+  - {id: tests_avant, nom: "Les tests écrits avant, vus échouer", etapes: [8, 9], ou: V}
+  - {id: gel_critere, nom: "Le gel du critère et la réponse « impossible, voici pourquoi »", etapes: [8, 9], ou: XVII}
+  - {id: classes_action, nom: "Les classes d'action : lire, réversible, irréversible, externe", etapes: [8], ou: XVII}
+  - {id: carnet_de_marche, nom: "Le carnet de marche", etapes: [9], ou: XVII}
+  - {id: diagnostic_ecriture, nom: "Le diagnostic à chaque écriture", etapes: [9], ou: XVII}
+  - {id: ecriture_ancree, nom: "L'écriture ancrée : toute modification cite sa version", etapes: [9], ou: XVII}
+  - {id: enlisement_budgets_releve, nom: "Le détecteur d'enlisement, les budgets, la relève", etapes: [9], ou: XVII}
+  - {id: socle_vert, nom: "Le socle vert, revérifié à chaque jalon et avant toute clôture", etapes: [9], ou: XVIII}
+  - {id: assemblage, nom: "La carte d'assemblage", etapes: [9], ou: II}
+  - {id: registre_dette, nom: "Le registre de dette", etapes: [9], ou: XVIII}
+  - {id: intensites_zone_dangereuse, nom: "Les intensités 0 à 3 et la zone dangereuse", etapes: [10], ou: XIII}
+  - {id: couches_epreuve, nom: "Les cinq couches d'épreuve", etapes: [10], ou: XIII}
+  - {id: grille_constats, nom: "La grille de constats", etapes: [10], ou: XVII}
+  - {id: contre_expertise, nom: "La contre-expertise par une instance neuve", etapes: [10], ou: XIII}
+  - {id: revue_intention_froid, nom: "La revue d'intention à froid", etapes: [10], ou: XVIII}
+  - {id: script_recette_c4, nom: "Le script de recette guidé, C4", etapes: [11], ou: XVIII}
+  - {id: debrief, nom: "Le débrief en quatre questions", etapes: [12], ou: V}
+  - {id: revue_decision, nom: "La revue de décision : processus et résultat séparés", etapes: [12], ou: VII}
+  - {id: regle_marechale, nom: "La règle de la Maréchale", etapes: [12], ou: IX}
+  - {id: post_mortem, nom: "Le post-mortem sans blâme et la fiche de problème", etapes: [], moment: continu, ou: XVI}
+  - {id: banc, nom: "Le banc d'épreuves et le banc d'essai du harnais", etapes: [], moment: continu, ou: "XIII ; XVII"}
+  - {id: modes_crise, nom: "Les modes 0 à 4 ; déclarer tôt", etapes: [1], moment: crise, regime: crise, ou: VIII}
+  - {id: documents_crise, nom: "La main courante, le tableau de situation, le journal des décisions, le suivi des actions", etapes: [9], moment: crise, regime: crise, ou: VIII}
+  - {id: cycle_huit_temps, nom: "Le cycle de période en huit temps", etapes: [9], moment: crise, regime: crise, ou: VIII}
+  - {id: cellule_reflexion, nom: "La cellule de réflexion et ses quatre questions", etapes: [6], moment: crise, regime: crise, ou: VIII}
+  - {id: dix_secondes, nom: "Dix secondes pour dix minutes ; les gestes protégeants réversibles", etapes: [9], moment: crise, regime: crise, ou: VIII}
+  - {id: liste_urgence, nom: "La liste d'urgence préparée à froid", etapes: [8], moment: crise, regime: crise, ou: VIII}
+  - {id: retex_exercice, nom: "Le retour d'expérience sous 72 heures et 30 jours ; l'exercice trimestriel", etapes: [12], moment: crise, regime: crise, ou: VIII}
+  - {id: boucle_decouverte, nom: "La boucle de découverte, l'archive, l'échelle d'essais, les portes de budget", etapes: [6, 7, 8, 9, 10], regime: recherche, ou: VI}
+  - {id: distance_temoins, nom: "La distance, les témoins, la défocalisation, le tri des émotions", etapes: [4, 6], regime: vie, ou: VII}
+  - {id: chaleur_sure, nom: "La règle de chaleur et le test SURE", etapes: [1, 6], regime: vie, ou: VII}
+  - {id: revues_personnelles, nom: "Les revues à deux semaines, deux mois et six mois", etapes: [12], regime: vie, ou: VII}
+  - {id: anti_complaisance, nom: "Les règles anti-complaisance pour une IA conseillère", etapes: [], moment: continu, regime: vie, ou: VII}

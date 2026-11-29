@@ -1,0 +1,23 @@
+# Gabarit de l'étape 4 · Reconnaître : la carte du brouillard et les fiches sourcées.
+# À coller en frontmatter du fichier de sortie, entre deux lignes ---, puis à remplir.
+# Contrôle : empire patron controle-etape <fichier>
+etape: 4  # entier ; de 1 à 12 ; le numéro de l'étape
+niveau: null  # choix ; eclair | quete | operation | campagne ; le niveau fixé au classement
+sources: []  # sources ; les pièces sur lesquelles la sortie s'appuie, au moins une ; un chemin (avec un / ou une extension, relatif au dossier de la sortie) doit exister ; une URL garde son schéma
+carte_brouillard: ""  # chemin de la carte du brouillard ; le chemin de la carte du brouillard
+fiches: []  # sources ; les fiches sourcées
+questions_manquantes:  # facultatif ; objet ; exigé quand le niveau exige une porte de patron.questions_manquantes_portes : les questions que le Contrôleur a demandées, avant la porte
+  par: ""  # texte ; qui a demandé quelles questions manquent : le Contrôleur
+  reponses:  # liste ; vide permis ; chaque question demandée et son sort ; vide si rien ne manque
+    - question: ""  # texte
+      sort: null  # choix ; ticket | refus
+      ticket: ""  # facultatif ; texte ; le ticket ouvert, exigé si sort = ticket
+      raison: ""  # facultatif ; texte ; la raison du refus, exigée si sort = refus
+palier: null  # facultatif ; choix ; D0 | D1 | D2 | D3 | aucun ; le palier, s'il s'agit d'un choix
+regimes: []  # facultatif ; liste ; vide permis ; les régimes en jeu
+declencheurs: []  # facultatif ; liste ; vide permis ; les déclencheurs actifs
+mode_crise: null  # facultatif ; entier ; de 0 à 4 ; le mode de crise déclaré
+intensite_controle: null  # facultatif ; entier ; de 0 à 3 ; l'intensité de contrôle fixée au classement
+tour: null  # facultatif ; entier ; au moins 1 ; le tour de la boucle de retour à cette porte, 1 au premier passage ; exigé quand le niveau exige la porte de l'étape
+carte: ""  # facultatif ; texte ; l'identifiant de la carte qui porte l'étape
+outils: {}  # facultatif ; outil: trace ; chaque outil obligatoire au contexte, avec sa trace

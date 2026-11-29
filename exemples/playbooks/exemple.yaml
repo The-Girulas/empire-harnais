@@ -1,0 +1,72 @@
+# Un playbook exemple, neutre, au format de l'architecture (section XX).
+# Il montre le format et sert d'épreuve à valider-playbook et instancier-playbook.
+# Les vrais playbooks vivent dans <chemins.empire>/Playbooks/, un fichier par playbook.
+playbook: exemple
+version: 1                      # monte à chaque patch issu d'un débrief ; l'ancienne reste archivée
+declencheur: "une demande qui revient pour la deuxième fois"
+niveau: operation
+pilote: default
+generaux: [default]
+intensite_controle: 2
+parametres:                     # ce qu'Amadeus remplit à l'instanciation ; rien d'autre ne varie
+  periode: { requis: true }
+  echeance: { requis: false, defaut: "la date fixée au cadrage" }
+tolerances: { delai: "echeance - 2j", appetit: "1 jour d'agents", qualite: "chaque affirmation a sa source" }
+cartes:
+  - id: cadrage
+    etape: 2
+    titre: "Cadrer la demande {periode}"
+    assignee: default
+    porte: P1
+  - id: inventaire
+    etape: 3                    # l'étape 3 n'a pas de porte dans le patron
+    titre: "Inventorier les ressources {periode}"
+    assignee: default
+    parents: [cadrage]
+    criteres: ["chaque ressource demandée est présente ou marquée manquante"]
+  - id: reconnaissance
+    etape: 4                    # l'étape 4 n'a pas de porte dans le patron
+    assignee: default
+    parents: [cadrage]
+  - id: arbitrage
+    etape: 5
+    assignee: default
+    parents: [inventaire, reconnaissance]
+    porte: P2
+    monarque: true              # créée bloquée jusqu'à la décision du Monarque
+  - id: execution
+    etape: 9
+    titre: "Exécuter {periode}"
+    assignee: default
+    parents: [arbitrage]
+    goal_mode: true
+    goal_max_turns: 20
+    duree_max: 2h
+    porte: P6
+    criteres: ["chaque résultat renvoie à une preuve jointe", "livré avant {echeance}"]
+  - id: verification
+    etape: 10
+    assignee: default           # le Contrôleur, quand son profil existera
+    parents: [execution]
+    porte: P7
+  - id: livraison
+    etape: 11                   # étape irréversible : la porte du Monarque est obligatoire
+    assignee: default
+    parents: [verification]
+    porte: P8
+    monarque: true
+  - id: cloture
+    etape: 12
+    assignee: default
+    parents: [livraison]
+    porte: P9
+  - id: reprise
+    etape: 9
+    titre: "Reprendre le livrable refusé {periode}"
+    assignee: default
+    parents: [livraison]
+    porte: P6
+branches:                       # cartes ajoutées quand une décision les déclenche
+  - si: "le livrable est refusé à la livraison"
+    ajouter: [reprise]
+pieges_connus: []               # remplis par les débriefs

@@ -1,0 +1,17 @@
+{
+  "releve_le": "2026-01-15T09:00:00+01:00",
+  "fichiers": [
+    "cron-chasseur.txt",
+    "cron-default.txt",
+    "cron-juriste.txt",
+    "cron-poste.txt",
+    "crontab.txt",
+    "kanban-boards.txt",
+    "launchctl.txt",
+    "profils.txt",
+    "webhook-chasseur.txt",
+    "webhook-default.txt",
+    "webhook-juriste.txt",
+    "webhook-poste.txt"
+  ]
+}

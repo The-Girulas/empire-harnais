@@ -1,0 +1,11 @@
+orion:
+  complet: false
+  flux: {jours: 1}
+  prix: null
+  peremption_s: {flux: 3600, tableau: null, couts: 7200, pulse: 172800, armurerie: 172800, routines: null, effet: null, projets: null}
+  boards: null
+  tableau: {titre_max: 120, max_cartes: 200}
+  couts: {fichier: null, champs: null}
+  catalogues: {pulse: null, armurerie: null}
+  projets: {dossier: null}
+  demande: {board: null, titre_max: 200, corps_max: 4000, souhaits_max: 20}

@@ -1,0 +1,56 @@
+# Valeurs par défaut de la garde de la config de Hermes (V2-10), tirées de
+# gardes_forge.reglages.DEFAUTS. Fusionnées sous empire.yaml ; déclarées au schéma du paquet.
+gardes_forge:
+  flux: true
+  delai_s: 5
+  general: forge
+  profils: null
+  outils:
+  - write_file
+  - patch
+  exceptions:
+  - kanban/workspaces
+  - kanban/boards/*/workspaces
+  sous_commandes:
+  - config
+  - profile
+  - gateway
+  - cron
+  - skills
+  - plugins
+  - update
+  - setup
+  # Arbitrage 6 de l'intégration de la vague 2 : les commandes catastrophiques refusées à
+  # l'orchestratrice, fusionnées dans approvals.deny de son config.yaml ; [] : aucune.
+  catastrophiques:
+  - diskutil erase*
+  - diskutil secureerase*
+  - diskutil zerodisk*
+  - diskutil randomdisk*
+  - diskutil partitiondisk*
+  - diskutil apfs delete*
+  - diskutil apfs erase*
+  - csrutil disable*
+  - csrutil authenticated-root disable*
+  - spctl --master-disable*
+  - spctl --global-disable*
+  - fdesetup disable*
+  - nvram -c*
+  - tmutil delete *
+  - tmutil deletelocalsnapshots *
+  - tmutil disable*
+  - rm * /users
+  - rm * /users/
+  - rm * /users/[*]
+  - rm * /system
+  - rm * /system/
+  - rm * /system/[*]
+  - rm * /applications
+  - rm * /applications/
+  - rm * /applications/[*]
+  - rm * /library
+  - rm * /library/
+  - rm * /library/[*]
+  - rm * /private
+  - rm * /private/
+  - rm * /private/[*]

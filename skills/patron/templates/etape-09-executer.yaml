@@ -1,0 +1,58 @@
+# Gabarit de l'étape 9 · Exécuter : les livrables et leurs preuves.
+# À coller en frontmatter du fichier de sortie, entre deux lignes ---, puis à remplir.
+# Contrôle : empire patron controle-etape <fichier>
+etape: 9  # entier ; de 1 à 12 ; le numéro de l'étape
+niveau: null  # choix ; eclair | quete | operation | campagne ; le niveau fixé au classement
+sources: []  # sources ; les pièces sur lesquelles la sortie s'appuie, au moins une ; un chemin (avec un / ou une extension, relatif au dossier de la sortie) doit exister ; une URL garde son schéma
+livrables:  # liste
+  - nom: ""  # texte
+    chemin: ""  # chemin ; un chemin absolu doit exister
+preuves:  # liste
+  - nature: null  # choix ; commande | sortie | source | capture
+    reference: ""  # texte
+    vue_rouge: ""  # facultatif ; texte
+    vue_verte: ""  # facultatif ; texte
+estimation_courante: ""  # texte
+estimation:  # facultatif ; objet ; exigée à l'étape 9 aux niveaux de patron.fin.niveaux : l'estimation courante lisible par machine ; estimation_courante reste le texte que lisent les briefings
+  conclusions: []  # liste ; en tête : ce qu'on conclut
+  recommandations: []  # liste ; en tête : ce qu'on recommande
+  faits:  # liste ; vide permis ; un fait porte sa preuve, sinon il reste une hypothèse
+    - enonce: ""  # texte
+      preuve: ""  # texte
+  hypotheses:  # liste ; vide permis
+    - enonce: ""  # texte
+      proprietaire: ""  # texte
+      expire_le: null  # date AAAA-MM-JJ
+      origine: ""  # texte
+  etat_reference:  # objet
+    reference: ""  # texte ; ce contre quoi on se compare
+    ecart: null  # choix ; en_avance | conforme | en_retard | hors_tolerance
+    detail: ""  # texte
+  risques: []  # liste ; vide permis
+  mise_a_jour:  # objet
+    le: null  # date AAAA-MM-JJ
+    motif: null  # choix ; heure_fixe | porte | surprise | seuil
+passation:  # facultatif ; objet ; exigé aux étapes de patron.fin.etapes, quand le niveau est dans patron.fin.niveaux : de quoi reprendre la carte sans la relire
+  etat: null  # choix ; termine | budget | bloque ; termine ; budget, le budget est atteint ; bloque. L'impossible prend la forme impossible: {raison, preuve}
+  resume: ""  # texte ; ce qui a changé
+  fichiers_changes: []  # liste ; vide permis ; les fichiers changés
+  verification: ""  # texte ; comment c'est vérifié
+  dependances: []  # liste ; vide permis
+  notes_reprise: ""  # texte ; comment reprendre
+  risque_residuel: ""  # texte ; quel risque reste ouvert
+  raison_blocage: ""  # facultatif ; texte ; exigée si etat = bloque
+  budget_atteint: ""  # facultatif ; texte ; exigé si etat = budget
+changements_perimetre: []  # liste ; vide permis
+carte_assemblage: null  # facultatif ; true ou false
+assemblage:  # facultatif ; objet
+  scenario: ""  # texte ; le scénario de bout en bout joué
+  tests_integration: ""  # texte
+  relecture_croisee: ""  # texte
+palier: null  # facultatif ; choix ; D0 | D1 | D2 | D3 | aucun ; le palier, s'il s'agit d'un choix
+regimes: []  # facultatif ; liste ; vide permis ; les régimes en jeu
+declencheurs: []  # facultatif ; liste ; vide permis ; les déclencheurs actifs
+mode_crise: null  # facultatif ; entier ; de 0 à 4 ; le mode de crise déclaré
+intensite_controle: null  # facultatif ; entier ; de 0 à 3 ; l'intensité de contrôle fixée au classement
+tour: null  # facultatif ; entier ; au moins 1 ; le tour de la boucle de retour à cette porte, 1 au premier passage ; exigé quand le niveau exige la porte de l'étape
+carte: ""  # facultatif ; texte ; l'identifiant de la carte qui porte l'étape
+outils: {}  # facultatif ; outil: trace ; chaque outil obligatoire au contexte, avec sa trace

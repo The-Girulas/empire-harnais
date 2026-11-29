@@ -1,0 +1,13 @@
+# Les estimations figées d'A2-7 : chaque entrée est une sortie d'étape 9 (le champ
+# estimation_courante, src/empire_harnais/patron/contrats.yaml:506), nommée par les métadonnées
+# d'un run de la carte (metadata.patron.sortie, patron.passation.chemin_sortie). `fin_jours` :
+# la fin du run, en jours après la naissance des cartes (le 1er novembre 2026 à midi, UTC).
+# La plus récente est celle du run qui finit le plus tard (et qui a aussi le plus grand
+# identifiant et le plus grand début).
+t_estimee:
+  - {estimation_courante: estimation-ancienne-quatre-jours, fin_jours: 4}
+  - {estimation_courante: estimation-recente-deux-jours, fin_jours: 7}
+t_fermee:
+  - {estimation_courante: estimation-de-carte-close, fin_jours: 3}
+t_archivee:
+  - {estimation_courante: estimation-de-carte-archivee, fin_jours: 3}

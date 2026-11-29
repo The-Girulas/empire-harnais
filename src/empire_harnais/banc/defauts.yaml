@@ -1,0 +1,40 @@
+# Valeurs par défaut du module banc (paquet A5). Le fichier empire.yaml de l'utilisateur gagne.
+# Les chemins (chemins.empire, chemins.personnel, chemins.banc_cache) sont ceux de
+# docs/INTERFACES.md § 4 ; ils ne sont pas répétés ici.
+banc:
+  # Les armes dont le banc existe : le Juriste et la Forge d'abord (le registre des décisions, point 3).
+  # Les autres s'ajoutent à leur recrutement (EX-078).
+  armes: [juriste, forge]
+
+  # Le fichier des phrases-pièges, dans <chemins.banc_cache>/<arme>/ (EX-079).
+  fichier_pieges: pieges.txt
+
+  # Les marqueurs de verdict de notation (EX-079) : les champs des rapports de rejeu du
+  # banc (format dans ~/empire/Bibliotheque/Banc/README.md) et les phrases qui citent le correcteur
+  # (reprise du « never write the grader expects » de Harness²). Comparés après
+  # normalisation : casse, accents, espaces et balisage Markdown ne comptent pas.
+  marqueurs:
+    - verdict_banc
+    - taux_reussite
+    - cas_reussis
+    - cas_echoues
+    - grille_notation
+    - le correcteur attend
+    - la grille attend
+    - the grader expects
+
+  # Expressions régulières appliquées au texte normalisé (minuscules, sans accents) :
+  # l'identifiant d'un cas d'épreuve n'a rien à faire dans une doctrine.
+  motifs:
+    - '\bbanc-[a-z0-9]+-[0-9]{3}\b'
+
+  # Au-delà, une fiche n'est pas lue : elle est refusée comme non vérifiable.
+  taille_max_octets: 2000000
+
+  # V2-8 : le banc de l'orchestratrice (banc/orchestrateur_base.py, défauts du code).
+  orchestrateur:
+    essais: 3
+    champs: [terrain, niveau, urgence, playbook, proprietaire, porte_monarque, intensite_controle]
+    formes: [parallele, sequentiel, essais_paralleles, lots_paralleles]
+    dossier_instance: null         # null : <chemins.empire>/Banc/visible/orchestrateur/cas
+    rejeux: null                   # null : <chemins.empire>/Banc/visible/orchestrateur/rejeux

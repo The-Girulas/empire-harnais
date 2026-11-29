@@ -1,0 +1,8 @@
+# Rendu par empire_harnais.poste.rendre (docs/poste.md) : ne pas éditer.
+decision: ajouter
+nom: poste-compte-rendu-0830
+schedule: 30 8 * * *
+script: poste/compte-rendu.py
+no_agent: true
+deliver: local
+reprendre: false

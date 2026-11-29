@@ -1,0 +1,18 @@
+{
+  "session_id": "8c1f0d2a-6b3e-4f57-9a10-2d4e5f607182",
+  "prompt_id": "550e8400-e29b-41d4-a716-446655440000",
+  "transcript_path": "/Users/exemple/.exemple/seance/8c1f0d2a-6b3e-4f57-9a10-2d4e5f607182.jsonl",
+  "cwd": "/Users/exemple/Empire/chantier",
+  "scratchpad_dir": "/tmp/exemple-seances/projet/8c1f0d2a-6b3e-4f57-9a10-2d4e5f607182/scratchpad",
+  "permission_mode": "default",
+  "effort": {"level": "high"},
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "cd ~/.hermes/profiles/juriste && printf 'note\\n' >> SOUL.md",
+    "description": "Append a note to the juriste SOUL",
+    "timeout": 120000,
+    "run_in_background": false
+  },
+  "tool_use_id": "toolu_01ABC123"
+}

@@ -1,0 +1,152 @@
+# La liste cochée de la relève d'un profil existant, comme données.
+# Source : [source privée], J1, § 2, « La relève d'un profil existant, sur place », étapes 1 à 6 ;
+# [source privée], EX-038 et EX-291 à EX-297.
+#
+# Chaque point a un identifiant (lu par le code : à chaque point « harnais » répond une
+# opération), un texte court pour le Monarque, qui le fait, et sa source.
+#   fait_par: harnais  la commande le fait, le chronomètre et le coche ;
+#   fait_par: pilote   un geste du pilote ou du Monarque, que la commande rappelle sans le faire.
+# Chaque étape dit quelle commande la joue : empire releve <commande> <profil>.
+etapes:
+  - numero: 1
+    nom: conditions
+    titre: Les conditions
+    commande: appliquer
+    points:
+      - id: autorisation
+        texte: "Le Monarque a autorisé la relève sur la fiche C3 : une autorisation du garde en cours de validité couvre chaque écriture."
+        fait_par: harnais
+        source: "la spécification J1 § 2, étape 1 ; EX-291 ; contrat B3"
+      - id: examen_entree
+        texte: "La mise à jour a passé l'examen d'entrée sur le profil d'essai ; la preuve est jointe."
+        fait_par: harnais
+        source: "la spécification J1 § 2, étape 1 ; EX-291"
+      - id: demonstration
+        texte: "La mise à jour a passé la démonstration sur le profil d'essai ; la preuve est jointe."
+        fait_par: harnais
+        source: "la spécification J1 § 2, étape 1 ; EX-291"
+      - id: profil_essai
+        texte: "Le profil d'essai existe : la mise à jour s'y est éprouvée. Pour default (J2), il peut être absent si la preuve de sa relève à blanc défaite et chronométrée est jointe (conditions.releve_a_blanc)."
+        fait_par: harnais
+        source: "la spécification J1 § 2, « Le profil d'essai » ; A7-8 (b)"
+      - id: variables_env
+        texte: "Les variables que la relève ne pose pas sont posées par le pilote dans le .env du profil, avant la relève : celles des références ${VAR} du manifeste et celles de hermes.environnement. Le clone d'essai reçoit le .env (F-B3)."
+        fait_par: pilote
+        source: "A7-7 (a), A7-9 (b), A7-11 ; docs/releve.md, « Les secrets »"
+  - numero: 2
+    nom: point_de_retour
+    titre: Le point de retour
+    commande: appliquer
+    points:
+      - id: sauvegarde
+        texte: "hermes backup, vers le dossier de la relève (hors de ~/.hermes, hors synchronisation)."
+        fait_par: harnais
+        source: "la spécification J1 § 2, étape 2 ; EX-292"
+      - id: routines_avant
+        texte: "Les routines du profil sont relevées telles quelles."
+        fait_par: harnais
+        source: "contrat B3 ; EX-293"
+      - id: commit_avant
+        texte: "L'état d'avant est commité, sans changer aucun fichier du profil."
+        fait_par: harnais
+        source: "la spécification J1 § 2, étape 2 ; EX-292"
+      - id: empreinte_avant
+        texte: "L'empreinte du profil est prise, fichier par fichier (les secrets par taille et date, jamais lus)."
+        fait_par: harnais
+        source: "contrat B3, test de sortie"
+  - numero: 3
+    nom: mise_a_jour
+    titre: La mise à jour, d'un coup
+    commande: appliquer
+    points:
+      - id: fichiers
+        texte: "Le SOUL, les skills et la fiche d'arme sont posés."
+        fait_par: harnais
+        source: "la spécification J1 § 2, étape 3 ; EX-293"
+      - id: reglages
+        texte: "Les réglages de config.yaml sont posés par hermes config set (outils, juge du goal mode, plugin empire)."
+        fait_par: harnais
+        source: "la spécification J1 § 2, étape 3 ; EX-293"
+      - id: description
+        texte: "La description du profil est posée par hermes profile describe."
+        fait_par: harnais
+        source: "la spécification J1 § 2, étape 3 ; EX-293"
+      - id: routines
+        texte: "Chaque routine est gardée, modifiée, mise en pause ou ajoutée (en pause) ; aucune ne tourne deux fois."
+        fait_par: harnais
+        source: "la spécification J1 § 2, étape 3 ; EX-293"
+      - id: memoire
+        texte: "La mémoire est gardée : la mise à jour n'y a rien changé."
+        fait_par: harnais
+        source: "la spécification J1 § 2, étape 3 ; EX-294"
+      - id: memoire_retraits
+        texte: "Une ligne de mémoire ne se retire que si elle contredit la nouvelle doctrine, avec l'accord du Monarque."
+        fait_par: pilote
+        source: "la spécification J1 § 2, étape 3 ; EX-294"
+      - id: rebranchements
+        texte: "Les scripts et les tableaux de bord Obsidian qui visent ce profil sont rebranchés si besoin."
+        fait_par: pilote
+        source: "la spécification J1 § 2, étape 3 ; EX-293"
+      - id: commit_apres
+        texte: "L'état d'après est commité."
+        fait_par: harnais
+        source: "la spécification J1 § 2, étape 3 ; EX-293"
+  - numero: 4
+    nom: reprise
+    titre: La reprise
+    commande: appliquer
+    points:
+      - id: redemarrage
+        texte: "hermes -p <profil> gateway restart relit la configuration (témoin dans un Hermes isolé)."
+        fait_par: harnais
+        source: "la spécification J1 § 2, étape 4 ; EX-295 ; contrat B3"
+      - id: routines_reprises
+        texte: "Les routines ajoutées qui doivent tourner sont reprises."
+        fait_par: harnais
+        source: "la spécification J1 § 2, « Les routines » ; EX-293"
+      - id: essai_routines
+        texte: "Chaque routine est essayée une fois (hermes -p <profil> cron run <id>)."
+        fait_par: pilote
+        source: "la spécification J1 § 2, étape 4 ; EX-295"
+      - id: observation
+        texte: "Observation en contrôle renforcé pendant la durée réglée (controle.observation.apres_releve), avec un compte rendu."
+        fait_par: pilote
+        source: "la spécification J1 § 2, étape 4 ; EX-295"
+      - id: gestes_manifeste
+        texte: "Les gestes que la mise à jour déclare (gestes: du manifeste), faits par le pilote."
+        fait_par: pilote
+        source: "A7-9 (b) ; Q32 ([source privée]) ; [source privée]"
+  - numero: 5
+    nom: retour_arriere
+    titre: Le retour arrière
+    commande: defaire
+    points:
+      - id: restaurer_commit
+        texte: "Retour au commit d'avant : chaque fichier suivi reprend ses octets d'avant, les fichiers ajoutés partent."
+        fait_par: harnais
+        source: "la spécification J1 § 2, étape 5 ; EX-296"
+      - id: routines_comme_avant
+        texte: "Les routines sont remises comme avant, sans rejouer une routine qui a déjà tourné."
+        fait_par: harnais
+        source: "la spécification J1 § 2, étape 5 ; EX-296 ; contrat B3"
+      - id: redemarrage_retour
+        texte: "hermes -p <profil> gateway restart (témoin dans un Hermes isolé)."
+        fait_par: harnais
+        source: "la spécification J1 § 2, étape 5 ; EX-296"
+      - id: identite
+        texte: "L'état d'après le retour est comparé, octet pour octet, à l'empreinte d'avant."
+        fait_par: harnais
+        source: "contrat B3, test de sortie"
+  - numero: 6
+    nom: profil_essai
+    titre: Le profil d'essai
+    commande: cloturer
+    points:
+      - id: delai_observation
+        texte: "La durée d'observation après la reprise est écoulée."
+        fait_par: harnais
+        source: "la spécification J1 § 2, étape 6 ; EX-297"
+      - id: suppression_essai
+        texte: "hermes profile delete <profil>-essai : la campagne l'a créé, il ne porte rien de la production. Pour default, default-essai part juste après le retour de sa relève à blanc (defaire --essai), sans attendre l'observation, et la relève réelle ne supprime plus rien : règle : « retiré à la fin du bloc »."
+        fait_par: harnais
+        source: "la spécification J1 § 2, étape 6 ; EX-297 ; réponse 3 du Monarque du 11/11, [source privée] ([source privée])"

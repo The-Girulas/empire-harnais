@@ -1,0 +1,12 @@
+# Le coût du Contrôleur par jour (AP35) : pulse couts, flux, cartes et envoi, sans plafond pendant
+# l'observation (décision « Plafond », [source privée]).
+# Le script se résout sous $HERMES_HOME/scripts/ (cron.md:932 de Hermes installé) et tourne sans
+# argument (docs/lanceurs.md du harnais). Sans agent : le script seul, sa sortie livrée telle
+# quelle. Née en pause (reprendre: false) : un geste de reprise au bloc, écrit au contrat.
+decision: ajouter
+nom: pulse-couts
+schedule: "every 1d"
+script: pulse-couts/pulse-couts.py
+no_agent: true
+deliver: local
+reprendre: false

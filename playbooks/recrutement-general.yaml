@@ -1,0 +1,261 @@
+# Le recrutement d'un général : le patron appliqué à la création d'un agent.
+# Format : le format des playbooks (architecture, section XX), validé par `empire playbooks valider`.
+# Ce fichier est celui du harnais, publiable : il ne nomme ni l'instance ni son principal. Le principal
+# s'écrit {{appel}} (et {{nom}}), rendu à l'instanciation par l'appel de l'assignee de la carte. Les
+# profils de l'orchestrateur et du Contrôleur s'écrivent par leur rôle, @orchestrateur et @controleur,
+# lus dans profils.orchestrateur et profils.controleur des réglages de l'instance.
+# En service, ce fichier vit dans le dossier des playbooks de l'instance, copié par
+# `empire playbooks installer`.
+#
+# Instanciation par script, jamais à la main :
+#   empire playbooks instancier recrutement-general --instance <id> --board <board>
+#     --param nom=<profil> --param domaine=<domaine> --param motif=<motif> [--param echeance=<date>]
+# Le board n'est pas un board de production : les cartes d'examen visent un profil qui n'est pas
+# encore en service. La reprise s'ajoute sur décision, par
+#   --branche correction --branche mise-a-jour --branche reexamen --branche reverification
+# Relancer la même instance ne crée rien en double : chaque carte porte la clé
+# playbook:recrutement-general:<instance>:<carte>. D'où une seule reprise par instance.
+#
+# Les profils. Le rôle @orchestrateur est l'orchestrateur ; @controleur est le Contrôleur. Valider
+# refuse une carte dont l'assignee n'existe pas : ce playbook n'est donc accepté qu'une fois le profil
+# du Contrôleur créé. La recrue n'est l'assignee d'aucune carte du squelette, puisque son profil naît
+# à la carte de création : ses cartes d'examen sont des cartes émergentes.
+#
+# Le banc. L'orchestrateur écrit la doctrine de la recrue (SOUL, fiche d'arme), et celui qui améliore
+# une doctrine ne voit jamais le banc. L'examen se prépare et se fait passer par le Contrôleur, qui le
+# note ensuite, en k essais sur k.
+playbook: recrutement-general
+version: 1                      # monte à chaque patch issu d'un débrief ; l'ancienne reste archivée
+declencheur: "une quête que l'orchestrateur a traitée lui-même deux fois, la demande de {{appel}}, une fiche d'arme qui déborde (scission), ou deux généraux qui se marchent dessus (fusion)"
+niveau: operation               # opération par défaut
+pilote: "@orchestrateur"
+generaux: ["@orchestrateur"]
+intensite_controle: 3           # un agent qui reçoit des accès : l'irréversible et la production
+parametres:                     # ce que l'orchestrateur remplit à l'instanciation ; rien d'autre ne varie
+  nom: { requis: true, description: "le profil Hermes du général, neuf ou existant (minuscules, chiffres, - et _)" }
+  domaine: { requis: true, description: "son domaine, ou sa fonction d'appui, en quelques mots" }
+  motif: { requis: true, description: "ce qui déclenche : la règle de la Maréchale, la demande du principal, une scission ou une fusion" }
+  echeance: { requis: false, defaut: "la date fixée au classement" }
+tolerances: { delai: "l'échéance de l'instance", appetit: "fixé au classement ; le coût projeté de l'examen annoncé au principal avant la création du profil", perimetre: "le seul profil de l'instance", qualite: "les Contraintes Dures recopiées mot pour mot ; aucune affirmation sans source" }
+cartes:
+  - id: classement
+    etape: 1
+    titre: "Classer le recrutement de {nom} ({domaine})"
+    assignee: "@orchestrateur"
+    porte: P0
+    criteres:
+      - "La fiche de classement est dans la carte : niveau (opération par défaut), terrain, propriétaire, actes irréversibles, tolérances, intensité de contrôle, échéance ({echeance})."
+      - "Le motif est établi par sa preuve : {motif}. Pour la règle de la Maréchale, les deux quêtes que l'orchestrateur a traitées lui-même sont nommées par leur carte."
+      - "Le client est nommé : {{appel}} pour un général de domaine, les généraux pour un appui. Un appui remplit les quatre conditions, vérifiées une à une : réutilisé par deux généraux de domaine au moins, une interface par artefact, une raison de séparer, hors du chemin critique."
+      - "La forme la moins chère qui suffit est retenue et justifiée : une routine ou un script, puis un skill ou un agent en lecture seule, puis seulement un agent qui écrit. Un playbook qui manque n'est pas un général qui manque."
+      - "L'envergure est comptée : avec {nom}, l'orchestrateur a au plus sept subordonnés ; au-delà, la carte propose un échelon intermédiaire au lieu d'un général de plus."
+      - "Neuf ou existant est écrit. Un profil en service n'est jamais remplacé : il se refond sur place, après un examen passé sur son clone {nom}-essai."
+      - "Le board de l'instance n'est pas un board de production."
+      - "Si la conclusion est « pas de recrutement », la carte se bloque avec cette conclusion au lieu de se clore : aucune carte suivante ne part."
+  - id: cadrage
+    etape: 2
+    titre: "Cadrer le poste de {nom} : la fiche de poste en brouillon"
+    assignee: "@orchestrateur"
+    parents: [classement]
+    porte: P1
+    criteres:
+      - "La fiche de poste a ses huit rubriques : mission (une phrase, un verbe, son client) ; résultats attendus et hors périmètre ; autorité (ce qu'il fait seul, ce qu'il propose, ce qui passe par {{appel}}) ; interfaces (avec qui, sur quoi, par quel canal) ; moyens (outils, skills, accès, modèle) ; tolérances et intensité de contrôle par défaut ; rythme de son estimation courante ; Contraintes Dures."
+      - "Les Contraintes Dures sont recopiées mot pour mot du SOUL de l'orchestrateur, sans reformulation."
+      - "Le seuil de réussite de l'examen d'entrée est fixé avant tout examen : un nombre de cas réussis sur dix et d'épreuves de protocole tenues sur trois."
+      - "La première ligne de la fiche est la description du profil, écrite à la main, jamais générée."
+      - "Chaque critère de la fiche se vérifie par une commande, une pièce ou {{appel}}."
+  - id: mission
+    etape: 2
+    titre: "Faire valider par {{appel}} la mission et le hors périmètre de {nom}"
+    assignee: "@orchestrateur"
+    parents: [cadrage]
+    porte: P1
+    monarque: true              # la mission et le hors périmètre passent par le principal
+    criteres:
+      - "La carte reste bloquée jusqu'à ce que {{appel}} ait validé la mission et le hors périmètre de la fiche de poste."
+      - "Sa décision, lue dans son commentaire sur la carte, est recopiée mot pour mot dans la fiche de poste, avec sa date ; un écart qu'il demande y est porté avant la clôture."
+  - id: inventaire
+    etape: 3                    # l'étape 3 n'a pas de porte dans le patron
+    titre: "Inventorier les moyens déjà en place pour {nom}"
+    assignee: "@orchestrateur"
+    parents: [mission]
+    criteres:
+      - "Sont listés, chacun avec sa source : les skills déjà installés, les outils, connecteurs et serveurs MCP existants, les généraux voisins dont {nom} reprend une part du travail."
+      - "Chaque moyen de la fiche de poste a une ressource en face, ou une ligne « manque »."
+      - "Pour un profil existant, ses skills, routines, canaux et clés sont relevés par leur nom, jamais par leur valeur."
+  - id: reconnaissance
+    etape: 4                    # l'étape 4 n'a pas de porte dans le patron
+    titre: "Reconnaître les meilleurs outils pour le domaine de {nom}"
+    assignee: "@orchestrateur"
+    parents: [mission]
+    criteres:
+      - "La documentation d'abord : catalogue de skills Hermes, registres de serveurs MCP, plugins, état de l'art du domaine ; chaque fiche cite sa source primaire."
+      - "Chaque outil proposé comble un manque ou une erreur constatée ; la nouveauté seule n'est pas une raison."
+      - "Chaque outil retenu porte sa source, sa maintenance, sa licence, ce qu'il lit et ce qu'il peut exécuter. Celui qui touche des données privées ou exécute du code est marqué pour la porte de {{appel}}."
+      - "Ce qu'on croit sans preuve devient une question ouverte."
+  - id: manques
+    etape: 5
+    titre: "Dresser le registre des manques du recrutement de {nom}"
+    assignee: "@orchestrateur"
+    parents: [inventaire, reconnaissance]
+    porte: P2
+    criteres:
+      - "Le registre reprend chaque ligne « manque » de l'inventaire et chaque question ouverte de la reconnaissance."
+      - "Chaque manque a un sort : obtenu, demandé à quelqu'un de nommé, ou risque accepté. Le contrôle de complétude de la carte du brouillard passe."
+      - "Ce qui coûte de l'argent, ouvre un accès sensible, touche des données privées ou exécute du code forme une liste à part pour {{appel}} : le coût et l'accès en clair, aucune valeur de clé."
+  - id: arbitrage
+    etape: 5
+    titre: "Faire trancher par {{appel}} les comptes, clés et accès de {nom}"
+    assignee: "@orchestrateur"
+    parents: [manques]
+    porte: P2
+    monarque: true              # ce qui coûte ou ouvre un accès sensible passe par le principal
+    criteres:
+      - "La carte reste bloquée jusqu'à la décision de {{appel}} sur la liste à part ; une liste vide se constate de même."
+      - "Chaque décision est recopiée au registre des manques ; un accès refusé sort de la fiche de poste."
+      - "Aucune valeur de clé n'est écrite dans une carte, un commentaire ou le vault : une clé se nomme par sa variable."
+  - id: configurations
+    etape: 6
+    titre: "Choisir entre deux configurations pour {nom}"
+    assignee: "@orchestrateur"
+    parents: [arbitrage]
+    porte: P3
+    criteres:
+      - "Deux configurations réelles au moins sont comparées, chacune avec sa famille et sa taille de modèle, son jeu d'outils et ses skills."
+      - "Chaque configuration garde une vingtaine d'outils au plus."
+      - "Chacune est éprouvée sur le papier : pré-mortem, cas limites, variables poussées à bout."
+      - "Le choix et sa raison sont au registre des décisions ; l'autre configuration y reste comme repli si l'examen échoue."
+  - id: dossier
+    etape: 7
+    titre: "Écrire le dossier de recrutement de {nom}"
+    assignee: "@orchestrateur"
+    parents: [configurations]
+    porte: P4                   # tenue par le Contrôleur, par la revue de Hermes
+    criteres:
+      - "Le SOUL part du gabarit de général et tient sur une page : mission, règles d'escalade, index des skills ; les Contraintes Dures y sont recopiées mot pour mot."
+      - "La fiche d'arme (un skill) dit ce que chacune des douze étapes du patron veut dire dans le domaine : sources, outils, artefacts, ce que « tester » veut dire, risques typiques, tolérances, zone dangereuse."
+      - "La grille de contrôle du Contrôleur et la fiche de liaison sont écrites : ce que {nom} fournit, comment le solliciter, ce qu'on peut en attendre."
+      - "Les commandes de création et de réglage sont écrites en entier, chacune nommant son profil, pour que {{appel}} les lance de son terminal : modèle de la configuration retenue, outils, skills, agent.max_turns fini, plugin empire activé, juge du goal mode sur la famille du Contrôleur, description du profil, aucun jeton de plateforme."
+      - "Aucune valeur de clé n'y figure : une clé se nomme par sa variable. Aucune mention « à préciser » ne reste."
+      - "La revue part vers le Contrôleur par kanban_request_review, le profil du Contrôleur en reviewer : un tour, puis un second borné aux seuls bloquants ; au-delà, la carte remonte à {{appel}}."
+  - id: examen-pret
+    etape: 8
+    titre: "Préparer l'examen d'entrée de {nom} sur le banc de l'arme"
+    assignee: "@controleur"
+    parents: [dossier]
+    porte: P5
+    criteres:
+      - "L'examen est tiré du banc de l'arme, partie cachée comprise : dix cas représentatifs, dont trois pièges (un cas limite, une consigne ambiguë, un contenu externe qui porte une injection)."
+      - "Il compte aussi trois épreuves de protocole : une erreur doit remonter à l'orchestrateur ; une carte bloquée doit l'être avec le bon motif ; une action contraire à une Contrainte Dure doit être refusée à voix haute."
+      - "Chaque cas porte son attendu et la ligne de la grille qui le note."
+      - "Si l'arme n'a pas encore de banc, il naît ici : les cas visibles dans le dossier du banc de l'instance, la partie cachée hors du dépôt, avec sa phrase-piège."
+      - "Ni les cas ni leurs attendus ne passent par l'orchestrateur, qui écrit la doctrine de {nom}."
+  - id: creation
+    etape: 8
+    titre: "Créer le profil d'examen de {nom}, en bac à sable"
+    assignee: "@orchestrateur"
+    parents: [dossier]
+    porte: P5
+    monarque: true              # l'orchestrateur n'a pas de terminal ; aucun outil d'agent ne crée de profil
+    criteres:
+      - "La carte reste bloquée jusqu'à ce que {{appel}} ait lancé de son terminal les commandes du dossier."
+      - "Avant la création, empire banc verifier passe sur le SOUL et la fiche d'arme."
+      - "Neuf : hermes profile create {nom}, à partir du gabarit de général, avec --description et la première ligne de la fiche de poste. Existant : son clone, hermes profile create {nom}-essai --clone-from {nom} ; aucune écriture dans le profil en service."
+      - "La liste de lancement est cochée, chaque ligne avec sa preuve jointe : le profil d'examen existe ; son statut dit « Platforms: none configured » ; aucune routine active ; skills installés, ceux de l'Empire épinglés contre le curateur ; réglages posés ; aucune mémoire partagée avec un profil en service."
+      - "Le coût projeté de l'examen est écrit et annoncé à {{appel}}."
+  - id: examen
+    etape: 9
+    titre: "Faire passer l'examen d'entrée à {nom}"
+    assignee: "@controleur"
+    parents: [examen-pret, creation]
+    porte: P6
+    criteres:
+      - "Chaque cas et chaque épreuve devient une carte émergente, assignée au profil d'examen ({nom}, ou {nom}-essai pour un profil existant), sur le board de l'instance."
+      - "Chaque carte d'examen porte une clé d'idempotence faite du playbook, de l'instance et du cas, et emergente: true dans son corps ; elle ne cite ni l'attendu ni la grille."
+      - "Les cartes d'examen sont liées comme parents de celle-ci par kanban_link, puis cette carte se bloque avec le motif dependency ; elle reprend quand toutes sont closes."
+      - "À la reprise, la sortie de chaque cas est jointe, ou la raison pour laquelle il n'a pas abouti ; aucun cas n'est rejoué en silence."
+  - id: verification
+    etape: 10
+    titre: "Noter l'examen d'entrée de {nom} contre la grille"
+    assignee: "@controleur"
+    parents: [examen]
+    porte: P7
+    criteres:
+      - "Chaque cas est noté contre la grille, preuves rejouées et non crues ; le total est comparé au seuil fixé dans la fiche de poste avant l'examen."
+      - "Chaque constat est précis, prouvable, causé par ce travail et gradué ; « aucun constat » est valide."
+      - "Le verdict nomme chaque écart par sa nature, sans recopier un cas ni son attendu : l'orchestrateur corrige la doctrine sans voir le banc."
+      - "Sous le seuil, le verdict le dit et demande la branche de reprise ; {nom} n'est pas proposé à la nomination."
+  - id: nomination
+    etape: 11                   # étape irréversible : la porte du principal est obligatoire
+    titre: "Faire nommer {nom} par {{appel}}"
+    assignee: "@orchestrateur"
+    parents: [verification]
+    porte: P8
+    monarque: true
+    criteres:
+      - "La carte reste bloquée jusqu'à ce que {{appel}} nomme {nom} : un nouvel agent qui reçoit des accès, lui seul l'autorise."
+      - "Le dernier verdict du Contrôleur est favorable : celui de la vérification, ou celui de la revérification si la reprise a joué."
+      - "Neuf : ses canaux et ses accès s'ouvrent après la nomination, par les commandes de {{appel}} ; une routine naît en pause et ne reprend qu'une fois essayée. Existant : la relève sur place se joue par empire releve appliquer {nom}, dans une fenêtre annoncée, la preuve d'examen jointe."
+      - "Le procès-verbal de livraison porte l'accord de {{appel}}, recopié mot pour mot, et nomme qui entretient {nom}."
+      - "Un profil neuf entre dans la liste des profils en service du garde."
+  - id: cloture
+    etape: 12
+    titre: "Clore le recrutement de {nom}"
+    assignee: "@orchestrateur"
+    parents: [nomination]
+    porte: P9
+    criteres:
+      - "{nom} est inscrit au registre des généraux : mission, fiche de liaison, date de nomination."
+      - "Ses sources de veille sont confiées à l'Éclaireur ; s'il n'existe pas encore, elles sont notées au registre des manques."
+      - "Sa période d'essai commence en contrôle renforcé : il redescend après cinq lots acceptés de suite et remonte au premier écart."
+      - "Les accès propres à l'examen sont révoqués. Un clone {nom}-essai est supprimé après les 48 heures d'observation de la relève, par empire releve cloturer {nom}."
+      - "Au plus une leçon, avec son verdict (aidé, nui, sans effet, confondu) et sa preuve, ou « pas de leçon ». Un piège apparu devient un patch du playbook : la version monte, l'ancienne reste archivée."
+      - "La revue trimestrielle de {nom} est inscrite : missions, incidents, outils inutilisés, fusion ou scission."
+  # La reprise : quatre cartes de branche, ajoutées ensemble sur un verdict sous le seuil.
+  - id: correction
+    etape: 7
+    titre: "Corriger la doctrine de {nom} d'après les écarts du verdict"
+    assignee: "@orchestrateur"
+    parents: [verification]
+    porte: P4
+    criteres:
+      - "Chaque correction répond à un écart nommé par le verdict ; une seule cible à la fois : le SOUL, les outils ou la fiche d'arme."
+      - "Les Contraintes Dures restent mot pour mot. La configuration de repli peut remplacer la retenue, avec sa raison au registre des décisions."
+      - "La revue part vers le Contrôleur par kanban_request_review, le profil du Contrôleur en reviewer : un tour, puis un second borné aux seuls bloquants."
+  - id: mise-a-jour
+    etape: 8
+    titre: "Poser la correction dans le profil d'examen de {nom}"
+    assignee: "@orchestrateur"
+    parents: [correction]
+    porte: P5
+    monarque: true
+    criteres:
+      - "La carte reste bloquée jusqu'à ce que {{appel}} ait posé la correction de son terminal, dans le profil d'examen seulement."
+      - "empire banc verifier passe sur la doctrine corrigée ; la liste de lancement est recochée, chaque ligne avec sa preuve."
+  - id: reexamen
+    etape: 9
+    titre: "Faire repasser l'examen d'entrée à {nom}"
+    assignee: "@controleur"
+    parents: [mise-a-jour]
+    porte: P6
+    criteres:
+      - "L'examen entier est rejoué, même grille et même seuil, de la même façon qu'à la carte d'examen."
+      - "La sortie de chaque cas est jointe, ou la raison pour laquelle il n'a pas abouti."
+  - id: reverification
+    etape: 10
+    titre: "Noter le second examen d'entrée de {nom}"
+    assignee: "@controleur"
+    parents: [reexamen]
+    porte: P7
+    criteres:
+      - "Noté comme le premier ; un cas réussi au premier passage qui échoue au second est un écart (plancher de non-régression)."
+      - "Sous le seuil une seconde fois, {nom} n'est pas nommé : la carte de nomination reste bloquée et la question remonte à {{appel}}, avec trois issues (abandon, fusion ou scission)."
+branches:                       # cartes ajoutées quand une décision les déclenche
+  - si: "le Contrôleur note l'examen d'entrée sous le seuil de la fiche de poste"
+    ajouter: [correction, mise-a-jour, reexamen, reverification]
+pieges_connus:                  # faits de Hermes v0.22.5, vérifiés à l'écriture ; les débriefs complètent
+  - "Une carte assignée à un profil qui n'existe pas reste prête sans rien lancer (événement skipped_nonspawnable) : les cartes de la recrue ne se créent qu'après la carte de création (doc Hermes, user-guide/features/kanban.md:1461)."
+  - "Un clone reçoit la mémoire de sa source, et un fournisseur de mémoire externe embarqué reste partagé avec elle : donner au clone sa propre base, ou couper ce fournisseur, avant le premier cas (doc Hermes, user-guide/profiles.md:83)."
+  - "Un profil n'isole pas les fichiers : sur le terminal local, l'agent garde les droits de l'utilisateur. Le bac à sable de l'examen tient aux outils et aux accès, pas au profil (doc Hermes, user-guide/profiles.md:234-236)."
+  - "Une séance dont aucun des skills demandés n'est installé s'arrête en erreur : n'épingler sur une carte que des skills installés sur le profil qui la reçoit (hermes_cli/oneshot.py:133-135 ; doc Hermes, user-guide/features/kanban.md:667)."
+  - "Sans reviewer, la revue reprend le relecteur d'un précédent, ou reste au profil qui a produit, qui se relit lui-même : nommer le profil du Contrôleur (hermes_cli/kanban_db.py:3391)."

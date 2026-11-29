@@ -1,0 +1,355 @@
+{
+ "jobs": [
+  {
+   "id": "a0c744c3f4c9",
+   "name": "reflow-resolution",
+   "schedule": {
+    "kind": "interval",
+    "minutes": 30,
+    "display": "every 30m"
+   },
+   "schedule_display": "every 30m",
+   "enabled": false,
+   "state": "paused",
+   "paused_at": "2026-06-09T14:14:44.014017+02:00",
+   "no_agent": false,
+   "script": null,
+   "model": null,
+   "provider": null,
+   "skills": [
+    "skill-agenda"
+   ],
+   "skill": "skill-agenda",
+   "workdir": null,
+   "deliver": "local"
+  },
+  {
+   "id": "c8906722d3e0",
+   "name": "nettoyeur-graphique",
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 9 2 * *",
+    "display": "0 9 2 * *"
+   },
+   "schedule_display": "0 9 2 * *",
+   "enabled": false,
+   "state": "paused",
+   "paused_at": "2026-10-28T12:01:14.019452+01:00",
+   "no_agent": false,
+   "script": null,
+   "monitor_script": null,
+   "monitor_url": null,
+   "model": null,
+   "provider": null,
+   "skills": [
+    "nettoyeur-graphique"
+   ],
+   "skill": "nettoyeur-graphique",
+   "workdir": "/Users/exemple/Dossiers",
+   "deliver": "local"
+  },
+  {
+   "id": "5746af08dbf3",
+   "name": "Relances + détecteurs de dérive (scan PROJETS)",
+   "schedule": {
+    "kind": "cron",
+    "expr": "15 8 * * *",
+    "display": "every day at 08:15"
+   },
+   "schedule_display": "every day at 08:15",
+   "enabled": true,
+   "state": "scheduled",
+   "paused_at": null,
+   "no_agent": false,
+   "script": null,
+   "monitor_script": null,
+   "monitor_url": null,
+   "model": "z-ai/glm-5.3-flash",
+   "provider": "openrouter",
+   "skills": [],
+   "skill": null,
+   "workdir": null,
+   "deliver": "local"
+  },
+  {
+   "id": "f723721da313",
+   "name": "Garde des coûts IA (alerte si jour ou moyenne 7j > $8)",
+   "schedule": {
+    "kind": "cron",
+    "expr": "15 9 * * *",
+    "display": "every day at 09:15"
+   },
+   "schedule_display": "every day at 09:15",
+   "enabled": true,
+   "state": "scheduled",
+   "paused_at": null,
+   "no_agent": true,
+   "script": "cost-watchdog.py",
+   "monitor_script": null,
+   "monitor_url": null,
+   "model": null,
+   "provider": null,
+   "skills": [],
+   "skill": null,
+   "workdir": null,
+   "deliver": "all"
+  },
+  {
+   "id": "8a1799f6634f",
+   "name": "Veille emploi GATE (deterministe, 0 LLM si rien de neuf)",
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 8-20/2 * * *",
+    "display": "0 8-20/2 * * *"
+   },
+   "schedule_display": "0 8-20/2 * * *",
+   "enabled": false,
+   "state": "paused",
+   "paused_at": "2026-10-28T12:01:14.728388+01:00",
+   "no_agent": false,
+   "script": "veille_gate.sh",
+   "monitor_script": "veille_gate.sh",
+   "monitor_url": null,
+   "model": null,
+   "provider": null,
+   "skills": [
+    "freelance/judge-fit",
+    "freelance/write-proposal",
+    "freelance/memory-discipline"
+   ],
+   "skill": "freelance/judge-fit",
+   "workdir": "/Users/exemple/src/Officine",
+   "deliver": "local"
+  },
+  {
+   "id": "23bf07797eed",
+   "name": "Journal des coûts 15-min (alerte derive live)",
+   "schedule": {
+    "kind": "interval",
+    "minutes": 15,
+    "display": "every 15m"
+   },
+   "schedule_display": "every 15m",
+   "enabled": true,
+   "state": "scheduled",
+   "paused_at": null,
+   "no_agent": true,
+   "script": "cost-logger.py",
+   "monitor_script": null,
+   "monitor_url": null,
+   "model": null,
+   "provider": null,
+   "skills": [],
+   "skill": null,
+   "workdir": null,
+   "deliver": "local"
+  },
+  {
+   "id": "76ae44ee7a4b",
+   "name": "Digest courriels notables (deterministe, 0 LLM)",
+   "schedule": {
+    "kind": "interval",
+    "minutes": 30,
+    "display": "every 30m"
+   },
+   "schedule_display": "every 30m",
+   "enabled": true,
+   "state": "scheduled",
+   "paused_at": null,
+   "no_agent": true,
+   "script": "mail_digest.py",
+   "monitor_script": null,
+   "monitor_url": null,
+   "model": null,
+   "provider": null,
+   "skills": [],
+   "skill": null,
+   "workdir": null,
+   "deliver": "local"
+  },
+  {
+   "id": "40fa8d1f6b1f",
+   "name": "Archivage sessions agents 23h55 (juriste+poste frais chaque matin)",
+   "schedule": {
+    "kind": "cron",
+    "expr": "55 23 * * *",
+    "display": "55 23 * * *"
+   },
+   "schedule_display": "55 23 * * *",
+   "enabled": true,
+   "state": "scheduled",
+   "paused_at": null,
+   "no_agent": true,
+   "script": "nightly-session-archiver.py",
+   "monitor_script": null,
+   "monitor_url": null,
+   "model": null,
+   "provider": null,
+   "skills": [],
+   "skill": null,
+   "workdir": null,
+   "deliver": "local"
+  },
+  {
+   "id": "682ae95e647c",
+   "name": "Sentinelle des backends (empreintes de mort)",
+   "schedule": {
+    "kind": "interval",
+    "minutes": 30,
+    "display": "every 30m"
+   },
+   "schedule_display": "every 30m",
+   "enabled": true,
+   "state": "scheduled",
+   "paused_at": null,
+   "no_agent": true,
+   "script": "serve-watch.py",
+   "monitor_script": null,
+   "monitor_url": null,
+   "model": null,
+   "provider": null,
+   "skills": [],
+   "skill": null,
+   "workdir": null,
+   "deliver": "all"
+  },
+  {
+   "id": "bd636de8d80c",
+   "name": "Empire Pulse : matière brute (0 token)",
+   "schedule": {
+    "kind": "cron",
+    "expr": "5 8 * * *",
+    "display": "every day at 8:05"
+   },
+   "schedule_display": "every day at 8:05",
+   "enabled": true,
+   "state": "scheduled",
+   "paused_at": null,
+   "no_agent": true,
+   "script": "empire-pulse-report.py",
+   "monitor_script": null,
+   "monitor_url": null,
+   "model": null,
+   "provider": null,
+   "skills": [],
+   "skill": null,
+   "workdir": null,
+   "deliver": "local"
+  },
+  {
+   "id": "3ef477654b2b",
+   "name": "tableau-pouls-refresh",
+   "schedule": {
+    "kind": "interval",
+    "minutes": 60,
+    "display": "every 60m"
+   },
+   "schedule_display": "every 60m",
+   "enabled": true,
+   "state": "scheduled",
+   "paused_at": null,
+   "no_agent": true,
+   "script": "board-refresh.py",
+   "monitor_script": null,
+   "monitor_url": null,
+   "model": null,
+   "provider": null,
+   "skills": [],
+   "skill": null,
+   "workdir": null,
+   "deliver": "local"
+  },
+  {
+   "id": "3712ddc75394",
+   "name": "orion-veilleur",
+   "schedule": {
+    "kind": "interval",
+    "minutes": 10,
+    "display": "every 10m"
+   },
+   "schedule_display": "every 10m",
+   "enabled": true,
+   "state": "scheduled",
+   "paused_at": null,
+   "no_agent": true,
+   "script": "orion-watcher.py",
+   "monitor_script": null,
+   "monitor_url": null,
+   "model": null,
+   "provider": null,
+   "skills": [],
+   "skill": null,
+   "workdir": null,
+   "deliver": "local"
+  },
+  {
+   "id": "58ed2947d6cd",
+   "name": "orion-cron-bridge",
+   "schedule": {
+    "kind": "cron",
+    "expr": "30 8 * * *",
+    "display": "every day at 08:30"
+   },
+   "schedule_display": "every day at 08:30",
+   "enabled": true,
+   "state": "scheduled",
+   "paused_at": null,
+   "no_agent": true,
+   "script": "orion-cron-bridge.py",
+   "monitor_script": null,
+   "monitor_url": null,
+   "model": null,
+   "provider": null,
+   "skills": [],
+   "skill": null,
+   "workdir": null,
+   "deliver": "local"
+  },
+  {
+   "id": "8dcf5749bfc7",
+   "name": "orion-qualificateur",
+   "schedule": {
+    "kind": "interval",
+    "minutes": 30,
+    "display": "every 30m"
+   },
+   "schedule_display": "every 30m",
+   "enabled": false,
+   "state": "paused",
+   "paused_at": "2026-10-28T12:01:15.389827+01:00",
+   "no_agent": false,
+   "script": null,
+   "monitor_script": null,
+   "monitor_url": null,
+   "model": null,
+   "provider": null,
+   "skills": [],
+   "skill": null,
+   "workdir": null,
+   "deliver": "local"
+  },
+  {
+   "id": "6acb6062840b",
+   "name": "Session Archive (export sécurité conversations 48h)",
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 4 * * *",
+    "display": "0 4 * * *"
+   },
+   "schedule_display": "0 4 * * *",
+   "enabled": true,
+   "state": "scheduled",
+   "paused_at": null,
+   "no_agent": true,
+   "script": "session-archive.py",
+   "monitor_script": null,
+   "monitor_url": null,
+   "model": null,
+   "provider": null,
+   "skills": [],
+   "skill": null,
+   "workdir": null,
+   "deliver": "local"
+  }
+ ]
+}

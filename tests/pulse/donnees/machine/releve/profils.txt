@@ -1,0 +1,8 @@
+
+ Profile          Model                        Gateway      Alias        Distribution
+ ───────────────    ───────────────────────────    ───────────    ───────────    ────────────────────
+ ◆default         xiaomi/mimo-v2.6-pro         running      —            —
+  chasseur        xiaomi/mimo-v2.6-pro         running      chasseur     —
+  juriste         xiaomi/mimo-v2.6-pro         running      juriste      —
+  poste           z-ai/glm-5.3-flash           running      poste        —
+

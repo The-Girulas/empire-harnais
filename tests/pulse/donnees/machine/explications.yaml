@@ -1,0 +1,37 @@
+# Explications propres au Mac de l'Empire (paquet A9, 28 octobre 2026).
+# Lues par `empire pulse recenser|ecarts --explications <ce fichier>` (ou pulse.explications).
+# regles : un écart du relevé qui correspond est « expliqué ». changements : la raison d'un
+# changement depuis la base (J0). notes : ce qui a changé sans changer d'identifiant.
+
+# Les agents tiers déclarés par SMAppService (com.docker.helper, com.ollama.ollama) sont
+# expliqués par les règles génériques de src/empire_harnais/pulse/defauts.yaml (pulse.regles).
+regles: []
+
+changements:
+  - cle: "cron_hermes:default:c8906722d3e0"
+    raison: "nettoyeur-graphique mis en pause à la fiche C2 de midi : il aurait écrit et commité dans ~/Dossiers le 2 novembre"
+    source: "JOURNAL.md, 28 octobre, fiche C2 de midi ; fiche-exemple-midi.md"
+  - cle: "cron_hermes:default:8dcf5749bfc7"
+    raison: "orion-qualificateur mis en pause à la fiche C2 de midi : 48 réveils par jour pour rien"
+    source: "JOURNAL.md, 28 octobre, fiche C2 de midi"
+  - cle: "cron_hermes:default:8a1799f6634f"
+    raison: "Veille GATE de default mise en pause à la fiche C2 de midi : doublon de celle du Chasseur"
+    source: "JOURNAL.md, 28 octobre, fiche C2 de midi"
+  - cle: "crontab:mail_digest.py"
+    raison: "ligne commentée à la fiche C2 de midi : doublon de la routine Hermes 76ae44ee7a4b, qui reste"
+    source: "JOURNAL.md, 28 octobre, fiche C2 de midi ; commentaire de la ligne dans crontab -l"
+  - cle: "launchagents:*@.amadeus-disabled-20260616"
+    raison: "déjà rangé à J0 : nommé en toutes lettres dans inventaire-E.md, § 5 (« ancienne passerelle Hermes, passerelle Legacy »)"
+    source: "inventaire-E.md:143"
+  - cle: "launchagents:com.docker.*"
+    raison: "LaunchDaemon tiers de Docker, présent à J0 (fichier du 14 octobre), que J0 ne listait pas : hors Empire"
+    source: "/Library/LaunchDaemons ; inventaire-E.md, § 5"
+  - cle: "launchagents:com.fanvendor.*"
+    raison: "LaunchDaemon tiers de Fan Control, présent à J0 (fichier du 3 mars), que J0 ne listait pas : hors Empire"
+    source: "/Library/LaunchDaemons ; inventaire-E.md, § 5"
+
+notes:
+  - "Hermes est passé de 0.22.1+683 à 0.22.5 le 28 octobre à 11 h 49 (JOURNAL.md, « la mise à jour de Hermes »)."
+  - "Le Ticker du Desktop de J0 (inventaire-E.md, § 6) est recensé sous passerelle:desktop_cron_ticker : il tique les routines dans les backends hermes serve --isolated et se retire, à chaque tic, devant une passerelle vivante (hermes_cli/web_server_app.py:126 ; hermes_cli/web_server.py:81, 115)."
+  - "La catégorie passerelle compte 45 déclencheurs au lieu de 35 (39 tâches internes au lieu de 30, plus le Ticker du Desktop, plus les 5 adaptateurs) : la recherche lit désormais tous les _spawn_supervised de gateway/*.py et les create_task des fonctions de démarrage (reprise automatique des sessions, veilleurs de processus repris, veilleur de reconnexion, battement de boucle, surveillance de la file de livraison, sortie sur inactivité, chien de garde systemd)."
+  - "Le gardien externe (crontab:watchdog.sh) a été réparé à la fiche C2 de midi : même ligne de crontab, script modifié ; il sonde le battement du ticker des routines (JOURNAL.md, fiche C2 de midi)."

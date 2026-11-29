@@ -1,0 +1,20 @@
+# La fiche de création de l'Éclaireur (C8, AP32). Forme fermée de empire creation creer.
+# Elle se joue depuis l'arbre rendu de la recrue (marechale.instance.rendre_profil) : la source est
+# le dossier de la fiche, relative. liaison.md reste au harnais.
+# DO-P1 et DO-P3 ([source privée] de la campagne) : la création reste nue.
+# Aucun réglage de l'instance ici. Le modèle et le fournisseur : Hermes copie le bloc model de la
+# racine dans la recrue à sa création (hermes_cli/profiles.py:778-791). Le terminal,
+# agent.max_turns, le juge du goal mode (modeles.juge_goal, R15) et delegation.model
+# (modeles.soldats) viennent d'empire.yaml, posés par la relève (profils/eclaireur/releve.yaml).
+# La routine de veille, qui porte un script, vient aussi de la relève (AP36) : une fiche de C8 ne
+# crée que des routines à prompt.
+profil: eclaireur
+description: "L'Éclaireur : général d'appui de l'Empire. Il lit chaque semaine les sources que chaque général lui confie et range un brief par général, rubrique outils comprise ; il fait l'état de l'art à l'ouverture d'une campagne, fournit les taux de base d'une décision et contrôle la nouveauté d'une idée. Chaque fait porte la citation exacte de sa source, vérifiée mot pour mot. On le sollicite par une carte du Tableau ; il ne décide, n'installe et n'achète rien."
+source: .
+fichiers:
+  - SOUL.md
+  - skills/empire/fiche-arme-eclaireur/
+  - skills/patron/
+  - skills/empire/crise/
+reglages: {}
+routines: []

@@ -1,0 +1,19 @@
+{
+ "platforms": {
+  "discord": {
+   "state": "connected"
+  },
+  "telegram": {
+   "state": "disconnected"
+  },
+  "chasseur:telegram": {
+   "state": "connected"
+  },
+  "juriste:telegram": {
+   "state": "connected"
+  },
+  "poste:telegram": {
+   "state": "connected"
+  }
+ }
+}

@@ -1,0 +1,7 @@
+# Rendu par empire_harnais.routines.rendre (docs/routines.md) : ne pas éditer.
+id: 682ae95e647c
+decision: modifier
+changements:
+  script: amadeus/relais-serve-watch.py
+  deliver: local
+  failure_deliver: discord

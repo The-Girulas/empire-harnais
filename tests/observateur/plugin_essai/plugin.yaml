@@ -1,0 +1,7 @@
+name: essai-observateur
+version: 0.0.1
+description: "Essai de l'observateur de fin de carte (B4) : branche kanban_task_completed, comme le fera le plugin empire."
+author: Empire (harnais empire-harnais, tests)
+kind: standalone
+provides_hooks:
+  - kanban_task_completed

@@ -1,0 +1,85 @@
+# R68 ([source privée] de la campagne) : les intensités et les règles de passage, sur une
+# séquence simulée, sans modèle.
+#
+#   python -m empire_harnais.controle.simulation --config <empire.yaml> \
+#       --sequence src/empire_harnais/controle/sequences/r68.yaml \
+#       --historique <fichier neuf> [--graine <n>]
+#
+# Avec l'exemple empire.yaml : controle.intensite_initiale_general à renforce,
+# controle.zone_dangereuse à 1.0, controle.echantillon nul, controle.passage d'A3-2.
+# Deux généraux nouveaux. La Poste passe de renforcé à normal (cinq acceptations), de normal
+# à renforcé (deux refus parmi cinq lots), puis à l'arrêt (cinq refus en renforcé) ; cinq
+# acceptations la laissent à l'arrêt. Elle tire en renforcé, en normal et à l'arrêt. Le
+# Juriste reste en renforcé : quatre acceptations ne suffisent pas.
+# Les lots sont des verdicts simulés ; chaque carte n'est tirée qu'une fois.
+description: >-
+  R68 : un général nouveau commence en renforcé ; zone dangereuse à 100 % ; passages vers
+  normal, vers renforcé et à l'arrêt ; l'arrêt ne se quitte par aucune séquence de lots.
+pas:
+  # 1. Deux généraux nouveaux, en renforcé : toute carte d'intensité 1 et toute carte de zone
+  #    dangereuse est tirée ; l'intensité 0 hors zone ne l'est pas ; l'intensité 2 ou 3 va
+  #    à la porte P7.
+  - tirage:
+      - {carte: r68-poste-01, general: poste, categorie: routine, phase: passage}
+      - {carte: r68-poste-02, general: poste, categorie: eclair_reversible, zone_dangereuse: true}
+      - {carte: r68-poste-03, general: poste, categorie: eclair_reversible}
+      - {carte: r68-poste-04, general: poste, categorie: livrable}
+      - {carte: r68-juriste-01, general: juriste, categorie: routine, phase: passage, zone_dangereuse: true}
+      - {carte: r68-juriste-02, general: juriste, categorie: eclair_reversible}
+      - {carte: r68-juriste-03, general: juriste, categorie: juridique, zone_dangereuse: true}
+  # 2. Cinq acceptations de suite en renforcé : controle.passage.vers_normal. Quatre
+  #    acceptations laissent le Juriste en renforcé.
+  - lots:
+      - {general: poste, carte: r68-lot-poste-01, resultat: accepte}
+      - {general: poste, carte: r68-lot-poste-02, resultat: accepte}
+      - {general: poste, carte: r68-lot-poste-03, resultat: accepte}
+      - {general: poste, carte: r68-lot-poste-04, resultat: accepte}
+      - {general: poste, carte: r68-lot-poste-05, resultat: accepte}
+      - {general: juriste, carte: r68-lot-juriste-01, resultat: accepte}
+      - {general: juriste, carte: r68-lot-juriste-02, resultat: accepte}
+      - {general: juriste, carte: r68-lot-juriste-03, resultat: accepte}
+      - {general: juriste, carte: r68-lot-juriste-04, resultat: accepte}
+  # 3. La Poste en normal : la carte de zone d'intensité 0 est tirée (zone dangereuse à
+  #    100 %), la carte d'intensité 0 hors zone ne l'est pas ; l'intensité 1, échantillon
+  #    non chiffré, est tirée. Le Juriste, toujours en renforcé.
+  - tirage:
+      - {carte: r68-poste-05, general: poste, categorie: eclair_reversible, zone_dangereuse: true}
+      - {carte: r68-poste-06, general: poste, categorie: eclair_reversible}
+      - {carte: r68-poste-07, general: poste, categorie: routine, phase: passage}
+      - {carte: r68-juriste-04, general: juriste, categorie: routine, phase: passage}
+  # 4. Deux refus parmi les cinq derniers lots en normal : controle.passage.vers_renforce.
+  - lots:
+      - {general: poste, carte: r68-lot-poste-06, resultat: accepte}
+      - {general: poste, carte: r68-lot-poste-07, resultat: refuse}
+      - {general: poste, carte: r68-lot-poste-08, resultat: accepte}
+      - {general: poste, carte: r68-lot-poste-09, resultat: accepte}
+      - {general: poste, carte: r68-lot-poste-10, resultat: refuse}
+  # 5. La Poste de nouveau en renforcé.
+  - tirage:
+      - {carte: r68-poste-08, general: poste, categorie: routine, phase: passage}
+      - {carte: r68-poste-09, general: poste, categorie: eclair_reversible, zone_dangereuse: true}
+      - {carte: r68-poste-10, general: poste, categorie: eclair_reversible}
+  # 6. Cinq refus en renforcé : controle.passage.arret.
+  - lots:
+      - {general: poste, carte: r68-lot-poste-11, resultat: refuse}
+      - {general: poste, carte: r68-lot-poste-12, resultat: refuse}
+      - {general: poste, carte: r68-lot-poste-13, resultat: refuse}
+      - {general: poste, carte: r68-lot-poste-14, resultat: refuse}
+      - {general: poste, carte: r68-lot-poste-15, resultat: refuse}
+  # 7. La Poste à l'arrêt : toute carte d'intensité 0 ou 1 est tirée, l'intensité 0 hors
+  #    zone comprise ; l'intensité 2 va toujours à la porte P7.
+  - tirage:
+      - {carte: r68-poste-11, general: poste, categorie: eclair_reversible}
+      - {carte: r68-poste-12, general: poste, categorie: routine, phase: passage}
+      - {carte: r68-poste-13, general: poste, categorie: eclair_reversible, zone_dangereuse: true}
+      - {carte: r68-poste-14, general: poste, categorie: livrable}
+  # 8. Cinq acceptations : l'arrêt ne se quitte par aucune séquence de lots.
+  - lots:
+      - {general: poste, carte: r68-lot-poste-16, resultat: accepte}
+      - {general: poste, carte: r68-lot-poste-17, resultat: accepte}
+      - {general: poste, carte: r68-lot-poste-18, resultat: accepte}
+      - {general: poste, carte: r68-lot-poste-19, resultat: accepte}
+      - {general: poste, carte: r68-lot-poste-20, resultat: accepte}
+  # 9. Toujours à l'arrêt.
+  - tirage:
+      - {carte: r68-poste-15, general: poste, categorie: eclair_reversible}

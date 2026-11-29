@@ -1,0 +1,45 @@
+# Valeurs par défaut du garde (paquet A4). Le fichier de l'utilisateur (empire.yaml) gagne.
+# Règle servie : la spécification, « La règle de la cible explicite » ; EX-034, EX-269 ; Q48.
+garde:
+  # Profils en service : toute écriture dans leur dossier est refusée hors autorisation.
+  # Le dossier de `default` est la racine de Hermes (chemins.hermes), hors `profiles/`.
+  # La liste se met à jour à chaque relève (EX-016).
+  profils_en_service: [default, chasseur, juriste, poste]
+  # Un profil d'essai se reconnaît à son suffixe, clé du socle `profils.suffixe_essai`,
+  # partagée avec la relève (docs/INTERFACES.md, § 2).
+  # Les boards de production ne sont plus réglés ici : clé unique `boards.production` du
+  # socle, partagée avec les playbooks (docs/INTERFACES.md, § 2 ; config.SOCLE).
+  # Services de démarrage (launchd) : toute écriture refusée hors autorisation, dans les
+  # dossiers du socle `chemins.services_demarrage`, partagés avec pulse.
+  # Fichiers de la crontab sur macOS (la commande `crontab` est jugée à part).
+  crontab_chemins:
+    - /var/at/tabs
+    - /usr/lib/cron/tabs
+  # Une autorisation par relève ou fiche C2 : un fichier YAML (fiche, cibles, echeance).
+  dossier_autorisations: ~/empire/garde/autorisations
+  # Le garde refuse aussi d'écrire dans son propre dossier d'autorisations :
+  # une autorisation se dépose hors de l'agent gardé (le Monarque, ou `!` dans Claude Code).
+  proteger_autorisations: true
+  # Journal JSONL de chaque verdict (sans contenu de commande).
+  journal: ~/empire/garde/journal.jsonl
+  # `empire garde hermes -- <argv>` lance, si le verdict est accepté, la commande du socle
+  # `commandes.hermes` (partagée avec la relève, les playbooks, pulse et l'observateur).
+  # Dossier des alias de profils créés par Hermes (`~/.local/bin/<alias>` lance `hermes -p <profil>`).
+  dossier_alias: ~/.local/bin
+  # `empire garde etat` (W4, R13) : l'empreinte SHA-256 de ces éléments de chaque profil en
+  # service (default : la racine de Hermes), avant et après un geste. Aucune valeur n'en sort.
+  # Les secrets (`releve.secrets_non_lus`, plus `.env`, `token.json`, `credentials.json`,
+  # `secrets/`) ne sont jamais ouverts : seuls leur taille, leur date et leur mode comptent.
+  etat:
+    elements: [config.yaml, SOUL.md, plugins, skills]
+    # Sautés à toute profondeur : ce que Hermes réécrit seul. `.usage.json` (compteurs des
+    # skills), les verrous, le registre et l'état du curateur, les caches de code ; `.git`,
+    # `__pycache__` et `node_modules` sont déjà sautés par l'empreinte de la relève.
+    exclus:
+      - .usage.json
+      - "*.lock"
+      - .locks
+      - .curator_ledger.jsonl
+      - .curator_state
+      - "*.pyc"
+      - .DS_Store

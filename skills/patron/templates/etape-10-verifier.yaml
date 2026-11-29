@@ -1,0 +1,29 @@
+# Gabarit de l'étape 10 · Vérifier : le verdict.
+# À coller en frontmatter du fichier de sortie, entre deux lignes ---, puis à remplir.
+# Contrôle : empire patron controle-etape <fichier>
+etape: 10  # entier ; de 1 à 12 ; le numéro de l'étape
+niveau: null  # choix ; eclair | quete | operation | campagne ; le niveau fixé au classement
+sources: []  # sources ; les pièces sur lesquelles la sortie s'appuie, au moins une ; un chemin (avec un / ou une extension, relatif au dossier de la sortie) doit exister ; une URL garde son schéma
+auteur: ""  # texte
+verificateur: ""  # texte ; un autre que l'auteur
+verdict: null  # choix ; accepte | refuse | bloque ; bloque : la vérification ne peut pas tourner
+raison_blocage: ""  # facultatif ; texte ; exigée si verdict = bloque : pourquoi la vérification ne peut pas tourner
+intensite_controle: null  # entier ; de 0 à 3
+intensite_appliquee: null  # entier ; de 0 à 3
+preuves_rejouees: []  # liste
+rejeux:  # facultatif ; liste ; ce que le Contrôleur a rejoué, en lecture seule : la commande, son entier de retour et sa sortie ; la porte P7 les juge pour un verdict accepte ou refuse, et un rejeu sans commande, ou sans entier de retour, ne tient pas lieu de preuve
+  - commande: ""  # facultatif ; texte
+    sortie: ""  # facultatif ; texte
+cas_limites: []  # liste
+bonne_question: ""  # texte ; la question posée, et pourquoi la réponse y répond
+constats:  # liste ; vide permis
+  - constat: ""  # texte
+    gravite: null  # choix ; bloquant | majeur | mineur
+    preuve: ""  # texte
+palier: null  # facultatif ; choix ; D0 | D1 | D2 | D3 | aucun ; le palier, s'il s'agit d'un choix
+regimes: []  # facultatif ; liste ; vide permis ; les régimes en jeu
+declencheurs: []  # facultatif ; liste ; vide permis ; les déclencheurs actifs
+mode_crise: null  # facultatif ; entier ; de 0 à 4 ; le mode de crise déclaré
+tour: null  # facultatif ; entier ; au moins 1 ; le tour de la boucle de retour à cette porte, 1 au premier passage ; exigé quand le niveau exige la porte de l'étape
+carte: ""  # facultatif ; texte ; l'identifiant de la carte qui porte l'étape
+outils: {}  # facultatif ; outil: trace ; chaque outil obligatoire au contexte, avec sa trace

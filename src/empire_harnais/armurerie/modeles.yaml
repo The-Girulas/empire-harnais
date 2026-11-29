@@ -1,0 +1,16 @@
+# The local models of the instance, an example. Each `preuve` is the path that
+# `empire armurerie recenser` probes: `present` if it exists, `absent` otherwise.
+# `--modeles <file>` replaces this declaration. Declare your own models here.
+modeles:
+  - nom: chandra
+    preuve: ~/.cache/chandra-ocr
+    description: Chandra OCR (GGUF), served on demand by llama-server
+    profils: [juriste]
+  - nom: docling
+    preuve: ~/.cache/docling
+    description: Docling, a second reading of the OCR
+    profils: [juriste]
+  - nom: apple-vision
+    preuve: /System/Library/Frameworks/Vision.framework
+    description: Apple Vision, a second reading of the OCR
+    profils: [juriste]

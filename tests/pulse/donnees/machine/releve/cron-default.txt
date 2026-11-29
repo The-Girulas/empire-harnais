@@ -1,0 +1,179 @@
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         Scheduled Jobs (profile: default)               │
+└─────────────────────────────────────────────────────────────────────────┘
+
+  a0c744c3f4c9 [paused]
+    Name:      reflow-resolution
+    Schedule:  every 30m
+    Repeat:    ∞
+    Next run:  2026-06-09T14:44:37.356583+02:00
+    Deliver:   local
+    Skills:    skill-agenda
+
+  c8906722d3e0 [paused]
+    Name:      nettoyeur-graphique
+    Schedule:  0 9 2 * *
+    Repeat:    ∞
+    Next run:  2026-11-02T09:00:00+01:00
+    Deliver:   local
+    Skills:    nettoyeur-graphique
+    Workdir:   /Users/exemple/Dossiers
+    Last run:  2026-10-02T09:28:07.424539+02:00  ok
+    Dispatch:  on time (scheduled 2026-10-02T09:00:00+02:00)
+
+  5746af08dbf3 [active]
+    Name:      Relances + détecteurs de dérive (scan PROJETS)
+    Schedule:  every day at 08:15
+    Repeat:    ∞
+    Next run:  2026-10-29T08:15:00+01:00
+    Deliver:   local
+    Last run:  2026-10-28T08:15:10.891550+01:00  ok
+    Dispatch:  on time (scheduled 2026-10-28T08:15:00+01:00)
+    Execution: completed  33acbc34cdb84601901083e55e8a81c1
+
+  f723721da313 [active]
+    Name:      Garde des coûts IA (alerte si jour ou moyenne 7j > $8)
+    Schedule:  every day at 09:15
+    Repeat:    ∞
+    Next run:  2026-10-29T09:15:00+01:00
+    Deliver:   all
+    Script:    cost-watchdog.py
+    Mode:      no-agent (script stdout delivered directly)
+    Last run:  2026-10-28T09:28:53.934044+01:00  ok
+    Dispatch:  ⚠ late: scheduled 2026-10-28T09:15:00+01:00, ran 2026-10-28T09:28:50.975488+01:00 (13m late)
+    Execution: completed  0c38dfb62dee4aa3b530572ab402e5ba
+
+  8a1799f6634f [paused]
+    Name:      Veille emploi GATE (deterministe, 0 LLM si rien de neuf)
+    Schedule:  0 8-20/2 * * *
+    Repeat:    ∞
+    Next run:  2026-10-28T14:00:00+01:00
+    Deliver:   local
+    Skills:    freelance/judge-fit, freelance/write-proposal, freelance/memory-discipline
+    Script:    veille_gate.sh
+    Monitor:   veille_gate.sh (agent runs only on output change)
+    Changed:   2026-10-28T12:01:14.677301+01:00
+    Workdir:   /Users/exemple/src/Officine
+    Last run:  2026-10-28T12:11:02.014272+01:00  ok
+    Dispatch:  on time (scheduled 2026-10-28T12:00:00+01:00)
+    Execution: completed  7e9bb9cf4b104fc284825ae377829af6
+
+  23bf07797eed [active]
+    Name:      Journal des coûts 15-min (alerte derive live)
+    Schedule:  every 15m
+    Repeat:    ∞
+    Next run:  2026-10-28T15:34:21.817868+01:00
+    Deliver:   local
+    Script:    cost-logger.py
+    Mode:      no-agent (script stdout delivered directly)
+    Last run:  2026-10-28T15:19:21.817868+01:00  ok
+    Dispatch:  on time (scheduled 2026-10-28T15:18:21.516159+01:00)
+    Execution: completed  f1802cfeb4da420681cdf12d8f8ca54a
+
+  76ae44ee7a4b [active]
+    Name:      Digest courriels notables (deterministe, 0 LLM)
+    Schedule:  every 30m
+    Repeat:    ∞
+    Next run:  2026-10-28T15:39:41.179554+01:00
+    Deliver:   local
+    Script:    mail_digest.py
+    Mode:      no-agent (script stdout delivered directly)
+    Last run:  2026-10-28T15:09:41.179554+01:00  ok
+    Dispatch:  on time (scheduled 2026-10-28T15:08:41.022411+01:00)
+    Execution: completed  949048a1c3784a1ba275cae55fd0e4de
+
+  40fa8d1f6b1f [active]
+    Name:      Archivage sessions agents 23h55 (juriste+poste frais chaque matin)
+    Schedule:  55 23 * * *
+    Repeat:    ∞
+    Next run:  2026-10-28T23:55:00+01:00
+    Deliver:   local
+    Script:    nightly-session-archiver.py
+    Mode:      no-agent (script stdout delivered directly)
+    Last run:  2026-10-27T23:55:30.591683+01:00  ok
+    Dispatch:  on time (scheduled 2026-10-27T23:55:00+01:00)
+    Execution: completed  41cbb6fb273f417796678997e5aac906
+
+  682ae95e647c [active]
+    Name:      Sentinelle des backends (empreintes de mort)
+    Schedule:  every 30m
+    Repeat:    ∞
+    Next run:  2026-10-28T15:37:21.053343+01:00
+    Deliver:   all
+    Script:    serve-watch.py
+    Mode:      no-agent (script stdout delivered directly)
+    Last run:  2026-10-28T15:07:21.053343+01:00  ok
+    Dispatch:  on time (scheduled 2026-10-28T15:06:21.072364+01:00)
+    Execution: completed  173b8a64bd6f411bbfa9302f3344dfb1
+
+  bd636de8d80c [active]
+    Name:      Empire Pulse : matière brute (0 token)
+    Schedule:  every day at 8:05
+    Repeat:    ∞
+    Next run:  2026-10-29T08:05:00+01:00
+    Deliver:   local
+    Script:    empire-pulse-report.py
+    Mode:      no-agent (script stdout delivered directly)
+    Last run:  2026-10-28T08:05:01.914510+01:00  ok
+    Dispatch:  on time (scheduled 2026-10-28T08:05:00+01:00)
+    Execution: completed  9e68239db7b648cbbbf4035a18812935
+
+  3ef477654b2b [active]
+    Name:      tableau-pouls-refresh
+    Schedule:  every 60m
+    Repeat:    ∞
+    Next run:  2026-10-28T16:01:21.069323+01:00
+    Deliver:   local
+    Script:    board-refresh.py
+    Mode:      no-agent (script stdout delivered directly)
+    Last run:  2026-10-28T15:01:21.069323+01:00  ok
+    Dispatch:  on time (scheduled 2026-10-28T15:00:21.266013+01:00)
+    Execution: completed  0b4e71636f9542608dfe77dff945efcf
+
+  3712ddc75394 [active]
+    Name:      orion-veilleur
+    Schedule:  every 10m
+    Repeat:    ∞
+    Next run:  2026-10-28T15:38:21.077322+01:00
+    Deliver:   local
+    Script:    orion-watcher.py
+    Mode:      no-agent (script stdout delivered directly)
+    Last run:  2026-10-28T15:28:21.077322+01:00  ok
+    Dispatch:  on time (scheduled 2026-10-28T15:27:21.177244+01:00)
+    Execution: completed  956c1e40478f45079e6bf94cd166fe30
+
+  58ed2947d6cd [active]
+    Name:      orion-cron-bridge
+    Schedule:  every day at 08:30
+    Repeat:    ∞
+    Next run:  2026-10-29T08:30:00+01:00
+    Deliver:   local
+    Script:    orion-cron-bridge.py
+    Mode:      no-agent (script stdout delivered directly)
+    Last run:  2026-10-28T08:30:01.876094+01:00  ok
+    Dispatch:  on time (scheduled 2026-10-28T08:30:00+01:00)
+    Execution: completed  a78169bfab0240afa0ee5683f3c42163
+
+  8dcf5749bfc7 [paused]
+    Name:      orion-qualificateur
+    Schedule:  every 30m
+    Repeat:    ∞
+    Next run:  2026-10-28T12:03:22.517266+01:00
+    Deliver:   local
+    Last run:  2026-10-28T11:33:22.517266+01:00  ok
+    Dispatch:  on time (scheduled 2026-10-28T11:32:12.531620+01:00)
+    Execution: completed  0b6cbee278fe4af096f5c704b6fb4fb6
+
+  6acb6062840b [active]
+    Name:      Session Archive (export sécurité conversations 48h)
+    Schedule:  0 4 * * *
+    Repeat:    ∞
+    Next run:  2026-10-29T04:00:00+01:00
+    Deliver:   local
+    Script:    session-archive.py
+    Mode:      no-agent (script stdout delivered directly)
+    Last run:  2026-10-28T04:00:02.506158+01:00  ok
+    Dispatch:  on time (scheduled 2026-10-28T04:00:00+01:00)
+    Execution: completed  07e3e1b3ee8a4ebfa23eb21517d3de8a
+

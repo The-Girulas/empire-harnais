@@ -1,0 +1,8 @@
+name: deep-research-engine
+version: 0.1.0
+description: Deep research engine — plan/search/verify/synthesize pipeline with blocking verification gates
+provides_tools:
+  - research_plan
+  - research_search
+  - research_status
+  - research_synthesize

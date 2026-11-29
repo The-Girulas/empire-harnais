@@ -1,0 +1,4 @@
+- A : ouvrir l'atelier au local actuel.
+- B : ouvrir l'atelier au second local.
+- C : ouvrir l'atelier chez le partenaire.
+- attendre : reporter l'ouverture au printemps.

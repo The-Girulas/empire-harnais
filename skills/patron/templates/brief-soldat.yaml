@@ -1,0 +1,13 @@
+# Gabarit du brief d'un soldat. À remplir, puis à rendre à `delegate_task` par
+# brief.tache_hermes : l'objectif devient `goal`, le format de sortie `output_schema`,
+# le reste `context`. Hermes valide la réponse contre le schéma (`schema_valid`).
+objectif: ""  # texte : ce que le soldat doit rendre
+format_sortie:  # un schéma JSON d'objet : type object, properties non vide, required dans properties
+  type: object
+  properties:
+    resultat: {type: string}
+  required: [resultat]
+outils: []  # liste, un au moins : les outils que le soldat peut employer
+limites: []  # liste, une au moins : ce qu'il ne fait pas, son temps, son périmètre
+angle: ""  # texte : l'angle propre à ce soldat ; deux soldats ne partent jamais du même
+brouillon: ""  # chemin absolu de son brouillon isolé ; jamais celui d'un autre soldat
