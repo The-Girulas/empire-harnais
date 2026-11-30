@@ -137,7 +137,14 @@ Start at [docs/index.md](docs/index.md): the reading order and a router from "I 
 
 ## Inspirations
 
-GSD (Get Shit Done) shaped the layout of these docs: a 30-second summary, a reading order and a router. The other projects whose ideas the harness borrows are credited in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The harness reinvents as little as it can. Each mechanism takes its idea from a field that has met the same problem with people:
+
+- **Military doctrine:** written orders, rehearsals, confirmation briefs, after-action reviews, unity of command.
+- **Project management and quality:** PRINCE2 tolerances and management by exception, the 100 % rule, ISO 2859-1 sampling, NASA independent verification, ISO 9001 corrective action.
+- **Decision science and crisis management:** the pre-mortem, decision quality, the Incident Command System and its span of control, JESIP, Google SRE incident practice.
+- **Agents:** research on LLM agents and review loops, and the frameworks GSD, BMAD Method, obra/superpowers, Spec Kit, Ralph, mattpocock/skills, oh-my-pi and SWE-agent. GSD also shaped the layout of these docs.
+
+Each source, what the harness takes from it and where it lives: [docs/foundations.md](docs/foundations.md). Credits and quoted material: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## License
 

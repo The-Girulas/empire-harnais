@@ -32,6 +32,7 @@ These pages are in English. The harness they describe speaks French: its command
 | find the module behind a feature | [Modules](reference/modules.md), then [Architecture](architecture.md) |
 | see a real session, with real output | [Demo](examples/demo.md) |
 | translate a French name | [Glossary](glossary.md) |
+| know where the ideas come from, with sources | [Foundations](foundations.md) |
 | contribute | [CONTRIBUTING.md](../CONTRIBUTING.md) |
 | report a vulnerability | [SECURITY.md](../SECURITY.md) |
 | see what changed in a version | [CHANGELOG.md](../CHANGELOG.md) |
@@ -58,6 +59,7 @@ These pages are in English. The harness they describe speaks French: its command
 | [reference/modules.md](reference/modules.md) | Each subpackage in one line, with its French note. |
 | [architecture.md](architecture.md) | The layout, the contracts between modules, one key per value. |
 | [glossary.md](glossary.md) | Each French name and its English term. |
+| [foundations.md](foundations.md) | Where each mechanism comes from: military doctrine, project management and quality, decision science, crisis management, research on agents, and the frameworks the harness learned from, with sources. |
 
 ## The French module notes
 

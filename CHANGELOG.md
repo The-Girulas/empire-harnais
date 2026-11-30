@@ -2,6 +2,12 @@
 
 Each version lists what it adds, changes, fixes or removes. The newest version comes first.
 
+## Unreleased
+
+### Added
+
+- **The foundations page.** `docs/foundations.md` lists where each mechanism comes from: military doctrine, project management and quality, decision science, crisis management, research on LLM agents and review, and the agent frameworks the harness learned from, each with its source. The README's Inspirations section now points to it.
+
 ## 0.1.0 (not released yet)
 
 The first public version. It is published as a single commit, drawn from the private repository where the harness was built, with personal data removed.
